@@ -1,0 +1,107 @@
+<template>
+    <lightning-card>
+        <div class="slds-p-around_medium">
+            
+            <div class="slds-grid slds-wrap slds-gutters">
+                <template for:each={requiredDocs} for:item="doc">
+                    <div key={doc.id} class="slds-col slds-size_1-of-1 slds-large-size_1-of-3 slds-m-bottom_large">
+                        
+                        <!-- 1. Document Title -->
+                        <div style="font-size: 14px; font-weight: 400; color: #444; margin-bottom: 4px;">
+                            {doc.label}
+                        </div>
+
+                        <!-- 2. Container (Relative for positioning) -->
+                        <div style="position: relative; margin-top: 5px; margin-right: 15px;">
+                            
+                            <!-- A. VISUAL LAYER (The Design from your picture) -->
+                            <div style="
+                                border: 2px dashed #c9c7c5; 
+                                border-radius: 6px; 
+                                background-color: #f3f3f3; 
+                                padding: 16px;
+                                display: flex; 
+                                align-items: center; 
+                                justify-content: flex-start;
+                                height: 80px;
+                            ">
+                                
+                                <!-- The 'Pill' Button -->
+                                <div style="
+                                    border: 1px solid #b0adab; 
+                                    background-color: white; 
+                                    border-radius: 50px; 
+                                    padding: 8px 16px; 
+                                    display: flex; 
+                                    align-items: center; 
+                                    gap: 8px;
+                                    color: #0176d3;
+                                    font-size: 13px;
+                                    font-weight: 600;
+                                    margin-right: 12px;
+                                    white-space: nowrap;
+                                ">
+                                    <!-- Upload Icon -->
+                                    <lightning-icon icon-name="utility:upload" size="xx-small" 
+                                        style="--slds-c-icon-color-foreground: #0176d3;">
+                                    </lightning-icon>
+                                    <span>Charger des<br/>fichiers</span>
+                                </div>
+
+                                <!-- The Text -->
+                                <span style="font-size: 13px; color: #706e6b; line-height: 1.2;">
+                                    ou déposer des fichiers
+                                </span>
+
+                            </div>
+
+                            <!-- B. FUNCTIONAL LAYER (Invisible Click/Drop Zone) -->
+                            <!-- This sits on top of the design so clicking anywhere triggers the upload -->
+                            <div style="position: absolute; top:0; left:0; width:100%; height:100%; opacity: 0; z-index: 5; overflow: hidden;">
+                                <lightning-file-upload
+                                    name="fileUploader"
+                                    record-id={recordId}
+                                    onuploadfinished={handleUploadFinished}
+                                    data-id={doc.id}
+                                    class="slds-file-selector__body" 
+                                    multiple>
+                                </lightning-file-upload>
+                            </div>
+
+                            <!-- C. The Floating Pink 'X' Button -->
+                            <button 
+                                onclick={handleRemove} 
+                                data-id={doc.id} 
+                                title="Supprimer"
+                                style="
+                                    position: absolute; 
+                                    top: -10px; 
+                                    right: -15px; 
+                                    background-color: #ba0517; /* Darker Pink/Red from photo */
+                                    opacity: 0.6; /* Slight transparency like photo */
+                                    border: none; 
+                                    border-radius: 50%; 
+                                    width: 28px; 
+                                    height: 28px; 
+                                    display: flex; 
+                                    align-items: center; 
+                                    justify-content: center; 
+                                    cursor: pointer; 
+                                    z-index: 10;
+                                ">
+                                <lightning-icon 
+                                    icon-name="utility:close" 
+                                    size="xx-small" 
+                                    variant="inverse"
+                                    style="--slds-c-icon-color-foreground: white;">
+                                </lightning-icon>
+                            </button>
+
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+        </div>
+    </lightning-card>
+</template>

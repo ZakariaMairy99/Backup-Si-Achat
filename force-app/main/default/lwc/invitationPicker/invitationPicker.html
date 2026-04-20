@@ -1,0 +1,202 @@
+<template>
+    <div class="luxury-container">
+        <template if:false={isLoaded}>
+            <lightning-spinner alternative-text="Chargement..."></lightning-spinner>
+        </template>
+
+        <!-- HEADER COMPACT -->
+        <header class="header">
+            <div class="brand">
+                <div class="avatar">IN</div>
+                <div class="title-group">
+                    <h1>Gestion des Invitations</h1>
+                    <p>Fournisseurs invités à l'appel d'offres</p>
+                </div>
+            </div>
+            <div class="actions">
+                <div class="header-btn-group">
+                    <template if:true={isCreation}>
+                        <button class="btn-config-toggle" onclick={toggleMode}>
+                            <template if:true={isInviteMode}>Annuler</template>
+                            <template if:false={isInviteMode}>⚙️ Inviter des fournisseurs</template>
+                        </button>
+                    </template>
+                    <button if:true={isInviteMode} class="btn-save" onclick={handleSave} disabled={isButtonDisabled}>
+                        <template if:true={isAOValide}>Inviter ({selectedRowsCount})</template>
+                        <template if:false={isAOValide}>Inviter ({selectedRowsCount})</template>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- MODE VISUALISATION (Aperçu) -->
+        <div class="preview-mode" if:false={isInviteMode}>
+            <template if:true={invitedSuppliers.length}>
+                <div class="preview-controls">
+                    <div class="control-left">
+                        <h2>Fournisseurs déjà invités ({invitedSuppliers.length})</h2>
+                    </div>
+                    <div class="pagination-controls">
+                        <button class="btn-page" onclick={handlePrevPage} disabled={isFirstPage}>Précédent</button>
+                        <span class="page-info">Page {pageNumber} sur {totalPages}</span>
+                        <button class="btn-page" onclick={handleNextPage} disabled={isLastPage}>Suivant</button>
+                    </div>
+                </div>
+
+                <div class="folder-grid-modern">
+                    <template for:each={paginatedInvited} for:item="inv">
+                        <div key={inv.Id} class="folder-modern-card small-card">
+                            <div class="f-icon-container">
+                                <div class="f-icon-circle blue-theme">
+                                    <lightning-icon icon-name="standard:account" size="small"></lightning-icon>
+                                </div>
+                            </div>
+                            <div class="f-content">
+                                <div class="f-title">{inv.Name}</div>
+                                <div class="f-meta-date">{inv.Status} • {inv.Date}</div>
+                            </div>
+                            <button class="card-delete-btn" onclick={handleDeleteInvitation} data-id={inv.Id} title="Supprimer l'invitation">
+                                <lightning-icon icon-name="utility:close" size="xx-small" variant="error"></lightning-icon>
+                            </button>
+                        </div>
+                    </template>
+                </div>
+            </template>
+
+            <template if:false={invitedSuppliers.length}>
+                <div class="no-selection-state">
+                    <div class="empty-msg">
+                        <lightning-icon icon-name="utility:info_alt" size="small"></lightning-icon>
+                        <h3>Aucun fournisseur invité</h3>
+                        <p>Veuillez cliquer sur "Inviter des fournisseurs" pour commencer la sélection.</p>
+                    </div>
+                </div>
+            </template>
+        </div>
+
+        <!-- ZONE DE TRAVAIL - SPLIT VIEW (Invite Mode) -->
+        <div class="main-layout" if:true={isInviteMode}>
+            <!-- SIDEBAR NAV (GAUCHE) -->
+            <div class="config-sidebar">
+                <div class="sidebar-header">
+                    <h3>Filtrer par Catégorie</h3>
+                </div>
+                <template for:each={folderCategories} for:item="cat">
+                    <div key={cat.id} 
+                         class={cat.cardClassName} 
+                         onclick={handleFolderSelect} 
+                         data-id={cat.id}>
+                        <div class="folder-header-main">
+                            <div class="f-icon-container">
+                                <div class="f-icon-circle">
+                                    <lightning-icon icon-name={cat.icon} size="small"></lightning-icon>
+                                </div>
+                            </div>
+                            <div class="f-content">
+                                <div class="f-title">{cat.label}</div>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+            <!-- CONTENU (CENTRE) -->
+            <div class="grid-content">
+                <div class="config-intro-modern" if:true={isInviteMode}>
+                    <div class="intro-left">
+                        <div class="intro-icon-box">
+                            <lightning-icon icon-name="utility:people" size="small" class="settings-icon-svg"></lightning-icon>
+                        </div>
+                        <div class="intro-content">
+                            <h3>Fournisseurs • <span class="active-folder-name">{categoryValue}</span></h3>
+                        </div>
+                    </div>
+
+                    <div class="intro-right">
+                        <div class="filter-group">
+                            <lightning-combobox
+                                name="recordType"
+                                label="Type"
+                                value={recordTypeId}
+                                placeholder="Filtrer par type"
+                                options={recordTypeOptions}
+                                onchange={handleRecordTypeChange}
+                                variant="label-hidden"
+                                class="type-filter">
+                            </lightning-combobox>
+                            
+                            <div class="search-box">
+                                <lightning-input 
+                                    name="enter-search" 
+                                    label="Rechercher par nom" 
+                                    type="search" 
+                                    variant="label-hidden"
+                                    placeholder="Rechercher..."
+                                    onchange={handleSearchChange}>
+                                </lightning-input>
+                            </div>
+                        </div>
+
+                        <div class="pagination-controls" if:true={suppliers.length}>
+                            <button class="btn-page" onclick={handlePrevSupplierPage} disabled={isFirstSupplierPage}>Précédent</button>
+                            <span class="page-info">{supplierPageNumber} / {totalSupplierPages}</span>
+                            <button class="btn-page" onclick={handleNextSupplierPage} disabled={isLastSupplierPage}>Suivant</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="doc-grid">
+                    <template for:each={paginatedSuppliers} for:item="item">
+                        <div key={item.Id} 
+                             class={item.cardClass} 
+                             onclick={handleToggleSupplier} 
+                             data-id={item.Id}>
+                            <div if:true={item.isSelected} class="check">✓</div>
+                            <div if:true={item.isInvited} class="invited-label">Déjà invité</div>
+                            <div class="doc-icon-clean">
+                                <lightning-icon icon-name="standard:account" size="small"></lightning-icon>
+                            </div>
+                            <div class="doc-name">{item.Name}</div>
+                            <div class="doc-meta">{item.Categorie_fournisseur__c}</div>
+                        </div>
+                    </template>
+                </div>
+            </div>
+
+            <!-- SIDEBAR SELECTION (DROITE) -->
+            <aside class="sidebar">
+                <div class="side-head">
+                    <div class="side-head-top">
+                        <h3>Sélection ({selectedRowsCount})</h3>
+                        <button if:true={selectedSuppliers.length} class="btn-clear" onclick={handleClearSelection}>
+                            Vider
+                        </button>
+                    </div>
+                </div>
+                <div class="side-body">
+                    <template if:true={selectedSuppliers.length}>
+                        <template for:each={selectedSuppliers} for:item="sel">
+                            <div key={sel.Id} class="mini-preview">
+                                <div class="mini-icon-box">
+                                    <lightning-icon icon-name="standard:account" size="xx-small"></lightning-icon>
+                                </div>
+                                <div class="mini-title-container">
+                                    <h4 class="mini-title">{sel.Name}</h4>
+                                    <p class="mini-subtitle">{sel.EmailPrincipale__c}</p>
+                                </div>
+                                <button class="btn-remove-mini" onclick={handleRemoveSelected} data-id={sel.Id} title="Supprimer">
+                                    ✕
+                                </button>
+                            </div>
+                        </template>
+                    </template>
+                    <template if:false={selectedSuppliers.length}>
+                        <div class="no-selection-msg">
+                            <p>Aucun fournisseur sélectionné.</p>
+                        </div>
+                    </template>
+                </div>
+            </aside>
+        </div>
+    </div>
+</template>

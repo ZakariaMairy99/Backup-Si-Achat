@@ -1,0 +1,532 @@
+/* =================================================================
+   TABLE STYLING - Beautiful Modern Design
+   ================================================================= */
+.THIS .slds-table--header-fixed_container {
+    border-radius: 12px;
+    overflow: hidden;
+    background: white;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1),
+                0 1px 2px rgba(0,0,0,0.06);
+}
+
+.THIS .height1 {
+    height: 100%;
+}
+
+.THIS .height2 {
+    max-height: 600px;
+}
+
+.THIS .slds-table {
+    border-collapse: separate !important;
+    border-spacing: 0;
+    width: 100%;
+    background: white;
+    border: 1px solid #cbd5e0;
+}
+
+/* Header */
+.THIS .slds-table thead th {
+    background: #32325d !important;
+    color: white !important;
+    font-weight: 600 !important;
+    text-transform: capitalize;
+    font-size: 0.875rem !important;
+    letter-spacing: 0.3px;
+    padding: 0.875rem 1rem !important;
+    border-right: 1px solid #4a4a6a !important;
+    border-bottom: 2px solid #4a4a6a !important;
+    text-align: left;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.THIS .slds-table thead th:last-child {
+    border-right: none !important;
+}
+
+.THIS .slds-table thead th:first-child {
+    border-top-left-radius: 8px;
+}
+
+.THIS .slds-table thead th:last-child {
+    border-top-right-radius: 8px;
+}
+
+/* Table rows */
+.THIS .slds-table tbody td {
+    padding: 0.75rem 1rem !important;
+    border-right: 1px solid #e2e8f0 !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    vertical-align: middle;
+    color: #374151;
+    font-size: 0.875rem;
+    font-weight: 500;
+    background: white;
+    transition: background-color 0.2s ease;
+}
+
+.THIS .slds-table tbody td:last-child {
+    border-right: none !important;
+}
+
+.THIS .slds-table tbody tr {
+    transition: all 0.2s ease;
+}
+
+.THIS .slds-table tbody tr:hover td {
+    background-color: #f8f9fc !important;
+}
+
+.THIS .slds-table tbody tr:last-child td {
+    border-bottom: none !important;
+}
+
+.THIS .slds-table tbody tr:last-child td:first-child {
+    border-bottom-left-radius: 12px;
+}
+
+.THIS .slds-table tbody tr:last-child td:last-child {
+    border-bottom-right-radius: 12px;
+}
+
+/* =================================================================
+   ACTION BUTTONS
+   ================================================================= */
+.THIS .buttonPreview,
+.THIS .buttonClone,
+.THIS .buttonEdit,
+.THIS .buttonDelete {
+    padding: 0.375rem;
+    border: none;
+    border-radius: 6px;
+    transition: all 0.2s ease;
+    margin: 0 0.125rem;
+    background: transparent !important;
+    box-shadow: none !important;
+    cursor: pointer;
+}
+
+.THIS .buttonPreview:hover {
+    background: #e8eaf6 !important;
+    transform: translateY(-2px);
+}
+
+.THIS .buttonClone:hover {
+    background: #d1fae5 !important;
+    transform: translateY(-2px);
+}
+
+.THIS .buttonEdit:hover {
+    background: #fef3c7 !important;
+    transform: translateY(-2px);
+}
+
+.THIS .buttonDelete:hover {
+    background: #f9d6d6 !important;
+    transform: translateY(-2px);
+}
+
+/* Icon colors */
+.THIS .buttonPreview .AddIcon svg {
+    fill: #5e72e4 !important;
+}
+
+.THIS .buttonClone .AddIcon svg {
+    fill: #10b981 !important;
+}
+
+.THIS .buttonEdit .AddIcon svg {
+    fill: #f59e0b !important;
+}
+
+.THIS .buttonDelete .AddIcon svg {
+    fill: #d32f2f !important;
+}
+
+/* =================================================================
+   PANEL SLIDE RIGHT
+   ================================================================= */
+.THIS .slds-modal {
+    background: rgba(50,50,93,0.25);
+    backdrop-filter: blur(4px);
+}
+
+.THIS .slds-modal__container {
+    position: fixed !important;
+    right: 0 !important;
+    top: 0 !important;
+    height: 100vh !important;
+    width: 750px !important;
+    max-width: 95vw !important;
+    max-height: 100vh !important;
+    margin: 0 !important;
+    background: white !important;
+    box-shadow: -8px 0 32px rgba(50,50,93,0.2) !important;
+    animation: slideInRight 0.35s cubic-bezier(0.16,1,0.3,1) !important;
+    border-top-left-radius: 5px !important;
+    overflow: hidden;
+    padding: 0 !important;
+}
+
+@keyframes slideInRight {
+    from { transform: translateX(100%); opacity: 0; }
+    to   { transform: translateX(0); opacity: 1; }
+}
+
+/* Panel Layout */
+.THIS .plan {
+    background: white;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.THIS .plan .inner {
+    padding: 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Title bar */
+.THIS .plan .title {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    padding: 1.25rem 1.5rem !important;
+    background: white;
+    color: #32325d;
+    font-weight: 700;
+    font-size: 1.375rem;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.THIS .plan .title-text {
+    display: flex;
+    align-items: center;
+}
+
+.THIS .plan .title-text::before {
+    content: '';
+    width: 5px;
+    height: 28px;
+    background: white;
+    border-radius: 2px;
+    margin-right: 16px;
+}
+
+/* Close button */
+.THIS .plan .pricing {
+    background: #d32f2f !important;
+    color: white !important;
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    border: none;
+    box-shadow: 0 2px 8px rgba(239,68,68,0.3);
+    flex-shrink: 0;
+}
+
+.THIS .plan .pricing:hover {
+    background: #dc2626;
+    box-shadow: 0 4px 12px rgba(239,68,68,0.5);
+    transform: scale(1.1);
+}
+
+.THIS .plan .pricing:active {
+    transform: scale(0.95);
+}
+
+.THIS .plan .pricing svg {
+    fill: white !important;
+}
+
+/* Scroll Section */
+.THIS .plan .slds-scrollable--y {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1.5rem;
+    background: white;
+}
+
+/* 2-column grid */
+.THIS .plan .slds-box {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem 1.75rem;
+    padding: 1rem 1.25rem !important;
+    background: white !important;
+}
+
+/* Field card */
+.THIS .plan .slds-box .slds-form-element {
+    background: white !important;
+    border-radius: 10px;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid #e3e8f0;
+    box-shadow: 0 1px 3px rgba(50,50,93,0.04);
+    transition: all 0.25s ease;
+}
+
+.THIS .plan .slds-box .slds-form-element:hover {
+    border-color: #7887d1;
+    box-shadow: 0 4px 12px rgba(50,50,93,0.1);
+    transform: translateY(-2px);
+}
+
+/* Labels */
+.THIS .plan .slds-box .slds-form-element__label {
+    font-size: 0.6875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.9px;
+    color: #8898aa;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+/* Values */
+.THIS .plan .slds-box .slds-form-element__control {
+    font-size: 0.9375rem;
+    color: #32325d;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.THIS .plan .slds-box .slds-form-element__control a {
+    color: #5e72e4;
+    font-weight: 600;
+    text-decoration: none;
+    transition: 0.2s ease;
+}
+
+.THIS .plan .slds-box .slds-form-element__control a:hover {
+    color: #32325d;
+    text-decoration: underline;
+}
+
+/* Scrollbar */
+.THIS .plan .slds-scrollable--y::-webkit-scrollbar {
+    width: 8px;
+}
+
+.THIS .plan .slds-scrollable--y::-webkit-scrollbar-track {
+    background: white;
+}
+
+.THIS .plan .slds-scrollable--y::-webkit-scrollbar-thumb {
+    background: #cbd5e0;
+    border-radius: 4px;
+}
+
+.THIS .plan .slds-scrollable--y::-webkit-scrollbar-thumb:hover {
+    background: #32325d;
+}
+
+/* =================================================================
+   CONFIRMATION MODAL
+   ================================================================= */
+.THIS .modelClass {
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 20px 25px -5px rgba(50,50,93,0.25),
+                0 10px 10px -5px rgba(50,50,93,0.15);
+    width: 90%;
+    max-width: 440px;
+    margin: 0 auto;
+    overflow: hidden;
+    animation: modalPopIn 0.3s cubic-bezier(0.16,1,0.3,1);
+}
+
+@keyframes modalPopIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to   { opacity: 1; transform: scale(1); }
+}
+
+.THIS .modelClass .slds-modal__header {
+    background: white;
+    color: #32325d;
+    padding: 2rem 1.5rem 1rem;
+    text-align: center;
+    font-weight: 700;
+    font-size: 1.125rem;
+    border-bottom: 1px solid #e3e8f0;
+}
+
+.THIS .modelClass .slds-modal__footer {
+    padding: 1.25rem 1.5rem;
+    background: white;
+    display: flex;
+    gap: 0.875rem;
+    justify-content: center;
+    max-height: 200px;
+}
+
+.THIS .modelClass .slds-button {
+    padding: 0.75rem 2rem;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.875rem;
+    transition: 0.2s ease;
+    cursor: pointer;
+}
+
+.THIS .modelClass .slds-button_neutral {
+    background: white !important;
+    color: #32325d !important;
+    border: 2px solid #32325d !important;
+}
+
+.THIS .modelClass .slds-button_neutral:hover {
+    background: #f8f9fc;
+    border-color: #cbd5e0;
+    transform: translateY(-2px);
+}
+
+.THIS .modelClass .slds-button_brand {
+    background: #ef4444;
+    color: white;
+    border: none;
+}
+
+.THIS .modelClass .slds-button_brand:hover {
+    background: #dc2626;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(239,68,68,0.3);
+}
+
+/* Modal footer: keep sizing/spacing consistent, but style 'Yes' as danger
+   and 'No' as white with a danger-colored border (scoped to modal only). */
+.THIS .slds-modal__footer .slds-button,
+.THIS .slds-modal__footer .slds-button_neutral,
+.THIS .slds-modal__footer .slds-button_brand {
+    padding: 0.55rem 1.25rem !important;
+    border-radius: 10px !important;
+    font-weight: 700 !important;
+    transition: transform 180ms ease, box-shadow 180ms ease !important;
+    min-height: 36px !important;
+    max-height: 40px !important;
+}
+
+/* Danger color used for modal actions */
+.THIS .slds-modal__footer .slds-button_brand {
+    background: #ef4444 !important; /* red */
+    color: #ffffff !important;
+    border: none !important;
+    box-shadow: 0 10px 24px rgba(239,68,68,0.18) !important;
+}
+
+/* Neutral button in modal: white with danger-colored border */
+.THIS .slds-modal__footer .slds-button_neutral {
+    background: #ffffff !important;
+    color: #ef4444 !important;
+    border: 2px solid #ef4444 !important;
+    box-shadow: none !important;
+}
+
+.THIS .slds-modal__footer .slds-button_brand:hover {
+    background: #dc2626 !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 16px 36px rgba(220,38,38,0.22) !important;
+}
+
+.THIS .slds-modal__footer .slds-button_neutral:hover {
+    background: rgba(239,68,68,0.04) !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 8px 20px rgba(239,68,68,0.06) !important;
+}
+
+/* Prevent SLDS pseudo-element hover artifacts */
+.THIS .slds-modal__footer .slds-button::before,
+.THIS .slds-modal__footer .slds-button::after,
+.THIS .slds-modal__footer .slds-button_neutral::before,
+.THIS .slds-modal__footer .slds-button_neutral::after,
+.THIS .slds-modal__footer .slds-button_brand::before,
+.THIS .slds-modal__footer .slds-button_brand::after {
+    background: transparent !important;
+    box-shadow: none !important;
+    opacity: 1 !important;
+}
+
+/* Ensure focused state is accessible */
+.THIS .slds-modal__footer .slds-button:focus {
+    outline: none !important;
+    box-shadow: 0 0 0 4px rgba(50,115,220,0.12) !important;
+}
+
+/* =================================================================
+   RESPONSIVE
+   ================================================================= */
+@media (max-width: 1024px) {
+    .THIS .slds-modal__container {
+        width: 650px !important;
+    }
+
+    .THIS .plan .slds-scrollable--y {
+        padding: 1.75rem 2rem;
+    }
+
+    .THIS .plan .slds-box {
+        gap: 1.125rem 1.5rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .THIS .slds-modal__container {
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+
+    .THIS .plan .title {
+        font-size: 1.125rem;
+        padding: 1.25rem 1.5rem;
+    }
+
+    .THIS .plan .slds-scrollable--y {
+        padding: 1.5rem;
+    }
+
+    .THIS .plan .slds-box {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+
+    .THIS .plan .pricing {
+        width: 34px;
+        height: 34px;
+    }
+
+    .THIS .slds-table thead th {
+        padding: 0.75rem !important;
+        font-size: 0.8125rem !important;
+    }
+
+    .THIS .slds-table tbody td {
+        padding: 0.625rem !important;
+        font-size: 0.8125rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .THIS .plan .slds-box .slds-form-element {
+        padding: 0.875rem 1rem;
+    }
+
+    .THIS .height2 {
+        max-height: 400px;
+    }
+
+    .THIS .modelClass {
+        max-width: 95%;
+    }
+}

@@ -1,0 +1,136 @@
+<template>
+    <!-- LOADING STATE -->
+    <template if:true={isLoading}>
+        <div class="loading-container">
+            <lightning-spinner alternative-text="Analyse en cours..." size="medium"></lightning-spinner>
+            <div class="loading-text">Récupération des informations...</div>
+        </div>
+    </template>
+
+    <!-- CARD RESULTS -->
+    <template if:true={hasData}>
+        <!-- VALID RESULT - Show Company 360 Card -->
+        <template if:true={isValidResult}>
+            <div class="card">
+                <!-- HEADER -->
+                <div class="card-header">
+                    <div class="header-top">
+                        <div class="logo">{companyInitials}</div>
+                        <div class="header-text">
+                            <template if:true={account.data}>
+                                <div class="company-name">{account.data.fields.Name.value}</div>
+                            </template>
+                        </div>
+                        <div class="status-pill">
+                            <span class="dot"></span>
+                            Actif
+                        </div>
+                    </div>
+                    <div class="header-badges">
+                        <template if:true={showSecteurBadge}>
+                            <span class="hbadge">{companyData.Secteur}</span>
+                        </template>
+                        <template if:true={showVilleBadge}>
+                            <span class="hbadge">📍 {companyData.Ville}</span>
+                        </template>
+                        <template if:true={showDateCreationBadge}>
+                            <span class="hbadge">📅 {companyData.DateCreation}</span>
+                        </template>
+                    </div>
+                </div>
+
+                <!-- METRICS -->
+                <div class="metrics">
+                    <div class="metric">
+                        <div class="metric-icon">💰</div>
+                        <div class={capitalClass}>{capitalDisplay}</div>
+                        <div class="metric-lbl">Capital</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-icon">👥</div>
+                        <div class={employesClass}>{employesDisplay}</div>
+                        <div class="metric-lbl">Employés</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-icon">🏢</div>
+                        <div class={siegeClass}>{siegeDisplay}</div>
+                        <div class="metric-lbl">Siège</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-icon">📅</div>
+                        <div class={dateCreationClass}>{dateCreationDisplay}</div>
+                        <div class="metric-lbl">Fondée</div>
+                    </div>
+                </div>
+
+                <!-- BODY -->
+                <div class="card-body">
+                    <!-- SCORE ROW - Only show if score > 0 -->
+                    <template if:true={showScoreRow}>
+                        <div class="score-row">
+                            <div class="score-left">
+                                <div class="score-circle">{score}</div>
+                                <div>
+                                    <div class="score-info-label">Score de fiabilité</div>
+                                    <div class="score-info-val">{scoreDescription}</div>
+                                </div>
+                            </div>
+                            <div class={verdictBadgeClass}>
+                                ✅ {scoreLabel.text}
+                            </div>
+                        </div>
+                    </template>
+
+                    <!-- RESUME SECTION -->
+                    <div class="resume-section">
+                        <div class="resume-header">
+                            <span class="resume-label">Résumé</span>
+                            <button class="copy-btn" onclick={handleCopyResume}>
+                                {copyButtonLabel}
+                            </button>
+                        </div>
+                        <div class="resume-text">{companyData.Resume}</div>
+                    </div>
+                </div>
+
+                <!-- FOOTER -->
+                <div class="card-footer">
+                    <span class={dataQualityBadgeClass}>
+                        <span class="quality-dot"></span>
+                        {dataQualityLabel}
+                    </span>
+                    <a href={wikipediaUrl} target="_blank" class="footer-wiki-link">
+                        🔗 Voir sur Wikipedia
+                    </a>
+                    <template if:true={showLastUpdated}>
+                        <span class="footer-date">{lastUpdatedLabel}</span>
+                    </template>
+                    <template if:false={showLastUpdated}>
+                        <span class="footer-date">{currentDate}</span>
+                    </template>
+                    <lightning-button
+                        variant="neutral"
+                        label="Actualiser depuis le web"
+                        onclick={handleForceRefresh}>
+                    </lightning-button>
+                </div>
+            </div>
+        </template>
+
+        <!-- INVALID RESULT - Show warning message -->
+        <template if:false={isValidResult}>
+            <div class="warning-container">
+                <div class="warning-icon">⚠️</div>
+                <div class="warning-title">Fournisseur non reconnu</div>
+                <div class="warning-message">{notFoundMessage}</div>
+                <div class="warning-button">
+                    <lightning-button
+                        variant="neutral"
+                        label="Actualiser depuis le web"
+                        onclick={handleForceRefresh}>
+                    </lightning-button>
+                </div>
+            </div>
+        </template>
+    </template>
+</template>

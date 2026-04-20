@@ -1,0 +1,111 @@
+<!-- 
+* @author ZOUAQ Laila
+* @date Création 12/08/2020
+* @description - composant lwc pour gérer la génération des jalons
+   -->
+<template>
+ 
+  <div style="height:100%; position:relative;">
+    <div class="spinner">
+      <template if:true={isLoading}>
+           <lightning-spinner alternative-text="Loading" variant="brand" size="large">
+           </lightning-spinner>
+      </template>
+    </div>
+    <template if:true={error}>
+      <div class="slds-notify slds-notify_alert slds-theme_alert-texture slds-theme_error" role="alert">
+        <span class="slds-assistive-text">erreur</span>
+        <span class="slds-icon_container slds-icon-utility-error slds-m-right_x-small"
+          title="Description of icon when needed">
+        </span>
+        <h2>{error} </h2>
+      </div>
+      <br />
+      <br />
+
+    </template>
+    <template if:false={MileStonesCreatedManually}>
+
+    </template>
+    <template if:true={MileStonesCreatedManually}>
+      <div class="slds-grid slds-wrap">
+        <div class="slds-col slds-size_1-of-1">
+          <form class="slds-form--inline" if:true={contract}>
+            <div class="slds-form-element slds-col slds-size_4-of-12" >
+              <label class="slds-form-element__label" for="name">Fréquence</label>
+              <div class="slds-form-element__control">
+                <lightning-input id="name" class="slds-input" type="text" value={contract.Frequency__c} read-only>
+                </lightning-input>
+              </div>
+            </div>
+            <div class="slds-form-element slds-col slds-size_4-of-12" >
+              <label class="slds-form-element__label" for="avecRas">Avec Ras</label>
+              <div class="slds-form-element__control">
+                <lightning-input type="checkbox"  name="avecRas" checked ={contract.WithRas__c} disabled></lightning-input>
+              </div>
+            </div> 
+            <div class="slds-form-element slds-col slds-size_1-of-8" >
+              <div class="slds-form-element__control">
+                <lightning-button label="Générer" variant="brand" onclick={Generate} disabled={DisableGenerateButton}>
+                </lightning-button>
+              </div>
+            </div>
+
+          </form>
+        </div>
+        <br />
+        <br />
+        <br />
+        <div class="slds-col slds-size_1-of-1" style="height: 180px;">
+          <lightning-datatable  data={currentPageData} columns={columns} key-field="Id"  hide-checkbox-column
+            onrowselection={SelectMileStonesToProcess} sorted-by={sortBy} sorted-direction={sortDirection}
+            onsort={handleSortdata}>
+          </lightning-datatable>
+
+        </div>
+
+
+        <div class="slds-col slds-size_1-of-1" style=" position:absolute;
+        top:95%;
+        right:0px;">
+        <br/>
+        <br/>
+        
+          <div class=" slds-form-element  slds-float--left slds-col slds-size_3-of-12">
+            Affichage du {from} à {to} sur {totalMilestones} entrées
+          </div>
+          <div class=" slds-form-element  slds-float--left slds-col slds-size_8-of-12">
+            <lightning-layout-item margin="around-small">
+              <div class="slds-align_absolute-center">
+                <ul class="slds-button-group-row">
+                  <li class="slds-button-group-item">
+                    <button class="slds-button slds-button_neutral" onclick={onPrev} disabled={hasPrev}> Précédent
+                    </button>
+                  </li>
+                  <template for:each={pagesList} for:item="pageNumber">
+                    <li class="slds-button-group-item" key={pageNumber}>
+                      <button data-id={pageNumber} class="slds-button slds-button_neutral"
+                        onclick={onPageClick}>{pageNumber}</button>
+                    </li>
+                  </template>
+                  <li class="slds-button-group-item">
+                    <button class="slds-button slds-button_neutral" onclick={onNext} disabled={hasNext}>Suivant</button>
+                  </li>
+                </ul>
+              </div>
+            </lightning-layout-item>
+          </div>
+          <div class=" slds-form-element slds-float--right slds-col slds-size_1-of-12">
+            <lightning-button label="Annuler" title="Annuler" onclick={closeAuraModal} class="slds-m-center_x-small">
+            </lightning-button>
+          </div>
+        </div>
+
+      </div>
+      <c-lwc010_-confirmation-dialog message={Message} confirm-label='Oui' cancel-label='Non' visible={isDialogVisible}
+        original-message={originalMessage} name="confirmModal" onclick={handleClick}>
+      </c-lwc010_-confirmation-dialog>
+    </template>
+
+  </div>
+</template>

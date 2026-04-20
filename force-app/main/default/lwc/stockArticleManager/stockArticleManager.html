@@ -1,0 +1,110 @@
+<template>
+    <div class="custom-container">
+       
+        <div class="toolbar">
+            <div class="toolbar-left">
+                <div class="filter-label">Filtrer par</div>
+
+                <div class="input-wrapper date-wrapper">
+                    <lightning-input 
+                        type="date" 
+                        label="Sélectionnez une date"
+                        variant="label-hidden" 
+                        help-text=""
+                        onchange={handleDateChange}
+                        class="atlanta-input date-fix">
+                    </lightning-input>
+                </div>
+            </div>
+
+            <div class="toolbar-right">
+                <div class="input-wrapper search-wrapper">
+                    <lightning-input 
+                        type="search" 
+                        variant="label-hidden" 
+                        placeholder="Rechercher..."
+                        onchange={handleSearchChange}
+                        class="atlanta-input">
+                    </lightning-input>
+                </div>
+                
+                <lightning-button 
+                    label="Nouveau" 
+                    icon-name="utility:add" 
+                    variant="brand"
+                    onclick={handleNewRecord}
+                    class="btn-atlanta">
+                </lightning-button>
+            </div>
+        </div>
+
+        
+        <div class="table-container">
+            <template if:true={hasResults}>
+                <table class="modern-table">
+                    <thead>
+                        <tr>
+                            <th>ID STOCK</th>
+                            <th>ARTICLE</th>
+                            <th>QUANTITÉ</th>
+                            <th>STATUT</th>
+                            <th>DATE MISE À JOUR</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <template for:each={paginatedRecords} for:item="item">
+                            <tr key={item.Id} class={item.rowClass}>
+                                <td class="id-cell">
+                                    <a href="javascript:void(0);" class="stock-link" onclick={handleStockClick} data-id={item.Id}>
+                                        {item.StockRef}
+                                    </a>
+                                </td>
+                                <td class="article-cell">{item.ArticleName}</td>
+                                <td><span class="qty-pill">{item.Quantite}</span></td>
+                                <td class="status-cell">
+                                    <template if:true={item.isOutOfStock}>
+                                        <span class="badge-rupture">En rupture</span>
+                                    </template>
+                                    <template if:true={item.isLowStock}>
+                                        <span class="badge-warning">Attention</span>
+                                    </template>
+                                    <template if:true={item.isStockOk}>
+                                        <span class="badge-ok">Stock OK</span>
+                                    </template>
+                                </td>
+                                <td class="date-cell">
+                                    <lightning-formatted-date-time value={item.Date} year="numeric" month="short" day="2-digit" hour="2-digit" minute="2-digit"></lightning-formatted-date-time>
+                                </td>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+
+                <!-- PAGINATION -->
+                <div class="pagination-container">
+                    <div class="pagination-info">
+                        Affichage {startIndex} - {endIndex} sur {totalRecords} résultats
+                    </div>
+                    <div class="pagination-controls">
+                        <lightning-button 
+                            label="Précédent" 
+                            icon-name="utility:chevronleft"
+                            onclick={handlePreviousPage}
+                            disabled={isFirstPage}
+                            variant="neutral">
+                        </lightning-button>
+                        <span class="page-number">Page {currentPage} / {totalPages}</span>
+                        <lightning-button 
+                            label="Suivant" 
+                            icon-name="utility:chevronright"
+                            icon-position="right"
+                            onclick={handleNextPage}
+                            disabled={isLastPage}
+                            variant="neutral">
+                        </lightning-button>
+                    </div>
+                </div>
+            </template>
+        </div>
+    </div>
+</template>

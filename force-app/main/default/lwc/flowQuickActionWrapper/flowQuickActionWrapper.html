@@ -1,0 +1,14 @@
+<template>
+  <template if:true={effectiveFlowApiName}>
+    <lightning-flow flow-api-name={effectiveFlowApiName}
+                    input-variables={flowInputVariables}
+                    onstatuschange={handleStatusChange}>
+    </lightning-flow>
+  </template>
+
+  <template if:false={effectiveFlowApiName}>
+    <div style="padding:1rem;color:#c00;">
+      Flow API name not configured for this component.
+    </div>
+  </template>
+</template>

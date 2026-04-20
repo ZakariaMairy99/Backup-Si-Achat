@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>61.0</apiVersion>
+    <isExposed>true</isExposed>
+    <masterLabel>RFQ Restricted Consultation List</masterLabel>
+    <description>Liste des consultations restreintes RFQ pour le portail fournisseur.</description>
+    <targets>
+        <target>lightningCommunity__Page</target>
+        <target>lightningCommunity__Default</target>
+        <target>lightning__AppPage</target>
+        <target>lightning__HomePage</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightningCommunity__Default">
+            <property name="detailPageName" type="String" default="RFQ_Consultation_Detail__c" label="Nom de la page détail" description="Nom API de la page Experience Cloud qui contient le composant détail RFQ."/>
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>

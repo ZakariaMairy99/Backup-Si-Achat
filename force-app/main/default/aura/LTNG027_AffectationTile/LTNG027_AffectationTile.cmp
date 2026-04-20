@@ -1,0 +1,90 @@
+<aura:component controller="AddInvoicesController">
+
+    <!-- START style -->
+    <aura:html tag="style">
+
+        .forceDockingPanel.DOCKED .mContainer{
+        	display : flex;
+        	flex-direction : column-reverse;
+        }
+        
+        .forceDockingPanel.DOCKED .slds-docked-composer__body{
+        	flex: auto !important;
+        	overflow: scroll;
+        }
+        
+        .forceDockingPanel.DOCKED .mRow{
+        	width : 100% !important;
+        }
+        
+    </aura:html>
+    <!-- END style -->
+    
+    
+    <!--START attributes-->
+    <aura:attribute name="spinner" type="String" default="slds-hide"/>
+    
+    <aura:attribute name="currentInvoiceStep" type="Integer"/>
+    <aura:attribute name="totalInvoices" type="Integer"/>
+    
+    <aura:attribute name="pdfHeightInRem" type="Integer" default="42"/>
+    
+    <aura:attribute name="pdfId" type="String"/>
+    <aura:attribute name="invoice" type="String"/>
+
+    <aura:attribute name="selectedComptable" type="Object" default="{}"/>
+    <aura:attribute name="user" type="Object"/>
+
+    <aura:attribute name="lastAction" type="String"/>
+
+    <!--END attributes-->
+
+    
+
+    <!--START handlers-->
+    <aura:registerEvent name="selectStep" type="c:EVENT001_UpdateSteps"/>
+    <!--END handlers-->
+
+    <!--START view-->
+    <lightning:spinner alternativeText="Chargement..." aura:id="spinner" size="medium" class="{!v.spinner}"/>
+    
+    <lightning:layout verticalAlign="stretch" multipleRows="true" class="mContainer">
+        
+        <lightning:layoutItem padding="around-small" size="8" class="mRow">
+            <c:lWC005_PDFViewer heightInRem="{!v.pdfHeightInRem}" fileId="{!v.pdfId}"></c:lWC005_PDFViewer>
+        </lightning:layoutItem>
+
+        <lightning:layoutItem  padding="around-small" size="4" class="mRow">
+            <div class="slds-section slds-is-open">
+                <h3 class="slds-section__title slds-theme_shade">
+                    <span class="slds-truncate slds-p-horizontal_small" title="Formulaire">
+                        {!format($Label.c.LTNG012_FactureTitle, v.currentInvoiceStep, v.totalInvoices)} {! v.lastAction == 'AFFECTED' ? ' ' + $Label.c.LTNG012_AFFECTED : ''}
+                    </span>
+                </h3>
+                <div aria-hidden="false" class="slds-section__content">
+                    <lightning:layout multipleRows="true">
+                        <lightning:layoutItem padding="horizontal-small" size="12" smallDeviceSize="12" mediumDeviceSize="12" largeDeviceSize="12">
+                            <c:LTNG004_CustomLookup required="true" aura:id="lookupUser" objectAPIName="User" label="{!$Label.c.LTNG027_AssigneTo}" IconName="standard:avatar" selectedRecord="{!v.selectedComptable}"
+                            disabled="{! not(empty(v.lastAction))}" selectedId="{! and( not(empty(v.lastAction)), not(empty(v.invoice.Comptable__c)) ) ? v.invoice.Comptable__c : ''}"
+                            soqlFilter="{! 'Country__c = \'' + v.user.Country__c + '\' AND Profile.Name = \'SI_Achat_Comptabilité\''}"/>
+                            
+                        </lightning:layoutItem>
+                        <lightning:layoutItem alignmentBump="right" padding="horizontal-small" size="12" smallDeviceSize="12" mediumDeviceSize="12" largeDeviceSize="12">
+                            <div class="slds-clearfix">
+                                <div class="slds-float_right slds-p-top_x-small">
+                                    <lightning:button disabled="{!v.currentInvoiceStep == 1}" variant="brand-outline" label="Précédent" title="Précédent" onclick="{! c.handlePrevious }" />
+                                    <lightning:button variant="brand-outline" label="Passer" title="Passer" onclick="{! c.handleSuivant }" />
+                                    <!--lightning:button variant="destructive" label="Refuser " title="Refuser " onclick="{! c.handleRefuse }"/-->
+                                    <lightning:button iconName="{! v.currentInvoiceStep == v.totalInvoices ? '' : 'utility:right'}" iconPosition="right" disabled="{! or( empty(v.selectedComptable.Id), not(empty(v.lastAction)) )}" variant="brand" label="Enregistrer" title="Suivant" onclick="{! c.handleUpdateInvoice }" />
+                                </div>
+                            </div>
+                        </lightning:layoutItem>
+                    </lightning:layout>
+                </div>
+            </div>
+        </lightning:layoutItem>
+       
+    </lightning:layout>
+
+
+</aura:component>

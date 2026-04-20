@@ -1,0 +1,56 @@
+<aura:component controller="OrderFormReceptionsController" implements="flexipage:availableForRecordHome,force:hasRecordId,force:hasSObjectName">
+
+    <!--START attributes-->
+    <aura:attribute name="recordId" type="String"/>
+    <aura:attribute name="record" type="Object"/>
+    <aura:attribute name="invoiceRecord" type="Object"/>
+    <aura:attribute name="recordError" type="String"/>
+
+    <aura:attribute name="componentReady" type="Boolean" default="false"/>
+    <aura:attribute name="spinner" type="String" default=""/>
+
+    <aura:attribute name="invoiceComplete" type="Boolean"/>
+    <aura:attribute name="invoiceRelatedTo" type="String"/>
+
+    <aura:attribute name="orderFormReceptions" type="List"/>
+
+    <!--END attributes-->
+
+    <!--START handlers-->
+    <force:recordData aura:id="recordLoader"
+                        recordId="{!v.recordId}"
+                        targetFields="{!v.invoiceRecord}"
+                        targetError="{!v.recordError}"
+                        recordUpdated="{!c.handleRecordUpdated}"
+                        mode="VIEW"
+                        fields="Status__c,OrderForm__c,Invoice__c,Contract__c"
+                        />
+    <!--END handlers-->
+
+    <!--START view-->
+    <lightning:spinner alternativeText="Chargement..." aura:id="spinner" size="medium" class="{!v.spinner}"/>
+
+    <aura:if isTrue="{!v.componentReady}">
+        <aura:if isTrue="{!v.invoiceRelatedTo == 'OrderForm__c'}"><!-- Invoice related to OrderForm__c -->
+            <aura:if isTrue="{!not(empty(v.orderFormReceptions))}"><!-- receptions of order not empty -->
+                <aura:iteration items="{!v.orderFormReceptions}" var="reception">
+
+                    <lightning:card iconName="custom:custom14" title="{!'Information sur les lignes du réception ' +reception.Name}">
+                        
+                        <c:LightningTable sObjectName="ReceptionLine__c" fieldSetName="RLSetAmount" fieldSetNameInPreview="ReceptionLineDetails"
+                            parentFieldName="Reception__c" parentRecordId="{! reception.Id }" isLocked="true"
+                            isLocked2="true" displayLock="true" />
+
+                    </lightning:card>
+
+                </aura:iteration>
+                <aura:set attribute="else">
+                    <c:LTNG015_LocalToast message="Le bon de commande n'a pas de réception valide" variant="warning"/>
+                </aura:set>
+            </aura:if>
+        </aura:if>
+    </aura:if>
+    <!--END view-->
+
+    
+</aura:component>

@@ -1,0 +1,48 @@
+<template>
+    <div class="slds-table_edit_container slds-is-relative">
+        <table class="slds-table slds-table_cell-buffer slds-table_bordered slds-table_col-bordered">
+            <thead>
+                <tr class="slds-line-height_reset">
+                    <th class="" scope="col">
+                        <div class="slds-truncate" title="Nom du fichier">Nom du fichier</div>
+                    </th>
+                    <th class="" scope="col">
+                        <div class="slds-truncate" title="Catégorie">Catégorie</div>
+                    </th>
+                    <th class="" scope="col">
+                        <div class="slds-truncate" title="Date d'envoi">Date d'envoi</div>
+                    </th>
+                    <th class="" scope="col">
+                        <div class="slds-truncate" title="Taille">Taille</div>
+                    </th>
+                    <th class="" scope="col">
+                        <div class="slds-truncate" title="Actions">Actions</div>
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                <template for:each={processedDocuments} for:item="doc">
+                    <tr class="slds-hint-parent" key={doc.id}>
+                        <th data-label="Nom du fichier" scope="row">
+                            <div class="slds-truncate" title={doc.name}>{doc.name}</div>
+                        </th>
+                        <td data-label="Catégorie">
+                             <span class={doc.categoryClass}>{doc.category}</span>
+                        </td>
+                        <td data-label="Date d'envoi">
+                            <div class="slds-truncate" title={doc.uploadDate}>{doc.uploadDate}</div>
+                        </td>
+                        <td data-label="Taille">
+                            <div class="slds-truncate" title={doc.size}>{doc.size}</div>
+                        </td>
+                        <td data-label="Actions">
+                            <lightning-button-icon icon-name="utility:preview" variant="border-filled" alternative-text="Voir" title="Voir" class="slds-m-left_xx-small"></lightning-button-icon>
+                            <lightning-button-icon icon-name="utility:edit" variant="border-filled" alternative-text="Modifier" title="Modifier" class="slds-m-left_xx-small"></lightning-button-icon>
+                            <lightning-button-icon icon-name="utility:delete" variant="border-filled" alternative-text="Supprimer" title="Supprimer" class="slds-m-left_xx-small"></lightning-button-icon>
+                        </td>
+                    </tr>
+                </template>
+            </tbody>
+        </table>
+    </div>
+</template>

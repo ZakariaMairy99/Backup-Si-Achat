@@ -1,0 +1,214 @@
+<template>
+    <div class="main-wrapper">
+        <div class="mini-header">
+            <div class="header-left">
+                <div class="header-icon-box">
+                    <lightning-icon icon-name={iconName} size="small" variant="inverse"></lightning-icon>
+                </div>
+                <div>
+                    <h1 class="header-title">{title}</h1>
+                    <p class="header-subtitle">{subtitle}</p>
+                </div>
+                <div class="search-box">
+                    <lightning-icon icon-name="utility:search" size="xx-small" class="search-icon"></lightning-icon>
+                    <input
+                        type="text"
+                        placeholder="Filtrer vos lignes..."
+                        value={searchTerm}
+                        oninput={handleSearch}
+                    />
+                </div>
+            </div>
+
+            <div class="header-middle">
+                
+            </div>
+
+            <div class="header-right">
+                <c-lwc002_-search-product
+                    -entity-id={entityId}
+                    -purchase-order-id={effectiveParentId}
+                    -po-currency-code={poCurrencyCode}
+                    -po-currency-label={poCurrencyLabel}
+                ></c-lwc002_-search-product>
+            </div>
+
+            
+        </div>
+
+        <!-- TABLE -->
+        <div class="table-container">
+            <template if:true={isLoading}>
+                <div class="loading-wrap">
+                    <lightning-spinner alternative-text="Loading"></lightning-spinner>
+                </div>
+            </template>
+
+            <template if:true={hasLines}>
+                <div class="table-scroll">
+                    <table class="ecommerce-table" style={tableStyle}>
+                        <thead>
+                            <tr>
+                                <th class="col-actions slds-text-align_left">Actions</th>
+
+                                <template for:each={columns} for:item="col">
+                                    <th key={col.fieldName} class={col.thClass} title={col.label}>
+                                        {col.label}
+                                    </th>
+                                </template>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <template for:each={filteredLines} for:item="line">
+                                <tr key={line.Id} class="order-row">
+
+                                    <td class="col-actions ">
+                                        <div class="action-btn-group">
+                                            <button
+                                                class="btn-circle btn-view"
+                                                onclick={handleViewLine}
+                                                data-id={line.Id}
+                                                title="Afficher les détails"
+                                            >
+                                                <lightning-icon class="icon-view" icon-name="utility:expand" size="x-small"></lightning-icon>
+                                            </button>
+
+                                            <button
+                                                class="btn-circle btn-edit"
+                                                onclick={handleEditLine}
+                                                data-id={line.Id}
+                                                title="Modifier"
+                                                disabled={isNotEditable}
+                                            >
+                                                <lightning-icon class="icon-edit" icon-name="utility:edit" size="x-small"></lightning-icon>
+                                            </button>
+
+                                            <button
+                                                class="btn-circle btn-del"
+                                                onclick={handleDeleteLine}
+                                                data-id={line.Id}
+                                                title="Supprimer"
+                                                disabled={isNotEditable}
+                                            >
+                                                <lightning-icon class="icon-del" icon-name="utility:delete" size="x-small"></lightning-icon>
+                                            </button>
+                                        </div>
+                                    </td>
+
+                                    <template for:each={line._cells} for:item="cell">
+                                        <td key={cell.key} class={cell.tdClass}>
+                         
+                                            <template if:true={cell.isProduct}>
+                                                <div class="product-info-cell">
+                                                    <div class="product-img-box">
+                                                        <template if:true={cell.photoUrl}>
+                                                            <img src={cell.photoUrl} alt={cell.value} />
+                                                        </template>
+                                                        <template if:false={cell.photoUrl}>
+                                                            <lightning-icon icon-name="standard:product" size="x-small"></lightning-icon>
+                                                        </template>
+                                                    </div>
+                                                    <div>
+                                                        <div class="p-name" title={cell.value}>{cell.value}</div>
+                                                        <template if:true={cell.sub}>
+                                                            <div class="p-brand">{cell.sub}</div>
+                                                        </template>
+                                                    </div>
+                                                </div>
+                                            </template>
+
+                                            <!-- QTY -->
+                                            <template if:true={cell.isQty}>
+                                                <span class="qty-pill">{cell.value}</span>
+                                            </template>
+
+                                            <!-- FAMILY -->
+                                            <template if:true={cell.isFamily}>
+                                                <span class="family-badge" title={cell.value}>{cell.value}</span>
+                                            </template>
+
+                                            <!-- BUDGET -->
+                                            <template if:true={cell.isBudgetOk}>
+                                                <span class="budget-tag success" title={cell.value}>✓ {cell.value}</span>
+                                            </template>
+                                            <template if:true={cell.isBudgetMissing}>
+                                                <span class="budget-tag warning">⊘ Non assigné</span>
+                                            </template>
+
+                                            <!-- DEFAULT TEXT -->
+                                            <template if:true={cell.isText}>
+                                                <span title={cell.value}>{cell.value}</span>
+                                            </template>
+                                        </td>
+                                    </template>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+            </template>
+
+            <template if:false={hasLines}>
+                <div class="empty-state">
+                    <p>Aucune ligne d'achat trouvée.</p>
+                </div>
+            </template>
+        </div>
+
+        <template if:true={isModalOpen}>
+            <div class="modal-overlay" onclick={handleOverlayClick}>
+                <div class="modal-card" onclick={stopPropagation}>
+                    <header class="modal-header">
+                        <h2>Détails de l'article</h2>
+                        <button class="btn-close" onclick={closeModal} title="Fermer">&times;</button>
+                    </header>
+
+                    <div class="modal-body">
+                        <div class="detail-grid">
+                            <!-- Image -->
+                            <div class="detail-photo-section">
+                                <template if:true={modalPhoto}>
+                                    <img src={modalPhoto} alt="Photo produit" />
+                                </template>
+                                <template if:false={modalPhoto}>
+                                    <div class="no-photo">
+                                        <lightning-icon icon-name="standard:product" size="large"></lightning-icon>
+                                    </div>
+                                </template>
+                            </div>
+
+                            <!-- Data -->
+                            <div class="detail-data-section">
+                                <div class="data-block">
+                                    <label>Désignation</label>
+                                    <p class="val-bold">{modalTitle}</p>
+                                </div>
+
+                                <template if:true={modalSub}>
+                                    <div class="data-block">
+                                        <label>Référence / IC</label>
+                                        <p class="val-blue">{modalSub}</p>
+                                    </div>
+                                </template>
+
+                                <div class="data-row">
+                                    <template for:each={modalFields} for:item="f">
+                                        <div key={f.key} class="data-cell">
+                                            <label>{f.label}</label>
+                                            <p>{f.value}</p>
+                                        </div>
+                                    </template>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <footer class="modal-footer">
+                        <button class="btn-pill-dark" onclick={closeModal}>Fermer</button>
+                    </footer>
+                </div>
+            </div>
+        </template>
+    </div>
+</template>

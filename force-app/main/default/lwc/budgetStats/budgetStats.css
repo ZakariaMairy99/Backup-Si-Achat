@@ -1,0 +1,118 @@
+/* --- FILTRES (Reste inchangé) --- */
+.filter-box {
+    background-color: #f8f9fa;
+    border: 1px solid #d8dde6;
+    border-radius: 0.5rem;
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+}
+.custom-grid {
+    display: grid;
+    grid-template-columns: 1fr 2fr auto;
+    gap: 1rem;
+    align-items: start; 
+}
+.custom-label {
+    font-size: 0.75rem; color: #444; font-weight: 700;
+    margin-bottom: 0.25rem; display: block; letter-spacing: 0.05em;
+}
+.required-star { color: rgb(234, 0, 30); margin-right: 2px; }
+.invisible-label { visibility: hidden; }
+.full-btn { min-width: 120px; transition: all 0.3s ease; }
+lightning-record-edit-form { display: block; width: 100%; margin: 0; }
+lightning-input-field { margin: 0; }
+
+@media (max-width: 768px) {
+    .custom-grid { grid-template-columns: 1fr; gap: 0.75rem; }
+    .full-btn { width: 100%; }
+    .invisible-label { display: none; }
+}
+
+/* --- KPI GRID --- */
+.kpi-container {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr); /* 5 cartes égales */
+    gap: 0.75rem; /* Gap légèrement réduit pour gagner de la place */
+    align-items: stretch;
+}
+
+/* --- KPI CARD --- */
+.kpi-card {
+    background: white;
+    border-radius: 10px;
+    /* PADDING RÉDUIT : On donne plus d'espace au contenu intérieur */
+    padding: 0.5rem; 
+    border: 1px solid #e5e5e5;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+    display: flex;
+    align-items: center;
+    /* GAP RÉDUIT : Rapproche l'icône du texte */
+    gap: 0.5rem; 
+    height: 100%;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    overflow: hidden;
+}
+.kpi-card:hover { transform: translateY(-3px); box-shadow: 0 8px 15px rgba(0,0,0,0.08); }
+
+/* --- ICONS SOFT --- */
+.kpi-icon-wrapper {
+    width: 40px; height: 40px; /* Encore un tout petit peu plus petit */
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+}
+.icon-blue { background: rgba(1, 118, 211, 0.1); color: #0176d3; }
+.icon-purple { background: rgba(139, 92, 246, 0.1); color: #7c3aed; }
+.icon-orange { background: rgba(245, 158, 11, 0.1); color: #d97706; }
+.icon-green { background: rgba(16, 185, 129, 0.1); color: #059669; }
+
+.kpi-content {
+    flex-grow: 1;
+    display: flex; flex-direction: column; justify-content: center;
+    min-width: 0; /* Important pour que le texte accepte de rétrécir */
+}
+
+/* --- CORRECTION DES TITRES --- */
+.kpi-label {
+    font-size: 0.6rem; /* Taille ajustée */
+    color: #64748b; 
+    font-weight: 700;
+    text-transform: uppercase; 
+    margin-bottom: 2px;
+    
+    /* MODIFICATIONS CLÉS POUR ÉVITER QUE ÇA SORTE DU CADRE : */
+    white-space: normal; /* Autorise le texte à passer à la ligne */
+    line-height: 1.1;    /* Lignes serrées si ça passe à la ligne */
+    letter-spacing: 0;   /* Supprime l'espacement qui élargissait trop le texte */
+    word-wrap: break-word; 
+}
+
+.kpi-value {
+    /* La clé de la taille adaptative */
+    font-size: clamp(0.8rem, 1vw, 1.1rem); 
+    font-weight: 800; color: #1e293b;
+    line-height: 1.1; word-break: break-word;
+}
+
+/* --- CERCLE --- */
+.circle-card {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 0.5rem; gap: 0.25rem; text-align: center;
+}
+.progress-ring-container { position: relative; width: 42px; height: 42px; }
+.progress-ring { width: 100%; height: 100%; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+.progress-inner {
+    width: 34px; height: 34px; background: white;
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+}
+.rate-text { font-size: 0.75rem; font-weight: 900; color: #333; }
+.percent-sign { font-size: 0.5rem; vertical-align: super; }
+.chart-container { position: relative; height: 350px; width: 100%; }
+
+@media (max-width: 1024px) {
+    .kpi-container { grid-template-columns: repeat(2, 1fr); }
+    .circle-card { grid-column: span 1; flex-direction: row; justify-content: flex-start; padding-left: 1rem; gap: 1rem; }
+    .kpi-value { font-size: 1rem; }
+}
+@media (max-width: 480px) { .kpi-container { grid-template-columns: 1fr; } }

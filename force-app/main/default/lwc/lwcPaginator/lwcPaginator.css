@@ -1,0 +1,131 @@
+/*.pagination {
+    display: inline;
+}
+  
+.pagination a {
+    color: black;
+    float: left;
+    padding: 8px 16px;
+    text-decoration: none;
+    border: 2px solid rgb(221, 219, 218);
+}
+  
+.pagination a.active {
+    background-color: #337ab7;
+    color: white;
+    border: 2px solid #337ab7;
+}
+  
+.pagination a:hover:not(.active) {background-color: #ddd;}
+  
+.pagination a:first-child {
+    border-top-left-radius: 5px;
+    border-bottom-left-radius: 5px;
+}
+  
+.pagination a:last-child {
+    border-top-right-radius: 5px;
+    border-bottom-right-radius: 5px;
+}
+.isDisabled {
+    color: currentColor;
+    cursor: not-allowed;
+    opacity: 0.5;
+    text-decoration: none;
+}*/
+.pager-bar{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    padding: .75rem 1rem;
+    border-top: 1px solid #e9edf3;
+    background: #ffffff;
+}
+
+.pager-summary{
+    color: #64748b;
+    font-size: .9rem;
+    white-space: nowrap;
+}
+
+.pagination{
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px;
+    border: 1px solid #e6edf7;
+    border-radius: 999px;
+    background: #ffffff;
+    box-shadow: 0 10px 22px rgba(15, 23, 42, 0.06);
+}
+
+.pagination a{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    height: 34px;
+    min-width: 34px;
+    padding: 0 12px;
+
+    border-radius: 999px;
+    text-decoration: none;
+
+    color: #0b66c3;
+    font-weight: 700;
+    font-size: .9rem;
+
+    transition: background 140ms ease, color 140ms ease, transform 140ms ease, box-shadow 140ms ease;
+}
+
+.pagination a:hover{
+    background: #eef3ff;
+    color: #0b5cab;
+    transform: translateY(-1px);
+}
+
+
+.pagination a.active,
+.pagination a.is-active,
+.pagination a.current,
+.pagination a.selected{
+    background: #0b5cab;
+    color: #ffffff;
+    box-shadow: 0 12px 22px rgba(11, 92, 172, 0.371);
+}
+
+.pagination a[name="Precedent"],
+.pagination a[name="Suivant"]{
+    padding: 0 14px;
+}
+
+.pagination a.disabled{
+    opacity: .45;
+    pointer-events: none;
+    transform: none;
+    box-shadow: none;
+}
+
+.pagination a.ellipsis{
+    pointer-events: none;
+    color: #94a3b8;
+    background: transparent;
+}
+
+
+@media (max-width: 768px){
+    .pager-bar{
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .pager-summary{
+        text-align: center;
+        white-space: normal;
+    }
+    .pagination{
+        justify-content: center;
+        flex-wrap: wrap;
+        border-radius: 16px;
+    }
+}

@@ -1,0 +1,34 @@
+<aura:component>
+    <!-- Attributes -->
+    <aura:attribute name="message" type="String" />
+    <aura:attribute name="fileName" type="String" />
+    <aura:attribute name="onDelete" type="Aura.Action" />
+    <aura:attribute name="onCancel" type="Aura.Action" />
+
+    <!-- Custom toast-style container -->
+    <!-- <div class="slds-notify slds-notify_toast slds-theme_warning custom-toast">
+        <div class="slds-notify__content">
+            <h2>{!v.message}</h2>
+            <p>Are you sure you want to delete "{!v.fileName}"?</p>
+        </div>
+        <div class="slds-notify__close">
+            <lightning:button label="Delete" variant="brand" onclick="{!v.onDelete}" />
+            <lightning:button label="Cancel" variant="neutral" onclick="{!v.onCancel}" />
+        </div>
+    </div> -->
+    <div role="dialog" tabindex="-1" aria-labelledby="header43" class="slds-modal slds-fade-in-open">
+        <div class="slds-modal__container">
+            <header class="slds-modal__header">
+                <h2 id="header43" class="slds-text-heading_medium">Confirmer la supression</h2>
+            </header>
+            <div class="slds-modal__content slds-p-around_small">
+                <p>Etes-vous sure de supprimer le fichier "{!v.fileName}"?</p>
+            </div>
+            <footer class="slds-modal__footer">
+                <lightning:button variant="neutral" label="Cancel" onclick="{!v.onDelete}" />
+                <lightning:button variant="brand" label="Delete" onclick="{!v.onCancel}" />
+            </footer>
+        </div>
+    </div>
+    <div class="slds-backdrop slds-backdrop_open"></div>
+</aura:component>

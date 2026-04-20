@@ -1,0 +1,224 @@
+/* Form */
+
+.THIS .my-container{
+    margin-top: 20px;
+}
+
+.THIS .form-facture {
+    max-width: 600px;
+    margin: 0 auto;
+    /* margin: 20px !important; */
+    background: #fff;
+    padding: 10px;
+    /* border-radius: 8px; */
+    /* box-shadow: 0 0 10px rgba(0, 0, 0, 0.1); */
+}
+
+.THIS .form-fieldset {
+    border: 2px solid #143861;
+    border-radius: 5px;
+    margin-bottom: 20px;
+    padding: 10px 20px;
+}
+
+.THIS .form-legend {
+    background-color: #143861;
+    color: white;
+    padding: 5px 10px;
+    border-radius: 5px;
+    font-weight: bold;
+}
+
+.THIS .label-title {
+    display: block;
+    margin: 10px 0 5px;
+}
+
+
+/* css for alert message */
+.THIS .alert>.start-icon {
+    margin-right: 0;
+    min-width: 20px;
+    text-align: center;
+}
+
+.THIS .alert>.start-icon {
+    margin-right: 5px;
+}
+
+.THIS .greencross
+{
+  font-size:18px;
+      color: #25ff0b;
+    text-shadow: none;
+}
+
+.THIS .alert-simple.alert-success
+{
+  border: 1px solid rgba(36, 241, 6, 0.46);
+    background-color: rgba(7, 149, 66, 0.12156862745098039);
+    box-shadow: 0px 0px 2px #259c08;
+    color: #0ad406;
+  text-shadow: 2px 1px #00040a;
+  transition:0.5s;
+  cursor:pointer;
+}
+.THIS .alert-success:hover{
+  background-color: rgba(7, 149, 66, 0.35);
+  transition:0.5s;
+}
+.THIS .alert-simple.alert-info
+{
+  border: 1px solid rgba(6, 44, 241, 0.46);
+    background-color: rgba(7, 73, 149, 0.12156862745098039);
+    box-shadow: 0px 0px 2px #0396ff;
+    color: #0396ff;
+  text-shadow: 2px 1px #00040a;
+  transition:0.5s;
+  cursor:pointer;
+}
+
+.THIS .alert-info:hover
+{
+  background-color: rgba(7, 73, 149, 0.35);
+  transition:0.5s;
+}
+
+.THIS .blue-cross
+{
+  font-size: 18px;
+    color: #0bd2ff;
+    text-shadow: none;
+}
+
+.THIS .alert-simple.alert-warning
+{
+    border: 1px solid rgba(241, 142, 6, 0.81);
+    background-color: rgba(220, 128, 1, 0.1);
+    box-shadow: 0px 0px 2px #ffb103;
+    color: #ffb103;
+    /* text-shadow: 2px 1px #00040a; */
+    height: 40px;
+    transition:0.5s;
+    cursor:pointer;
+}
+
+.THIS .textBox{
+    margin-top: 8px;
+    margin-left: 20px;
+}
+
+.THIS .alert-warning:hover{
+  background-color: rgba(220, 128, 1, 0.3);
+  transition:0.5s;
+}
+
+.THIS .warning
+{
+    font-size: 18px;
+    color: #ffb40b;
+    text-shadow: none;
+}
+
+
+
+.THIS .fa-times
+{
+    -webkit-animation: blink-1 2s infinite both;
+	animation: blink-1 2s infinite both;
+}
+
+
+/**
+ * ----------------------------------------
+ * animation blink-1
+ * ----------------------------------------
+ */
+@-webkit-keyframes blink-1 {
+    0%,
+    50%,
+    100% {
+        opacity: 1;
+    }
+    25%,
+    75% {
+        opacity: 0;
+    }
+}
+@keyframes blink-1 {
+    0%,
+    50%,
+    100% {
+        opacity: 1;
+    }
+    25%,
+    75% {
+        opacity: 0;
+    }
+}
+
+/* css for button creer reception */
+
+.THIS .btn-create {
+    /* width: 200px; */
+    appearance: button;
+    background-color: #044fa5;
+    border: solid transparent;
+    border-radius: 16px;
+    border-width: 0 0 4px;
+    box-sizing: border-box;
+    color: #FFFFFF;
+    cursor: pointer;
+    display: inline-block;
+    font-size: 16px;
+    /* line-height: 20px; */
+    margin: 0;
+    outline: none;
+    overflow: visible;
+    padding: 8px 19px;
+    text-align: center;
+    /* text-transform: uppercase; */
+    /* touch-action: manipulation; */
+    transform: translateZ(0);
+    transition: filter .2s;
+    user-select: none;
+    -webkit-user-select: none;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.THIS .btn-create:after {
+    background-clip: padding-box;
+    background-color: #023065;
+    border: solid transparent;
+    border-radius: 16px;
+    border-width: 0 0 4px;
+    bottom: -4px;
+    content: "";
+    left: 0;
+    position: absolute;
+    right: 0;
+    top: 0;
+    z-index: -1;
+}
+
+.THIS .btn-create:main,
+.THIS .btn-create:focus {
+    user-select: auto;
+}
+
+.THIS .btn-create:hover:not(:disabled) {
+    filter: brightness(1.1);
+}
+
+.THIS .btn-create:disabled {
+    cursor: auto;
+}
+
+.THIS .btn-create:active:after {
+    border-width: 0 0 0px;
+}
+
+.THIS .btn-create:active {
+    padding-bottom: 10px;
+}

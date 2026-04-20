@@ -1,0 +1,157 @@
+<template>
+    <lightning-quick-action-panel header="Analyse IA du Document">
+        
+        <!-- Loading Spinner -->
+        <template if:true={isLoading}>
+            <div class="slds-is-relative slds-m-bottom_medium" style="height: 100px;">
+                <lightning-spinner variant="brand" alternative-text="Analyse Gemini en cours..." size="medium"></lightning-spinner>
+                <div class="slds-text-align_center slds-p-top_large">Analyse Gemini en cours...</div>
+            </div>
+        </template>
+
+        <!-- Initial State: No Data Scanned -->
+        <template if:false={scannedData}>
+            <template if:false={isLoading}>
+                <div class="slds-text-align_center slds-p-around_medium">
+                    <p class="slds-text-body_regular slds-m-bottom_medium">
+                        Cliquer sur le bouton ci-dessous pour analyser le dernier document PDF attaché à cet enregistrement via l'IA.
+                    </p>
+                    
+                    <!-- PDF Preview Section -->
+                    <template if:true={pdfId}>
+                        <div class="slds-box slds-m-top_medium pdf-container">
+                            <p class="slds-text-title_caps slds-m-bottom_x-small">Aperçu du document à scanner :</p>
+                            <iframe 
+                                src={pdfUrl} 
+                                width="100%" 
+                                height="400px" 
+                                style="border:1px solid #ddd;">
+                            </iframe>
+                        </div>
+                    </template>
+                    <template if:false={pdfId}>
+                        <div class="slds-notify slds-notify_alert slds-theme_warning" role="alert">
+                            <span class="slds-assistive-text">warning</span>
+                            <h2>Aucun document PDF trouvé pour cet enregistrement.</h2>
+                        </div>
+                    </template>
+                </div>
+            </template>
+        </template>
+
+        <!-- Data Scanned: Form -->
+        <template if:true={scannedData}>
+            
+            <div class="slds-notify slds-notify_alert slds-theme_success slds-m-bottom_medium" role="alert">
+                <span class="slds-assistive-text">success</span>
+                <span class="slds-icon_container slds-icon-utility-success slds-m-right_x-small" title="Mise à jour">
+                    <lightning-icon icon-name="utility:success" variant="inverse" size="x-small"></lightning-icon>
+                </span>
+                <h2>Analyse terminée avec succès. Veuillez vérifier les données ci-dessous avant de sauvegarder.</h2>
+            </div>
+
+            <div class="slds-grid slds-wrap slds-gutters">
+                
+                <!-- Identification Ligne 1 -->
+                <div class="slds-col slds-size_1-of-2 slds-p-bottom_small">
+                    <lightning-input 
+                        type="text" 
+                        label="Numéro Attestation" 
+                        name="NumeroAttestation__c"
+                        value={scannedData.NumeroAttestation__c}
+                        onchange={handleFieldChange}>
+                    </lightning-input>
+                </div>
+                
+                <div class="slds-col slds-size_1-of-2 slds-p-bottom_small">
+                    <lightning-input 
+                        type="date" 
+                        label="Date d'Édition" 
+                        name="DateEdition__c"
+                        value={scannedData.DateEdition__c}
+                        onchange={handleFieldChange}>
+                    </lightning-input>
+                </div>
+
+                <div class="slds-col slds-size_1-of-2 slds-p-bottom_small">
+                    <lightning-input 
+                        type="date" 
+                        label="Date début" 
+                        name="DateDebut__c"
+                        value={scannedData.DateDebut__c}
+                        onchange={handleFieldChange}>
+                    </lightning-input>
+                </div>
+
+                <!-- Identification Ligne 2 -->
+                <div class="slds-col slds-size_1-of-2 slds-p-bottom_small">
+                    <lightning-input 
+                        type="text" 
+                        label="ICE" 
+                        name="IdentifiantCommunEntreprise__c"
+                        value={scannedData.IdentifiantCommunEntreprise__c}
+                        onchange={handleFieldChange}>
+                    </lightning-input>
+                </div>
+                
+                <div class="slds-col slds-size_1-of-2 slds-p-bottom_small">
+                    <lightning-input 
+                        type="text" 
+                        label="RC" 
+                        name="NumeroRegistreCommerce__c"
+                        value={scannedData.NumeroRegistreCommerce__c}
+                        onchange={handleFieldChange}>
+                    </lightning-input>
+                </div>
+
+                <!-- Identification Ligne 3 -->
+                <div class="slds-col slds-size_1-of-2 slds-p-bottom_small">
+                    <lightning-input 
+                        type="text" 
+                        label="Identifiant Fiscal" 
+                        name="NumeroDidentificationFiscale__c"
+                        value={scannedData.NumeroDidentificationFiscale__c}
+                        onchange={handleFieldChange}>
+                    </lightning-input>
+                </div>
+
+                <div class="slds-col slds-size_1-of-2 slds-p-bottom_small">
+                    <lightning-input 
+                        type="text" 
+                        label="Taxe Pro" 
+                        name="NumeroDidentificationTaxePro__c"
+                        value={scannedData.NumeroDidentificationTaxePro__c}
+                        onchange={handleFieldChange}>
+                    </lightning-input>
+                </div>
+
+                <!-- Identification Ligne 4 -->
+                <div class="slds-col slds-size_1-of-2 slds-p-bottom_small">
+                    <lightning-input 
+                        type="date" 
+                        label="Date Réception Demande" 
+                        name="DateReceptionDemande__c"
+                        value={scannedData.DateReceptionDemande__c}
+                        onchange={handleFieldChange}>
+                    </lightning-input>
+                </div>
+            </div>
+
+    
+
+        </template>
+
+        <!-- Footer Actions -->
+        <div slot="footer">
+            <lightning-button variant="neutral" label="Annuler" onclick={closeAction} class="slds-m-right_small"></lightning-button>
+            
+            <template if:false={scannedData}>
+                <lightning-button variant="brand" label="Scanner le Document" onclick={handleScan} disabled={isLoading}></lightning-button>
+            </template>
+            
+            <template if:true={scannedData}>
+                <lightning-button variant="brand" label="Sauvegarder" onclick={handleSave} disabled={isLoading}></lightning-button>
+            </template>
+        </div>
+    </lightning-quick-action-panel>
+</template>

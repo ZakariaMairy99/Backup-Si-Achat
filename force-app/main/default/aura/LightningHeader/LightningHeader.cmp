@@ -1,0 +1,50 @@
+<aura:component>
+    <!-- statics_title, the Title  of this div -->
+    <aura:attribute name="statics_title" type="String" default="" />
+    <!-- statics_value, the Value of this div. -->
+    <aura:attribute name="statics_value" type="String" default="" />
+    <!-- statics_unit, the Unit name of this div : ex : Km/s , MkWh , €  , dossiers  ... -->
+    <aura:attribute name="statics_unit" type="String" default="" />
+    <!-- statics_variant, the main color of this div -->
+    <aura:attribute name="statics_variant" type="String" default="success" />
+    <!-- statics_iconName, the icon of this div -->
+    <aura:attribute name="statics_iconName" type="String" />
+    <!-- statics_width, the width of this div. [OneOf1, OneOf2, OneOf3, OneOf4, OneOf5, OneOf6] -->
+    <aura:attribute name="statics_width" type="String" default="OneOf4" />
+
+    <aura:attribute name="typeField" type="String" />
+    <aura:attribute name="isoCode" type="string" />
+
+    <!-- statics_width, the width of this div. [OneOf1, OneOf2, OneOf3, OneOf4, OneOf5, OneOf6] -->
+    <aura:attribute name="statics_extra" type="String" default="" />
+
+    <div class="{! 'divStats ' + v.statics_variant + ' ' + v.statics_width }">
+        <span class="headerDashTitle">
+            <lightning:icon iconName="{!v.statics_iconName}" alternativeText="{!v.statics_title}"
+                variant="{!v.statics_variant}" size="small" class="iconBG" />
+            <span class="headerDashText">{!v.statics_title}</span>
+        </span>
+        <div class="detail"> 
+
+            <aura:if isTrue="{!v.typeField == 'CURRENCY'}">
+                <p>
+                    <lightning:formattedNumber value="{!v.statics_value}" class="cout" />&nbsp;<span class="devis">{!v.isoCode}</span>
+                </p>
+                
+                <aura:set attribute="else">
+                    <aura:if isTrue="{!v.typeField == 'DATE'}">
+                        <b class="headerDashValue"><ui:outputDateTime value="{!v.statics_value}" format="dd/MM/yyyy"/></b>
+                        <aura:set attribute="else">
+                            <b class="headerDashValue">{!v.statics_value}</b>
+                            <span class="headerDashUnit">{!v.statics_unit}</span>
+                        </aura:set>
+                    </aura:if>
+                </aura:set>
+            </aura:if>
+
+            <aura:if isTrue="{! not(empty(v.statics_extra))}">
+                <span class="headerDashExtra"> {!v.statics_extra} </span>
+            </aura:if>
+        </div>
+    </div>
+</aura:component>

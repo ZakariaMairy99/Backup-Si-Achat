@@ -1,0 +1,86 @@
+<template>
+    <div class="profile-container">
+        <template if:true={isLoading}>
+            <lightning-spinner alternative-text="Chargement..." size="medium"></lightning-spinner>
+        </template>
+        <!-- BARRE D'ONGLETS -->
+        <div class="tabs-header">
+            <div class={infoClass} data-tab="info" onclick={handleTabChange}>
+                <lightning-icon icon-name="utility:user" size="x-small"></lightning-icon>
+                <span>Mes Informations</span>
+            </div>
+            <div class={companyClass} data-tab="company" onclick={handleTabChange}>
+                <lightning-icon icon-name="utility:building" size="x-small"></lightning-icon>
+                <span>Mon Entreprise</span>
+            </div>
+            <div class={securityClass} data-tab="security" onclick={handleTabChange}>
+                <lightning-icon icon-name="utility:shield" size="x-small"></lightning-icon>
+                <span>Sécurité</span>
+            </div>
+        </div>
+
+        <!-- CONTENU DYNAMIQUE -->
+        <div class="tabs-content">
+            
+            <!-- SECTION : MES INFORMATIONS (MODIFIABLE) -->
+            <template if:true={isInfoTabActive}>
+                <div class="tab-pane fade-in">
+                    <h3 class="section-title">Informations Personnelles</h3>
+                    <div class="grid-layout">
+                        <lightning-input label="Prénom" value={userData.firstName} data-field="firstName" onchange={handleInputChange} class="input-item"></lightning-input>
+                        <lightning-input label="Nom" value={userData.lastName} data-field="lastName" onchange={handleInputChange} class="input-item"></lightning-input>
+                        <lightning-input label="Email" value={userData.email} data-field="email" type="email" class="input-item" readonly></lightning-input>
+                        <lightning-input label="Téléphone" value={userData.phone} data-field="phone" onchange={handleInputChange} type="tel" class="input-item"></lightning-input>
+                        <lightning-input label="Autre Téléphone" value={userData.otherPhone} data-field="otherPhone" onchange={handleInputChange} type="tel" class="input-item"></lightning-input>
+                        <lightning-input label="Langue" value={userData.languages} data-field="languages" onchange={handleInputChange} class="input-item"></lightning-input>
+                        <lightning-input label="Timezone" value={userData.timezone} data-field="timezone" onchange={handleInputChange} class="input-item"></lightning-input>
+                    </div>
+
+                    <h3 class="section-title slds-m-top_medium">Adresse Postale</h3>
+                    <div class="grid-layout">
+                        <div class="full-width">
+                            <lightning-input label="Rue" value={userData.street} data-field="street" onchange={handleInputChange} class="input-item"></lightning-input>
+                        </div>
+                        <lightning-input label="Ville" value={userData.city} data-field="city" onchange={handleInputChange} class="input-item"></lightning-input>
+                        <lightning-input label="Pays" value={userData.country} data-field="country" onchange={handleInputChange} class="input-item"></lightning-input>
+                    </div>
+
+                    <div class="actions">
+                        <button class="btn-save" onclick={handleSave}>Enregistrer mes modifications</button>
+                    </div>
+                </div>
+            </template>
+
+            <!-- SECTION : MON ENTREPRISE (LECTURE SEULE) -->
+            <template if:true={isCompanyTabActive}>
+                <div class="tab-pane fade-in">
+                    <div class="info-alert">
+                        <lightning-icon icon-name="utility:info" size="x-small"></lightning-icon>
+                        <p>Les informations légales de l'entreprise ne sont pas modifiables via le portail.</p>
+                    </div>
+                    <div class="grid-layout readonly">
+                        <lightning-input label="Raison Sociale" value={companyData.name} readonly class="input-item"></lightning-input>
+                        <lightning-input label="ICE" value={companyData.ice} readonly class="input-item"></lightning-input>
+                        <lightning-input label="Téléphone Siège" value={companyData.phone} readonly class="input-item"></lightning-input>
+                        <lightning-input label="Site Web" value={companyData.website} readonly class="input-item"></lightning-input>
+                        <div class="full-width">
+                            <lightning-textarea label="Adresse de facturation" value={companyData.address} readonly></lightning-textarea>
+                        </div>
+                    </div>
+                </div>
+            </template>
+
+            <!-- SECTION : SÉCURITÉ -->
+            <template if:true={isSecurityTabActive}>
+                <div class="tab-pane fade-in">
+                    <div class="security-card">
+                        <h3>Paramètres de connexion</h3>
+                        <p>Nom d'utilisateur : <strong>{userData.email}</strong></p>
+                        <button class="btn-outline" onclick={handlePasswordChange}>Changer mon mot de passe</button>
+                    </div>
+                </div>
+            </template>
+
+        </div>
+    </div>
+</template>

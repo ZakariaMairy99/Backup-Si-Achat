@@ -1,0 +1,20 @@
+<aura:component implements="flexipage:availableForRecordHome,force:hasRecordId,force:lightningQuickActionWithoutHeader"
+    access="global">
+    <aura:attribute name="recordId" type="String" />
+    <aura:html tag="style">
+        .slds-modal__container {
+        width: 80% !important;
+        max-width: 80% !important;
+        transform: none !important;       
+      }
+    </aura:html>
+
+        <div class="modal-header slds-modal__header slds-size_1-of-1">
+            <h4 class="title slds-text-heading--medium">Génération des jalons</h4>
+        </div>
+
+    <br/>
+
+            <c:lwc009_GenerateMileStones recordId="{!v.recordId}" oncloseQuickActionModal="{!c.closeQuickActionModal}">
+            </c:lwc009_GenerateMileStones>
+</aura:component>

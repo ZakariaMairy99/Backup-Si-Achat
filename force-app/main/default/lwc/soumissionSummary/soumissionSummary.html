@@ -1,0 +1,352 @@
+<template>
+    <div class="luxury-container">
+        <template if:true={isLoading}>
+            <lightning-spinner alternative-text="Chargement..."></lightning-spinner>
+        </template>
+
+        <header class="page-header">
+            <div class="header-left">
+                <div class="avatar-ao">RS</div>
+                <div class="header-text">
+                    <h1>Récapitulatif des Soumissions</h1>
+                    <p>Gestion des fournisseurs et dossiers déposés</p>
+                </div>
+            </div>
+
+            <div class="header-right">
+                <lightning-input type="search" value={searchTerm} onchange={handleSearchChange} placeholder="Rechercher un fournisseur" variant="label-hidden"></lightning-input>
+                <button class={cardsToggleClass} onclick={setCardsView} title="Vue cartes">
+                    <svg class="view-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="3" y="4" width="8" height="7" rx="1.5"></rect>
+                        <rect x="13" y="4" width="8" height="7" rx="1.5"></rect>
+                        <rect x="3" y="13" width="8" height="7" rx="1.5"></rect>
+                        <rect x="13" y="13" width="8" height="7" rx="1.5"></rect>
+                    </svg>
+                    <span>Cards</span>
+                </button>
+                <button class={tableToggleClass} onclick={setTableView} title="Vue tableau">
+                    <svg class="view-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="3" y="4" width="18" height="16" rx="1.8"></rect>
+                        <path d="M3 10h18M3 15h18M10 4v16"></path>
+                    </svg>
+                    <span>Tableau</span>
+                </button>
+            </div>
+        </header>
+
+        <section class="preview-section">
+            <template if:true={suppliers.length}>
+                <div class="list-toolbar">
+                    <h2>Parcourir les soumissions - {suppliersCountLabel}</h2>
+                    <div class="list-filters">
+                        <div class="filter-field">
+                            <span class="filter-label">Statut dossier</span>
+                            <lightning-combobox value={filterStatus} options={statusFilterOptions} onchange={handleFilterStatusChange} variant="label-hidden"></lightning-combobox>
+                            <span class="filter-hint">Filtrer selon l'état global</span>
+                        </div>
+                        <div class="filter-field">
+                            <span class="filter-label">Disponibilité documents</span>
+                            <lightning-combobox value={filterFiles} options={filesFilterOptions} onchange={handleFilterFilesChange} variant="label-hidden"></lightning-combobox>
+                            <span class="filter-hint">Avec ou sans pièces jointes</span>
+                        </div>
+                        <div class="filter-field">
+                            <span class="filter-label">Période de dépôt</span>
+                            <lightning-combobox value={filterDate} options={dateFilterOptions} onchange={handleFilterDateChange} variant="label-hidden"></lightning-combobox>
+                            <span class="filter-hint">Dépôts récents ou anciens</span>
+                        </div>
+                        <div class="filter-field">
+                            <span class="filter-label">Ordre d'affichage</span>
+                            <lightning-combobox value={sortBy} options={sortOptions} onchange={handleSortChange} variant="label-hidden"></lightning-combobox>
+                            <span class="filter-hint">Tri des fournisseurs affichés</span>
+                        </div>
+                    </div>
+                </div>
+
+                <template if:true={isCardsView}>
+                    <div class="folder-grid-modern">
+                        <template for:each={pagedSuppliersForDisplay} for:item="s">
+                            <div key={s.soumissionId} class={s.cardClassName} onclick={openModal} onkeydown={handleCardKeyDown} data-sid={s.soumissionId} role="button" tabindex="0">
+                                <div class="f-icon-container">
+                                    <div class="f-icon-circle">
+                                        <lightning-icon icon-name="standard:account" size="small"></lightning-icon>
+                                    </div>
+                                </div>
+
+                                <template if:true={s.unread}>
+                                    <div class="supplier-unread-dot" title="Nouveau message"></div>
+                                </template>
+
+                                <div class="f-content">
+                                    <div class="f-title">{s.accountName}</div>
+                                    <div class="f-meta">Déposé le {s.formattedDate}</div>
+                                    <div class="card-metrics">
+                                        <span>{s.providedDocs}/{s.totalDocs} documents</span>
+                                        <span>Messages: {s.messagesCount}</span>
+                                    </div>
+                                    <div class="card-pills">
+                                        <span class={s.statusBadgeClass}>{s.cardStatusLabel}</span>
+                                        <span class={s.decisionClass}>{s.decision}</span>
+                                    </div>
+                                </div>
+
+                                <div class="card-actions-hover">
+                                    <button class="quick-action" onclick={handleQuickView} data-sid={s.soumissionId} title="Voir le dossier">Voir</button>
+                                    <button class="quick-action" onclick={handleQuickMessages} data-sid={s.soumissionId} title="Ouvrir les messages">Messages</button>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </template>
+
+                <template if:true={isTableView}>
+                    <div class="suppliers-table-wrap">
+                        <table class="suppliers-table">
+                            <thead>
+                                <tr>
+                                    <th>Fournisseur</th>
+                                    <th>Docs</th>
+                                    <th>Statut</th>
+                                    <th>Messages</th>
+                                    <th>Décision</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template for:each={pagedSuppliersForDisplay} for:item="s">
+                                    <tr key={s.soumissionId}>
+                                        <td>{s.accountName}</td>
+                                        <td>{s.providedDocs}/{s.totalDocs}</td>
+                                        <td><span class={s.statusBadgeClass}>{s.cardStatusLabel}</span></td>
+                                        <td>{s.messagesCount}</td>
+                                        <td><span class={s.decisionClass}>{s.decision}</span></td>
+                                        <td class="table-actions">
+                                            <button class="quick-action" onclick={handleQuickView} data-sid={s.soumissionId} title="Voir le dossier">Voir</button>
+                                            <button class="quick-action" onclick={handleQuickMessages} data-sid={s.soumissionId} title="Messages">Messages</button>
+                                        </td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+                </template>
+
+                <div class="suppliers-pagination">
+                    <button class="btn-pag-mini" onclick={handleSuppliersPrevPage} disabled={isSuppliersPrevDisabled} title="Page précédente">
+                        <lightning-icon icon-name="utility:chevronleft" size="xx-small"></lightning-icon>
+                    </button>
+                    <span class="pag-text-label">Page {suppliersCurrentPageSafe} / {suppliersTotalPages}</span>
+                    <button class="btn-pag-mini" onclick={handleSuppliersNextPage} disabled={isSuppliersNextDisabled} title="Page suivante">
+                        <lightning-icon icon-name="utility:chevronright" size="xx-small"></lightning-icon>
+                    </button>
+                    <span class="filter-hint">{suppliersDisplayRangeLabel}</span>
+                </div>
+            </template>
+
+            <template if:false={suppliers.length}>
+                <div class="no-selection-state">
+                    <div class="empty-msg">
+                        <lightning-icon icon-name="utility:info_alt" size="small"></lightning-icon>
+                        <h3>Aucune soumission déposée</h3>
+                        <p>Il n'y a pas encore de dossiers à consulter pour cet appel d'offres.</p>
+                    </div>
+                </div>
+            </template>
+        </section>
+
+        <template if:true={isModalOpen}>
+            <div class="modal-overlay" onclick={overlayClick}>
+                <div class="modal-panel slds-fall-into-ground">
+
+                    <header class="modal-header">
+                        <div class="modal-header-main">
+                            <h2>{headerTitle}</h2>
+                            <div class="modal-summary-grid">
+                                <span>Documents: {activeSupplierSummary.providedDocs}/{activeSupplierSummary.totalDocs}</span>
+                                <span>Technique: {techniqueCount}</span>
+                                <span>Financier: {financierCount}</span>
+                                <span>Administratif: {administratifCount}</span>
+                                <span>Messages: {activeSupplierSummary.messagesCount}</span>
+                                <span>Déposé le {activeSupplierSummary.latestActivityLabel}</span>
+                                <span>Décision: {activeSupplierSummary.decision}</span>
+                                <span class={modalStatusClass}>Statut: {modalStatusLabel}</span>
+                            </div>
+                        </div>
+                        <div class="modal-header-actions">
+                            <template if:true={showDecisionActions}>
+                                <button class="btn-action-primary" data-decision="Qualifié" onclick={handleDecisionAction} disabled={decisionLoading}>Valider</button>
+                                <button class="btn-action-reject" data-decision="Eliminé" onclick={handleDecisionAction} disabled={decisionLoading}>Rejeter</button>
+                            </template>
+                            <button class="btn-action-secondary" onclick={handleAskComplement}>Demander complément</button>
+                            <button class="close-btn-circle" onclick={closeModal}>✕</button>
+                        </div>
+                    </header>
+
+                    <nav class="modal-tabs">
+                        <button class={messagesTabClass} data-tab="messages" onclick={handleTabClick}>Messages</button>
+                        <button class={administratifTabClass} data-tab="administratif" onclick={handleTabClick}>{administratifTabLabel}</button>
+                        <button class={techniqueTabClass} data-tab="technique" onclick={handleTabClick} aria-disabled={isTabLockedTechnique} title="Accès selon commission">
+                            <lightning-icon icon-name={techniqueIcon} size="x-small"></lightning-icon>
+                            <span>{techniqueTabLabel}</span>
+                        </button>
+                        <button class={financierTabClass} data-tab="financier" onclick={handleTabClick} aria-disabled={isTabLockedFinancier} title="Accès selon commission">
+                            <lightning-icon icon-name={financierIcon} size="x-small"></lightning-icon>
+                            <span>{financierTabLabel}</span>
+                        </button>
+                        <button class={autresTabClass} data-tab="autres" onclick={handleTabClick}>{autresTabLabel}</button>
+                    </nav>
+
+                    <div class="modal-body">
+
+                        <!-- 1. MESSAGES -->
+                        <template if:true={isTabMessages}>
+                            <div class="messages-wrapper">
+                                <c-soumission-messages conversation-id={currentConversationId} onunreadchange={handleUnreadChange}></c-soumission-messages>
+                            </div>
+                        </template>
+
+                        <!-- 2. DOSSIERS -->
+                        <template if:false={isTabMessages}>
+                            <template if:true={hasSelectedPreview}>
+                                <section class="doc-preview-panel">
+                                    <div class="doc-preview-header">
+                                        <div>
+                                            <span class="doc-preview-kicker">Aperçu document</span>
+                                            <h3>{selectedPreviewLabel}</h3>
+                                            <p>{selectedPreviewSubtitle}</p>
+                                        </div>
+                                        <button class="close-btn-circle doc-preview-close" onclick={clearDocumentPreview} title="Fermer l’aperçu">✕</button>
+                                    </div>
+
+                                    <div class="doc-preview-body">
+                                        <template if:true={isSelectedPreviewRenderable}>
+                                            <template if:true={isSelectedPreviewPdf}>
+                                                <iframe class="doc-preview-frame" src={selectedPreviewUrl} title={selectedPreviewLabel}></iframe>
+                                            </template>
+                                            <template if:true={isSelectedPreviewImage}>
+                                                <img class="doc-preview-image" src={selectedPreviewUrl} alt={selectedPreviewLabel} />
+                                            </template>
+                                        </template>
+                                        <template if:false={isSelectedPreviewRenderable}>
+                                            <div class="doc-preview-empty">
+                                                <lightning-icon icon-name="doctype:unknown" size="small"></lightning-icon>
+                                                <p>Aperçu non disponible pour ce type de fichier.</p>
+                                                <button class="btn-config-outline" onclick={openUrl} data-url={selectedPreviewUrl}>Ouvrir dans un nouvel onglet</button>
+                                            </div>
+                                        </template>
+                                    </div>
+                                </section>
+                            </template>
+
+                            <div class="doc-toolbar">
+                                <lightning-combobox value={docFilter} options={docFilterOptions} onchange={handleDocFilterChange} variant="label-hidden"></lightning-combobox>
+                                <lightning-combobox value={docSort} options={docSortOptions} onchange={handleDocSortChange} variant="label-hidden"></lightning-combobox>
+                            </div>
+
+                            <div class="table-row-header compact-header">
+                                <span>Éléments de réponse</span>
+                            </div>
+
+                            <div class="document-list-body">
+                                <template if:true={hasGroupedItems}>
+                                    <template for:each={groupedActiveFolderItemsLimited} for:item="group">
+                                        <section key={group.key} class="doc-group-block">
+                                            <div class="doc-group-title">{group.label}</div>
+                                            <div class="doc-group-grid">
+                                                <template for:each={group.items} for:item="it">
+                                                    <article key={it.itemKey} class="document-tile">
+                                                        <div class="document-tile-main">
+                                                            <div class="doc-icon-wrapper tile-icon-wrapper">
+                                                                <lightning-icon icon-name={it.iconName} size="small" class="doc-icon-main"></lightning-icon>
+                                                            </div>
+
+                                                            <div class="doc-tile-text">
+                                                                <span class="doc-title-main" title={it.name}>{it.name}</span>
+
+                                                                <template if:true={it.isCheckbox}>
+                                                                    <span class="tile-answer" title={it.displayAnswer}>Réponse: {it.displayAnswer}</span>
+                                                                </template>
+
+                                                                <template if:true={it.isString}>
+                                                                    <template if:false={it.hasSubFields}>
+                                                                        <span class="tile-answer" title={it.displayAnswer}>Réponse: {it.displayAnswer}</span>
+                                                                    </template>
+                                                                </template>
+
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="tag-container tile-actions">
+                                                            <template if:true={it.showExt}>
+                                                                <template if:true={it.provided}>
+                                                                    <template if:true={it.isPreview}>
+                                                                        <button class="icon-preview" onclick={handleDocumentPreview} data-itemkey={it.itemKey} data-url={it.url} aria-label="Aperçu du fichier" title="Aperçu">
+                                                                            <lightning-icon icon-name="utility:preview" size="x-small"></lightning-icon>
+                                                                        </button>
+                                                                    </template>
+                                                                    <template if:true={it.isDownload}>
+                                                                        <button class="icon-download" onclick={openUrl} data-url={it.url} aria-label="Télécharger le fichier" title="Télécharger">
+                                                                            <lightning-icon icon-name="utility:download" size="x-small"></lightning-icon>
+                                                                        </button>
+                                                                    </template>
+                                                                </template>
+                                                                <template if:false={it.provided}>
+                                                                    <button class="icon-download disabled" disabled aria-hidden="true" title="Fichier manquant">
+                                                                        <lightning-icon icon-name="utility:download" size="x-small"></lightning-icon>
+                                                                    </button>
+                                                                </template>
+                                                            </template>
+                                                        </div>
+                                                    </article>
+                                                </template>
+                                            </div>
+                                        </section>
+                                    </template>
+
+                                    <div class="documents-pagination" if:true={canShowMoreDocuments}>
+                                        <button class="btn-config-outline" onclick={handleShowMoreDocuments}>Afficher plus de documents</button>
+                                        <span class="filter-hint">{documentsVisibleCountLabel}</span>
+                                    </div>
+                                </template>
+
+                                <template if:false={hasGroupedItems}>
+                                    <div class="no-selection-state slim">
+                                        <div class="empty-msg">
+                                            <h3>Aucun élément trouvé</h3>
+                                            <p>Ajustez les filtres de documents pour afficher les éléments.</p>
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+                        </template>
+                    </div>
+
+                    <template if:false={isTabMessages}>
+                        <footer class="modal-footer-pag">
+                            <button class="btn-pag-mini" onclick={handlePrevSupplier} disabled={isPrevDisabled}>
+                                <lightning-icon icon-name="utility:chevronleft" size="xx-small"></lightning-icon>
+                            </button>
+                            <span class="pag-text-label">Navigation fournisseur</span>
+                            <button class="btn-pag-mini" onclick={handleNextSupplier} disabled={isNextDisabled}>
+                                <lightning-icon icon-name="utility:chevronright" size="xx-small"></lightning-icon>
+                            </button>
+                        </footer>
+                    </template>
+                </div>
+            </div>
+        </template>
+
+        <template if:true={isDecisionConfirmOpen}>
+            <div class="confirm-overlay" onclick={handleConfirmOverlayClick}>
+                <section class="confirm-panel" role="dialog" aria-modal="true" aria-label="Confirmation de décision">
+                    <h3>{decisionConfirmTitle}</h3>
+                    <p>{decisionConfirmMessage}</p>
+                    <div class="confirm-actions">
+                        <button class="btn-action-primary" onclick={confirmDecisionAction} disabled={decisionLoading}>Confirmer</button>
+                        <button class="btn-action-secondary" onclick={cancelDecisionAction} disabled={decisionLoading}>Annuler</button>
+                    </div>
+                </section>
+            </div>
+        </template>
+
+    </div>
+</template>

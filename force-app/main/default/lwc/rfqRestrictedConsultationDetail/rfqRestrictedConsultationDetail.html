@@ -1,0 +1,232 @@
+<template>
+    <div class="cockpit-container">
+        <template if:true={isLoading}>
+            <div class="spinner-wrapper">
+                <lightning-spinner alternative-text="Chargement..." size="medium"></lightning-spinner>
+            </div>
+        </template>
+
+        <template if:true={rfq}>
+            <header class="hero">
+                <div class="hero-top">
+                    <span class="hero-ref">Consultation restreinte RFQ</span>
+                    <span class={invitationClass}>{invitationLabel}</span>
+                </div>
+
+                <div class="hero-body">
+                    <div class="hero-left">
+                        <h1 class="hero-title">{rfq.Name}</h1>
+                        <p class="hero-subtitle">Créée le {createdDateLabel}</p>
+                        <div class="hero-meta">
+                            <div class="meta-chip">
+                                <svg class="icon-inline" viewBox="0 0 24 24" aria-hidden="true">
+                                    <rect x="3" y="5" width="18" height="16" rx="2"></rect>
+                                    <line x1="16" y1="3" x2="16" y2="7"></line>
+                                    <line x1="8" y1="3" x2="8" y2="7"></line>
+                                    <line x1="3" y1="11" x2="21" y2="11"></line>
+                                </svg>
+                                {createdDateShort}
+                            </div>
+                            <div class="meta-chip">
+                                <svg class="icon-inline" viewBox="0 0 24 24" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="9"></circle>
+                                    <line x1="12" y1="10" x2="12" y2="16"></line>
+                                    <line x1="12" y1="7" x2="12" y2="7"></line>
+                                </svg>
+                                Demande d'achat avec consultation restreinte
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <template if:true={showInvitationActions}>
+                <div class="invitation-actions-bar">
+                    <div class="actions-content">
+                        <span class="actions-label">Confirmez votre participation à cette consultation restreinte</span>
+                        <div class="actions-buttons">
+                            <button class="btn-invitation btn-accept" onclick={handleAcceptInvitation}>Accepter l'invitation</button>
+                            <button class="btn-invitation btn-decline" onclick={handleDeclineInvitation}>Refuser</button>
+                        </div>
+                    </div>
+                </div>
+            </template>
+
+            <template if:false={canUploadFiles}>
+                <div class="invitation-status-bar" style="margin-bottom: 2rem;">
+                    <span class="status-message">{invitationStatusLabel}</span>
+                </div>
+            </template>
+
+            <div class="main-grid">
+                <div class="col">
+                    <div class="section-card">
+                        <div class="card-hd">
+                            <div class="card-hd-icon">
+                                <svg class="icon-title" viewBox="0 0 24 24" aria-hidden="true">
+                                    <line x1="8" y1="7" x2="20" y2="7"></line>
+                                    <line x1="8" y1="12" x2="20" y2="12"></line>
+                                    <line x1="8" y1="17" x2="20" y2="17"></line>
+                                    <circle cx="4" cy="7" r="1"></circle>
+                                    <circle cx="4" cy="12" r="1"></circle>
+                                    <circle cx="4" cy="17" r="1"></circle>
+                                </svg>
+                            </div>
+                            <span class="card-title">Description de la consultation</span>
+                        </div>
+                        <div class="desc-text">
+                            <lightning-formatted-rich-text value={rfq.Description__c}></lightning-formatted-rich-text>
+                        </div>
+                    </div>
+
+                    <div class="section-card files-card">
+                        <div class="card-hd">
+                            <div class="card-hd-icon">
+                                <svg class="icon-title" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path>
+                                    <polyline points="14 3 14 8 19 8"></polyline>
+                                </svg>
+                            </div>
+                            <span class="card-title">Fichiers liés à la demande</span>
+                        </div>
+                        <template if:true={hasFiles}>
+                            <div class="doc-list">
+                                <template for:each={files} for:item="file">
+                                    <button key={file.contentDocumentId} class="doc-item" data-id={file.contentDocumentId} onclick={handleOpenFile}>
+                                        <div class="doc-ico">{file.fileExtensionUpper}</div>
+                                        <span class="doc-name">{file.title}</span>
+                                        <span class="doc-meta">{file.formattedSize}</span>
+                                    </button>
+                                </template>
+                            </div>
+                        </template>
+                        <template if:false={hasFiles}>
+                            <div class="doc-empty">Aucun devis chargé pour le moment.</div>
+                        </template>
+                    </div>
+                </div>
+
+                <div class="col">
+                    <div class="section-card">
+                        <div class="card-hd">
+                            <div class="card-hd-icon">
+                                <svg class="icon-title" viewBox="0 0 24 24" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="9"></circle>
+                                    <line x1="12" y1="10" x2="12" y2="16"></line>
+                                    <line x1="12" y1="7" x2="12" y2="7"></line>
+                                </svg>
+                            </div>
+                            <span class="card-title">Informations de la consultation</span>
+                        </div>
+
+                        <table class="info-table">
+                            <tbody>
+                                <tr>
+                                    <td class="info-lbl">Référence</td>
+                                    <td class="info-val">{rfq.Name}</td>
+                                </tr>
+                                <tr>
+                                    <td class="info-lbl">Type</td>
+                                    <td class="info-val">Demande d'achat avec consultation restreinte</td>
+                                </tr>
+                                <tr>
+                                    <td class="info-lbl">Créée le</td>
+                                    <td class="info-val">{createdDateShort}</td>
+                                </tr>
+                                <tr>
+                                    <td class="info-lbl">Statut</td>
+                                    <td class="info-val"><span class={invitationClass}>{invitationLabel}</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <template if:true={canUploadFiles}>
+                        <div class="section-card">
+                            <div class="card-hd">
+                                <div class="card-hd-icon">
+                                    <svg class="icon-title" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                        <polyline points="7 10 12 5 17 10"></polyline>
+                                        <line x1="12" y1="5" x2="12" y2="16"></line>
+                                    </svg>
+                                </div>
+                                <span class="card-title">Charger votre devis</span>
+                            </div>
+
+                            <div class="drop-area" ondragover={handleDragOver} ondragleave={handleDragLeave} ondrop={handleDrop}>
+                                <div class="drop-ico">
+                                    <svg class="drop-svg" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                        <polyline points="17 8 12 3 7 8"></polyline>
+                                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                                    </svg>
+                                </div>
+                                <div class="drop-title">Deposez votre devis ici</div>
+                                <div class="drop-sub">ou cliquez pour parcourir vos fichiers</div>
+                                <div class="fmt-row">
+                                    <span class="fmt-badge">PDF</span>
+                                </div>
+                                <button class="btn-upload-custom" type="button" onclick={handleUploadClick}>
+                                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                                        <polyline points="17 8 12 3 7 8"></polyline>
+                                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                                    </svg>
+                                    {uploadBtnLabel}
+                                </button>
+
+                                <input type="file" class="hidden-input" onchange={handleFileSelected} accept=".pdf" style="display:none;" />
+                            </div>
+
+                            <template if:true={isUploading}>
+                                <div class="prog-item">
+                                    <div class="prog-ico">{uploadingExtension}</div>
+                                    <div class="prog-info">
+                                        <div class="prog-name">{uploadingFileName}</div>
+                                        <div class="prog-bar-bg">
+                                            <div class={progressBarClass}></div>
+                                        </div>
+                                    </div>
+                                    <span class="prog-pct">{uploadProgress}%</span>
+                                </div>
+                            </template>
+
+                            <template if:true={hasFiles}>
+                                <div class="my-files-label">Mes fichiers soumis</div>
+                                <div class="doc-list">
+                                    <template for:each={files} for:item="file">
+                                        <button key={file.contentDocumentId} class="doc-item" data-id={file.contentDocumentId} onclick={handleOpenFile}>
+                                            <div class="doc-ico">{file.fileExtensionUpper}</div>
+                                            <span class="doc-name">{file.title}</span>
+                                            <span class="doc-meta">{file.formattedSize}</span>
+                                            <svg class="doc-open-ico" viewBox="0 0 24 24" aria-hidden="true">
+                                                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                                                <polyline points="15 3 21 3 21 9"></polyline>
+                                                <line x1="10" y1="14" x2="21" y2="3"></line>
+                                            </svg>
+                                        </button>
+                                    </template>
+                                </div>
+                            </template>
+
+                            <template if:false={hasFiles}>
+                                <div class="doc-empty">Aucun devis chargé pour le moment.</div>
+                            </template>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </template>
+
+        <template if:true={error}>
+            <div class="error-state">
+                <svg class="icon-inline error-icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <line x1="12" y1="8" x2="12" y2="13"></line>
+                    <line x1="12" y1="16" x2="12" y2="16"></line>
+                </svg>
+                <p>Erreur lors du chargement du détail RFQ.</p>
+            </div>
+        </template>
+    </div>
+</template>

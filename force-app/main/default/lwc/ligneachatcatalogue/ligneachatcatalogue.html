@@ -1,0 +1,283 @@
+<template>
+    <div class="main-wrapper">
+        <div class="mini-header">
+            <div class="header-left">
+                <div class="header-icon-box">
+                    <lightning-icon icon-name="standard:orders" size="small" variant="inverse"></lightning-icon>
+                </div>
+                <div>
+                    <h1 class="header-title">Récapitulatif des lignes</h1>
+                </div>
+            </div>
+
+            <div class="header-right">
+                <div class="search-box">
+                    <lightning-icon icon-name="utility:search" size="xx-small" class="search-icon"></lightning-icon>
+                    <input type="text" placeholder="Filtrer vos lignes..." oninput={handleSearch}>
+                </div>
+            </div>
+        </div>
+
+        <template if:true={isLoading}>
+            <div class="slds-p-around_medium slds-text-align_center">
+                <lightning-spinner alternative-text="Chargement" size="small"></lightning-spinner>
+            </div>
+        </template>
+
+        <div class="table-container">
+    <template if:true={hasLines}>
+        <table class="ecommerce-table">
+            <thead>
+                <tr>
+                    <!-- FIELDSET: LignesAchat -->
+                    <th style="width: 18%;">Ic</th>
+                    <th style="width: 27%;">Libellé produit</th>
+                    <th style="width: 12%;" class="slds-text-align_right">PU HT</th>
+                    <th style="width: 10%;" class="slds-text-align_right">Qté</th>
+                    <th style="width: 8%;">UM</th>
+                    <th style="width: 12%;" class="slds-text-align_right">Montant HT</th>
+                    <th style="width: 10%;" class="slds-text-align_right">TVA</th>
+                    <th style="width: 11%;" class="slds-text-align_right">TTC</th>
+                    <th style="width: 14%;">Famille achat</th>
+                    <th style="width: 14%;">Centre de coût</th>
+                    <th style="width: 14%;">Fournisseur</th>
+                    <th style="width: 14%;">Budget</th>
+                    <th style="width: 10%;" class="slds-text-align_right">Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <template for:each={filteredLines} for:item="line">
+                    <tr key={line.Id} class="order-row">
+                        <!-- Ic -->
+                        <td>
+                            <span class="family-badge">{line.Ic__c}</span>
+                        </td>
+
+                        <!-- Libellé produit -->
+                        <td>
+                            <div class="product-info-cell">
+                                <div class="product-img-box">
+                                    <template if:true={line.productPhoto}>
+                                        <img src={line.productPhoto} alt={line.displayTitle} class="product-img"/>
+                                    </template>
+                                    <template if:false={line.productPhoto}>
+                                        <lightning-icon icon-name="standard:product" size="x-small"></lightning-icon>
+                                    </template>
+                                </div>
+
+                                <div>
+                                    <div class="p-name">{line.displayTitle}</div>
+                            
+                                </div>
+                            </div>
+                        </td>
+
+                        <!-- Prix unitaire HT -->
+                        <td class="slds-text-align_right">
+                            {line.UnitPriceHT__c}
+                        </td>
+
+                        <!-- Quantité -->
+                        <td class="slds-text-align_right">
+                            <span class="qty-pill">{line.Quantity__c}</span>
+                        </td>
+
+                        <!-- Unité de mesure -->
+                        <td>
+                            <span class="unit-txt">{line.UnitOfMeasure__c}</span>
+                        </td>
+
+                        <!-- Montant HT -->
+                        <td class="slds-text-align_right">
+                            {line.HTAmount__c}
+                        </td>
+
+                        <!-- Montant TVA -->
+                        <td class="slds-text-align_right">
+                            {line.VATAmount__c}
+                        </td>
+
+                        <!-- Montant TTC -->
+                        <td class="slds-text-align_right">
+                            {line.TTCAmount__c}
+                        </td>
+
+                        <!-- Code famille achat -->
+                        <td>
+                            <span class="family-badge">{line.familyName}</span>
+                        </td>
+
+                        <!-- Centre de coût -->
+                        <td>
+                            {line.costCenterName}
+                        </td>
+
+                        <!-- Fournisseur -->
+                        <td>
+                            {line.supplierName}
+                        </td>
+
+                        <!-- Budget -->
+                        <td>
+                            <template if:true={line.hasBudget}>
+                                <div class="budget-tag success">✓ {line.budgetName}</div>
+                            </template>
+                            <template if:false={line.hasBudget}>
+                                <div class="budget-tag warning">⊘ Non assigné</div>
+                            </template>
+                        </td>
+
+                        <!-- Actions -->
+                        <td class="slds-text-align_right">
+                            <div class="action-btn-group">
+                                <button class="btn-circle btn-view" onclick={handleViewLine} data-id={line.Id} title="Afficher">
+                                    <lightning-icon icon-name="utility:expand" size="x-small"></lightning-icon>
+                                </button>
+
+                                <button class="btn-circle btn-edit" onclick={handleEditLine} data-id={line.Id} title="Modifier" disabled={locked}>
+                                    <lightning-icon icon-name="utility:edit" size="x-small"></lightning-icon>
+                                </button>
+
+                                <button class="btn-circle btn-del" onclick={handleDeleteLine} data-id={line.Id} title="Supprimer" disabled={locked}>
+                                    <lightning-icon icon-name="utility:delete" size="x-small"></lightning-icon>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                </template>
+            </tbody>
+        </table>
+    </template>
+</div>
+
+
+            <template if:false={hasLines}>
+                <div class="empty-state">
+                    <p>Aucune ligne d'achat trouvée pour cette demande.</p>
+                </div>
+            </template>
+
+        <!-- MODAL DETAILS -->
+        <template if:true={isModalOpen}>
+            <div class="modal-overlay">
+                <div class="modal-card" role="dialog" aria-modal="true">
+                    <header class="modal-header">
+                        <h2>Détails de l'article</h2>
+                        <button class="btn-close" onclick={closeModal} title="Fermer">×</button>
+                    </header>
+
+                    <div class="modal-body">
+                        <div class="detail-grid">
+                            <!-- PHOTO -->
+                            <div class="detail-photo-section">
+                                <div class="photo-card">
+                                    <template if:true={lineFormData.productPhoto}>
+                                        <img class="photo-img" src={lineFormData.productPhoto} alt="Produit" />
+                                    </template>
+                                    <template if:false={lineFormData.productPhoto}>
+                                        <div class="no-photo">
+                                            <lightning-icon icon-name="standard:product" size="large"></lightning-icon>
+                                        </div>
+                                    </template>
+                                </div>
+                            </div>
+
+                            <!-- DATA -->
+                            <div class="detail-data-section">
+                                <div class="detail-data-grid">
+
+                                    <!-- DESIGNATION (gros titre) -->
+                                    <div class="data-block span-2">
+                                        <label>Désignation</label>
+                                        <p class="val-title">{lineFormData.displayTitle}</p>
+                                    </div>
+
+                                    <!-- 2 colonnes -->
+                                    <div class="data-block">
+                                        <label>Ic</label>
+                                        <p>{lineFormData.Ic__c}</p>
+                                    </div>
+                                    <div class="data-block">
+                                        <label>Quantité</label>
+                                        <p class="val-blue">{lineFormData.Quantity__c} {lineFormData.UnitOfMeasure__c}</p>
+                                    </div>
+
+                                    <div class="data-block span-2">
+                                        <label>Centre de coût</label>
+                                        <p>{lineFormData.costCenterName}</p>
+                                    </div>
+
+                                    <div class="data-block">
+                                        <label>Ligne budgétaire</label>
+                                        <p class="val-green">{lineFormData.budgetName}</p>
+                                    </div>
+                                    <div class="data-block">
+                                        <label>Famille d'achat</label>
+                                        <p>{lineFormData.familyName}</p>
+                                    </div>
+
+                                    <div class="data-block">
+                                        <label>Fournisseur</label>
+                                        <p>{lineFormData.supplierName}</p>
+                                    </div>
+                                    <div class="data-block">
+                                        <label>Code TVA</label>
+                                        <p>{lineFormData.tvaCodeName}</p>
+                                    </div>
+
+                                    <div class="data-block">
+                                        <label>PU HT</label>
+                                        <p>{lineFormData.UnitPriceHT__c}</p>
+                                    </div>
+                                    <div class="data-block">
+                                        <label>Montant HT</label>
+                                        <p>{lineFormData.HTAmount__c}</p>
+                                    </div>
+
+                                    <div class="data-block">
+                                        <label>Montant TVA</label>
+                                        <p>{lineFormData.VATAmount__c}</p>
+                                    </div>
+                                    <div class="data-block">
+                                        <label>Montant TTC</label>
+                                        <p>{lineFormData.TTCAmount__c}</p>
+                                    </div>
+
+                                    <div class="data-block">
+                                        <label>Date de livraison souhaitée</label>
+                                        <p>{lineFormData.DesiredDeliveryDate__c}</p>
+                                    </div>
+                                    <div class="data-block">
+                                        <label>Lieu de livraison</label>
+                                        <p>{lineFormData.deliveryPlaceName}</p>
+                                    </div>
+
+                                    <div class="data-block">
+                                        <label>Type produit</label>
+                                        <p>{lineFormData.ProductType__c}</p>
+                                    </div>
+                                    <div class="data-block">
+                                        <label>Immobilisation</label>
+                                        <p>{lineFormData.assetName}</p>
+                                    </div>
+
+                                    <div class="data-block span-2">
+                                        <label>Description complète</label>
+                                        <p class="val-prewrap">{lineFormData.FullDescription__c}</p>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <footer class="modal-footer">
+                        <button class="btn-pill-dark" onclick={closeModal}>Fermer</button>
+                    </footer>
+                </div>
+            </div>
+        </template>
+
+    </div>
+</template>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>65.0</apiVersion>
+    <isExposed>true</isExposed>
+    <targets>
+        <target>lightning__FlowScreen</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightning__FlowScreen">
+            <!-- Input: We need the Stock ID to filter the list -->
+            <property name="recordId" label="Stock Record ID" type="String" role="inputOnly"/>
+            
+            <!-- Outputs: We return the chosen ID and Quantity -->
+            <property name="articleId" label="Selected Stock Article ID" type="String" role="outputOnly"/>
+            <property name="quantity" label="Quantity Entered" type="Integer" role="outputOnly"/>
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>

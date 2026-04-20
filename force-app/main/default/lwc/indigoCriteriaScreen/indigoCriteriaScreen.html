@@ -1,0 +1,88 @@
+<template>
+    <div class="app-container">
+        <div class="glass-card">
+            <!-- Header Section -->
+            <header class="main-header">
+                <div class="title-group">
+                    <span class="badge">Importation</span>
+                    <h1 class="text-gradient">Critères d'import</h1>
+                    <p class="subtitle">Sélectionnez les segments pour filtrer vos données.</p>
+                </div>
+            </header>
+
+            <div class="content-body">
+                <div class="selection-grid">
+                    
+                    <!-- Row 1, Col 1: Centre de Coût -->
+                    <div class="input-item">
+                        <label class="premium-label">Centre de Coût</label>
+                        <lightning-combobox
+                            name="costCenter"
+                            value={valCostCenter}
+                            placeholder="Sélectionnez..."
+                            options={optionsCostCenter}
+                            onchange={handleChange}
+                            variant="label-hidden"
+                            class="indigo-combo">
+                        </lightning-combobox>
+                    </div>
+
+                    <!-- Row 1, Col 2: Famille Achat -->
+                    <div class="input-item">
+                        <label class="premium-label">Code Famille Achat</label>
+                        <lightning-combobox
+                            name="familleAchat"
+                            value={valFamille}
+                            placeholder="Sélectionnez..."
+                            options={optionsFamille}
+                            onchange={handleChange}
+                            variant="label-hidden"
+                            class="indigo-combo">
+                        </lightning-combobox>
+                    </div>
+
+                    <!-- Row 2, Col 1: Entité -->
+                    <div class="input-item">
+                        <label class="premium-label">Entité</label>
+                        <lightning-combobox
+                            name="entite"
+                            value={valEntite}
+                            placeholder="Sélectionnez..."
+                            options={optionsEntite}
+                            onchange={handleChange}
+                            variant="label-hidden"
+                            class="indigo-combo">
+                        </lightning-combobox>
+                    </div>
+
+                    <!-- Row 2, Col 2: Département -->
+                    <div class="input-item">
+                        <label class="premium-label">Département</label>
+                        <lightning-combobox
+                            name="dept"
+                            value={valDept}
+                            placeholder="Sélectionnez..."
+                            options={optionsDept}
+                            onchange={handleChange}
+                            variant="label-hidden"
+                            class="indigo-combo">
+                        </lightning-combobox>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <footer class="navigation-bar">
+                <div class="meta-info">Tous les champs sont requis</div>
+                <div class="actions">
+                    <button class="btn btn-ghost" onclick={handleBack}>Précédent</button>
+                    <button class="btn btn-next" onclick={handleNext}>
+                        Suivant
+                        <lightning-icon icon-name="utility:chevronright" size="xx-small" variant="inverse" class="slds-m-left_x-small"></lightning-icon>
+                    </button>
+                </div>
+            </footer>
+        </div>
+    </div>
+</template>

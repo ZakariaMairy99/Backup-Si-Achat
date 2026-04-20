@@ -1,0 +1,92 @@
+<!--
+  @description       : 
+  @author            : ChangeMeIn@UserSettingsUnder.SFDoc
+  @group             : 
+  @last modified on  : 09-19-2024
+  @last modified by  : ChangeMeIn@UserSettingsUnder.SFDoc
+-->
+<aura:component controller="ManageReceptionController" implements="force:lightningQuickAction,force:hasRecordId">
+
+    <aura:html tag="style">
+        .cuf-content {
+        padding: 0 0rem !important;
+        }
+        .slds-p-around–medium {
+        padding: 0rem !important;
+        }
+        .slds-modal__content{
+        overflow-y:hidden !important;
+        height:unset !important;
+        max-height:unset !important;
+        }
+    </aura:html>
+
+    <aura:attribute name="recordId" type="id" />
+    <aura:attribute name="receptionId" type="id" />
+    <aura:attribute name="receptionClose" type="Boolean" default="false" />
+    <aura:attribute name="receptionDate" type="Date" />
+    <aura:attribute name="Spinner" type="boolean" default="false" />
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}" />
+    
+    <!--           start by :aniss Mbk                 -->
+    <aura:attribute name="showReception" type="Boolean" default="false" />
+    <aura:attribute name="isWarning" type="Boolean" default="false" />
+    <aura:attribute name="recordFields" type="Object" />
+    <force:recordData recordId="{!v.recordId}" layoutType="FULL" targetFields="{!v.recordFields}" mode="VIEW"
+        recordUpdated="{!c.handleRecordUpdated}" />
+    <!--           end :aniss Mbk                 -->
+
+    <aura:if isTrue="{!v.showReception}">
+        <aura:if isTrue="{!v.isWarning}">
+            <!-- <div class="slds-notify slds-notify_alert slds-theme_alert-texture slds-theme_warning" role="alert">
+                <lightning:icon iconName="utility:warning" alternativeText="Attention" size="small"></lightning:icon>
+                <h2> Attention! Il y a d'autres réceptions qui sont soit en cours de création ou en cours de validation!</h2>
+            </div> -->
+            <div class="col-sm-12" >
+                <div class="alert fade alert-simple alert-warning alert-dismissible text-left font__family-montserrat font__size-16 font__weight-light brk-library-rendered rendered show" role="alert" data-brk-library="component__alert">
+                        <span aria-hidden="true">
+                            <!-- <lightning:icon  class="start-icon fa fa-exclamation-triangle faa-flash animated" iconName="utility:warning" alternativeText="Attention" size="small"></lightning:icon> -->
+                        </span>
+                <div class="textBox">
+                    <strong >Attention ! </strong> Il y a d'autres réceptions qui sont soit en cours de création ou en cours de validation !
+                </div>
+                </div>
+            </div>
+        </aura:if>
+        <aura:if isTrue="{!v.Spinner}">
+            <div aura:id="spinnerId" class="slds-spinner_container">
+                <div class="slds-spinner--brand  slds-spinner slds-spinner--large slds-is-relative" role="alert">
+                    <span class="slds-assistive-text">Loading...</span>
+                    <div class="slds-spinner__dot-a"></div>
+                    <div class="slds-spinner__dot-b"></div>
+                </div>
+            </div>
+        </aura:if>
+        <div class="slds-align_absolute-center slds-p-top_medium" >
+            <div aria-labelledby="newreceptionform form-facture">
+                <!-- BOXED AREA -->
+                <fieldset class="form-fieldset">
+                    <legend id="newreceptionform" class="form-legend">
+                        Réception :
+                    </legend>
+                    <form class="slds-form--stacked">
+                        <lightning:input type="date" aura:id="receptionform" label="Date de réception"
+                            name="expensedate" value="{!v.receptionDate}" required="true" />
+                        <br />
+                        <lightning:input type="checkbox" aura:id="receptionform" label="fermer la commande ?"
+                            name="expreimbursed" checked="{!v.receptionClose}" />
+                        <br />
+                        <div class="slds-align_absolute-center">
+                            <!-- <lightning:button label="Créer Réception" class="slds-m-top-medium" variant="brand" onclick="{!c.clickCreate}" /> -->
+                            <button class="btn-create" onclick="{!c.clickCreate}" >Créer Réception</button>
+                        </div>
+                    </form>
+
+                </fieldset>
+            </div>
+        </div>
+
+    </aura:if>
+
+
+</aura:component>

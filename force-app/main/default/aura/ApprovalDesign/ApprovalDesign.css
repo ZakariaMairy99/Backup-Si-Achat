@@ -1,0 +1,176 @@
+.THIS.OneOf1 {
+    width: 100%;
+    margin-right: 0;
+  }
+  .THIS.OneOf2 {
+    width: 49%;
+    margin-right: 1%;
+  }
+  .THIS.OneOf3 {
+    width: 32%;
+    margin-right: 1%;
+  }
+  .THIS.OneOf4 {
+    width: 24%;
+    margin-right: 1%;
+  }
+  .THIS.OneOf5 {
+    width: 19%;
+    margin-right: 1%;
+  }
+  .THIS.OneOf6 {
+    width: 15%;
+    margin-right: 1%;
+  }
+  
+  .THIS {
+    border-radius: 12px 0 12px 0;
+    margin-top: 2px;
+    margin-bottom: 2px;
+    vertical-align: top;
+    padding: 8px;
+    display: inline-block;
+    border: 2px solid #efefef;
+    background-color: #fff;
+  }
+  
+  .THIS.success {
+    border-left: 7px solid #9e0404;
+    border-bottom: 7px solid #9e0404;
+    
+    color: #9e0404;
+  }
+  
+  .THIS.completed {
+    border-left: 7px solid #0e8603;
+    border-bottom: 7px solid #0e8603;
+    color: #0e8603;
+  }
+  .THIS.progress {
+    border-left: 7px solid #042977;
+    border-bottom: 7px solid #042977;
+    color: #042977;
+  }
+  
+  .THIS.future {
+    border-left: 7px solid #727375;
+    border-bottom: 7px solid #727375;
+    color: #727375;
+  }
+  .THIS.finaleProgress {
+    color: #042977;
+  }
+  .THIS.finaleInitiale {
+    color: #727375;
+  }
+  .THIS.finaleRejected {
+    color: #9e0404;
+  }
+  .THIS.finaleApproved {
+    color: #0e8603;
+  }
+  
+  .THIS.darkBrand {
+    border-left: 2px solid #54698d;
+    color: #54698d;
+  }
+  
+  .THIS.colorNbrQuittance {
+    border-left: 2px solid #5876a3;
+    color: #5876a3;
+  }
+  .THIS.montant {
+    border-left: 2px solid #5876a3;
+    color: #5876a3;
+  }
+  .THIS.themebrouillon {
+    border-left: 2px solid #969492;
+    color: #969492;
+  }
+  .THIS.themegenere {
+    border-left: 2px solid #319fd6;
+    color: #319fd6;
+  }
+  .THIS.themedue {
+    border-left: 2px solid #f2cf5b;
+    color: #f2cf5b;
+  }
+  .THIS.themeretard {
+    border-left: 2px solid #e9696e;
+    color: #e9696e;
+  }
+  
+  .THIS.themeImmeuble {
+    border-left: 2px solid #969492;
+    color: #969492;
+  }
+  .THIS.themeAppartement {
+    border-left: 2px solid #319fd6;
+    color: #319fd6;
+  }
+  .THIS.themeVilla {
+    border-left: 4px solid #e9696e;
+    color: #e9696e;
+  }
+  .THIS.themeBureau {
+    border-left: 4px solid #f2cf5b;
+    color: #f2cf5b;
+  }
+  
+  .THIS.themeregle {
+    border-left: 4px solid #45c173;
+    color: #45c173;
+  }
+  
+  .THIS.light-success {
+    border-left: 4px solid #8ed263;
+    color: #8ed263;
+  }
+  
+  .THIS.light-warning {
+    border-left: 2px solid #fcb95b;
+    color: #fcb95b;
+  }
+  
+  .THIS > span.headerDashTitle {
+    font-size: 15px;
+    margin-left: 4px;
+  }
+  
+  .THIS > span.headerDashTitle > .headerDashText {
+    font-size: 18px;
+    font-weight: bold;
+    margin-left: 4px;
+  }
+  
+  .THIS .headerDashValue {
+    font-size: 15px;
+    font-weight: bold;
+  }
+  
+  .THIS .detail {
+    width: 80%;
+    display: inline-block;
+    padding: 4px;
+  }
+  
+  .THIS .detail > span.headerDashUnit {
+    margin-left: 4px;
+  }
+  
+  .THIS .detail > span.headerDashExtra {
+    margin-left: 4px;
+    color: #95a5a6;
+  }
+  
+  .THIS  > span.headerDashTitle > img {
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 5px;
+    width: 70px;
+  }
+  
+    .THIS .fleche{
+    padding: 5px;
+    width: 70px;
+    }

@@ -1,0 +1,155 @@
+<aura:component controller="AO_ConfiguratorController" implements="flexipage:availableForAllPageTypes,force:hasRecordId">
+    
+    <!-- Attributes -->
+    <aura:attribute name="aoRecord" type="Object" />
+    <aura:attribute name="steps" type="List" default="[]" />
+    <aura:attribute name="enhancedSteps" type="List" default="[]" />
+    <aura:attribute name="currentStep" type="String" />
+    <aura:attribute name="lastStep" type="String" />
+    <aura:attribute name="isNextDisabled" type="Boolean" default="false" />
+    <aura:attribute name="isLoading" type="Boolean" default="true" />
+    <aura:attribute name="isReadOnly" type="Boolean" default="false" />
+    <aura:attribute name="detailsDateLocal" type="String" />
+    <aura:attribute name="categoryOptions" type="List" default="[]" />
+
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}" />
+
+    <div class="ao-wrapper">
+        <lightning:card class="ao-card-main">
+
+            <!-- 1. STEPPER HEADER -->
+            <div class="stepper-container">
+                <div class="steps-track" role="list">
+                    <aura:iteration items="{!v.enhancedSteps}" var="stepData" indexVar="idx">
+                        <div class="{!'step-item ' + (stepData.isCompleted ? 'completed' : '') + ' ' + (stepData.isCurrent ? 'active' : '')}">
+                            
+                            <!-- Progress Line Connector -->
+                            <aura:if isTrue="{!idx != v.enhancedSteps.length - 1}">
+                                <div class="step-progress-line"></div>
+                            </aura:if>
+
+                            <div class="step-node" aria-hidden="true">
+                                <span class="step-number">{!idx + 1}</span>
+                                <lightning:icon iconName="utility:check" size="xx-small" alternativeText="Completed" class="step-check" />
+                            </div>
+                            <div class="step-label">{!stepData.name}</div>
+                        </div>
+                    </aura:iteration>
+                </div>
+            </div>
+
+            <!-- 2. MAIN WORKSPACE -->
+            <div class="step-content-area">
+                <aura:if isTrue="{!v.isLoading}">
+                    <lightning:spinner variant="brand" size="medium" />
+                </aura:if>
+
+                <!-- Read Only Warning -->
+                <aura:if isTrue="{!v.isReadOnly}">
+                    <div class="readonly-banner slds-m-bottom_medium">
+                        <lightning:icon iconName="utility:lock" size="x-small" class="slds-m-right_x-small" />
+                        <span>Mode visualisation : Les modifications sont désactivées pour cet AO.</span>
+                    </div>
+                </aura:if>
+
+                <!-- STEP CONTENT: DETAILS (wrapped with luxury-container style, content preserved) -->
+                <aura:if isTrue="{!v.currentStep == 'Details_AO'}">
+                    <div class="luxury-container" role="region" aria-label="Détails AO Container">
+                        <!-- Header (visual only, no new handlers) -->
+                        <header class="header">
+                            <div class="brand">
+                                <div class="avatar">PM</div>
+                                <div class="title-group">
+                                    <h1>Paramétrage des modalités de réponse</h1>
+                                    <p>Définissez les pièces à fournir par les soumissionnaires</p>
+                                </div>
+                            </div>
+                            <div class="header-btn-group">
+                                <!-- Intentionally empty to avoid adding new handlers -->
+                            </div>
+                        </header>
+
+                        <!-- Main layout: keep center content identical; side regions left empty to avoid behavior changes -->
+                        <div class="main-layout">
+                            <div class="config-sidebar" style="display:none;"></div>
+
+                            <div class="grid-content">
+                                <div class="details-form-shell">
+                                    <div class="slds-grid slds-wrap slds-gutters">
+                                        <div class="slds-col slds-size_1-of-1 slds-medium-size_4-of-12">
+                                            <lightning:select label="Catégorie" value="{!v.aoRecord.Category__c}" disabled="{!v.isReadOnly}">
+                                                <option value="">-- Sélectionner --</option>
+                                                <aura:iteration items="{!v.categoryOptions}" var="opt">
+                                                    <option value="{!opt.value}">{!opt.label}</option>
+                                                </aura:iteration>
+                                            </lightning:select>
+
+                                            <lightning:input type="datetime-local" label="Date limite" value="{!v.detailsDateLocal}" 
+                                                             disabled="{!v.isReadOnly}" class="slds-m-top_small" />
+                                        </div>
+
+                                        <div class="slds-col slds-size_1-of-1 slds-medium-size_8-of-12">
+                                            <label class="form-label">Description de l'Appel d'Offres</label>
+                                            <lightning:inputRichText value="{!v.aoRecord.Description__c}"
+                                                                    disabled="{!v.isReadOnly}"
+                                                                    onblur="{!c.handleDescriptionChange}"
+                                                                    class="rich-description" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <aside class="sidebar" style="display:none;"></aside>
+                        </div>
+                    </div>
+                </aura:if>
+
+                <!-- STEP CONTENT: DOCUMENTS -->
+                <aura:if isTrue="{!v.currentStep == 'Documents_AO'}">
+                    <c:LTNG024_UploadFiles recordId="{!v.recordId}" sObjectName="Appel_Offres__c" />
+                </aura:if>
+
+                <!-- STEP CONTENT: CONFIGURATION -->
+                <aura:if isTrue="{!v.currentStep == 'Configuration'}">
+                    <c:configurationAO recordId="{!v.recordId}" />
+                </aura:if>
+
+                <!-- STEP CONTENT: INVITATIONS -->
+                <aura:if isTrue="{!v.currentStep == 'invitations'}">
+                    <c:invitationPicker recordId="{!v.recordId}" />
+                </aura:if>
+
+                <!-- STEP CONTENT: TERMINÉ (improved success screen) -->
+                <aura:if isTrue="{!v.currentStep == 'Termine'}">
+                    <div class="completion-state">
+                        <div class="completion-icon">
+                            <lightning:icon iconName="utility:success" size="large" alternativeText="Success" />
+                        </div>
+                        <h2 class="completion-headline">Configuration Terminée</h2>
+                        <p class="completion-subtext">Toutes les étapes ont été validées.</p>
+                    </div>
+                </aura:if>
+            </div>
+
+            <!-- 3. FOOTER NAVIGATION -->
+            <aura:set attribute="footer">
+                    <div class="footer-container">
+                    <div>
+                        <aura:if isTrue="{!and(v.steps[0], v.currentStep != v.steps[0].value)}">
+                            <lightning:button label="Précédent" iconName="utility:chevronleft" onclick="{!c.handlePrevious}" />
+                        </aura:if>
+                    </div>
+                    
+                    <div class="slds-text-align_right">
+                        <!-- Finaliser button removed — completion handled in-step -->
+                        
+                        <aura:if isTrue="{!v.currentStep != v.lastStep}">
+                            <lightning:button label="Suivant" variant="brand" iconName="utility:chevronright" iconPosition="right" 
+                                              onclick="{!c.handleNext}" disabled="{!v.isNextDisabled}" />
+                        </aura:if>
+                    </div>
+                </div>
+            </aura:set>
+        </lightning:card>
+    </div>
+</aura:component>

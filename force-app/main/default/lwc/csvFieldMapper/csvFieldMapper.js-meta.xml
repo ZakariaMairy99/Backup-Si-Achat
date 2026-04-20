@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>58.0</apiVersion>
+    <isExposed>true</isExposed>
+    <masterLabel>CSV Field Mapper</masterLabel>
+    <description>Map CSV headers to target object fields</description>
+    <targets>
+        <target>lightning__FlowScreen</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightning__FlowScreen">
+            <!-- Inputs from the Flow -->
+            <property name="csvHeadersJson" type="String" label="CSV Headers JSON" description="JSON array of header strings" />
+            <property name="targetFieldsJson" type="String" label="Target Fields JSON" description='JSON array [{"label":"Label","apiName":"Field__c"}]' />
+            <property name="excludeTargetApisJson" type="String" label="Excluded Target Field API Names (JSON)" description='Optional JSON array of field API names to hide from picklists' />
+            <property name="excludeCsvHeadersJson" type="String" label="Excluded CSV Headers (JSON)" description='Optional JSON array of CSV header names to hide entire rows in the mapper' />
+            <!-- Output back to the Flow -->
+            <property name="mappingJson" type="String" label="Mapping JSON" description='JSON array [{"csvHeader":"...","targetApi":"..."}]' />
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>

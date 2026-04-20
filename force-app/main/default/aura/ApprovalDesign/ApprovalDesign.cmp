@@ -1,0 +1,56 @@
+<aura:component  implements="flexipage:availableForAllPageTypes,flexipage:availableForRecordHome,force:hasRecordId" 
+access="global">
+    <!-- statics_title, the Title  of this div -->
+    <aura:attribute name="statics_title" type="String" default=""/>
+    <!-- statics_value, the Value of this div. -->
+    <aura:attribute name="statics_value" type="String" default=""/>
+    <!-- statics_unit, the Unit name of this div : ex : Km/s , MkWh , €  , dossiers  ... -->
+    <aura:attribute name="statics_unit" type="String" default=""/>
+    <!-- statics_variant, the main color of this div -->
+    <aura:attribute name="statics_variant" type="String" default="success"/>
+    <!-- statics_iconName, the icon of this div -->
+    <aura:attribute name="statics_iconName" type="String" />
+    <aura:attribute name="statics_Id" type="String" />
+
+    <!-- statics_width, the width of this div. [OneOf1, OneOf2, OneOf3, OneOf4, OneOf5, OneOf6] -->
+    <aura:attribute name="statics_width" type="String" default=""/>
+    <aura:attribute name="statics_onclick" type="String" default=""/>
+    <aura:attribute name="statics_onmouseover" type="String" default=""/>
+    <aura:attribute name="statics_onmouseout" type="String" default=""/>
+    <aura:attribute name="statics_onchange" type="String" default=""/>
+    <aura:attribute name="statics_truecheckbox" type="boolean" default="false"/>
+    
+    
+   
+
+    
+    
+    <!-- statics_width, the width of this div. [OneOf1, OneOf2, OneOf3, OneOf4, OneOf5, OneOf6] -->
+    <aura:attribute name="statics_extra" type="String" default=""/>
+   
+    <div class="{! 'divStats ' + v.statics_variant + ' ' + v.statics_width }"  id="{!v.statics_Id}" onclick="{!v.statics_onclick}" onmouseout="{!v.statics_onmouseout}" onmouseover="{!v.statics_onmouseover}">
+        <span class="headerDashTitle">
+        	<img  src="{!v.statics_iconName}" alternativeText="{!v.statics_title}" variant="{!v.statics_variant}" size="small"/>
+               <span class="headerDashText">{!v.statics_title}</span>
+               <aura:if isTrue="{!v.statics_truecheckbox}">
+               <ui:inputCheckbox aura:id="checkbox" change="{!v.statics_onchange}"/>
+            </aura:if>
+        </span>
+        <br/>
+       <!-- <div class="detail">
+           
+            <b class="headerDashValue">{!v.statics_value}</b> 
+            <span class="headerDashUnit">{!v.statics_unit}</span> 
+            <aura:if  isTrue="{! not(empty(v.statics_extra))}">
+            	<span class="headerDashExtra"> {!v.statics_extra} </span>
+            </aura:if>
+                           
+<div class="fleche">
+    <img src="https://axadomaindevc.visualforce.com/resource/1593171935000/flechIcone" title="jkjkgj"/>
+</div>
+        </div>-->
+        
+    </div>
+
+    
+</aura:component>

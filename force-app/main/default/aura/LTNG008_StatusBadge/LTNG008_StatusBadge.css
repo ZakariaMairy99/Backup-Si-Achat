@@ -1,0 +1,29 @@
+.THIS.rounded {
+    padding: 7px;
+    border-radius: 25px;
+    color: white;
+    text-align: center;
+}
+
+/*Initiale*/
+.THIS.In {
+    font-weight: bold;
+    color: black !important;
+    background :rgba(215, 218, 233, 1);
+}
+/*Approuvé(e)*/
+.THIS.Ap {
+    font-weight: bold;
+    background :#3BA655;
+}
+/*Rejeté(e)*/
+.THIS.Re {
+    font-weight: bold;
+    background: #c23934;
+}
+/*En cours*/
+.THIS.En {
+    color: black !important;
+    font-weight: bold;
+    background: rgb(32,193,220);
+}

@@ -1,0 +1,56 @@
+<template>
+    <div class="luxury-panel">
+        <header class="panel-header">
+            <div class="header-title">
+                <!-- Utilisation d'un conteneur d'icône SLDS standard -->
+                <lightning-icon icon-name="standard:groups" size="small"></lightning-icon>
+                <h2 class="slds-m-left_small">Membres de la Commission ({memberCount})</h2>
+            </div>
+        </header>
+
+        <div class="member-grid">
+            <template for:each={members} for:item="m">
+                <div key={m.Id} class="member-card">
+                    <div class="card-content">
+                        <!-- Avatar -->
+                        <div class={m.avatarClass}>
+                            {m.initials}
+                        </div>
+                        
+                        <!-- Info -->
+                        <div class="member-info">
+                            <div class="member-name">
+                                {m.name}
+                                <template if:true={m.hasKeys}>
+                                    <lightning-icon icon-name="utility:key" size="xx-small" variant="warning" class="slds-m-left_xx-small"></lightning-icon>
+                                </template>
+                            </div>
+                            <div class="member-meta slds-grid slds-grid_vertical-align-center">
+                                <span class="role-badge">{m.role}</span>
+                                <span class="type-text slds-m-left_x-small">({m.typeLabel})</span>
+                            </div>
+                        </div>
+
+                        <!-- Status Icon -->
+                        <div class="status-indicator">
+                            <template if:true={m.hasUnlocked}>
+                                <lightning-icon icon-name="utility:unlock" size="x-small" variant="success"></lightning-icon>
+                            </template>
+                            <template if:false={m.hasUnlocked}>
+                                <template if:true={m.hasKeys}>
+                                    <lightning-icon icon-name="utility:lock" size="x-small" style="--slds-c-icon-color-foreground: #cbd5e1;"></lightning-icon>
+                                </template>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+            </template>
+        </div>
+        
+        <template if:false={hasMembers}>
+            <div class="empty-state slds-text-heading_small">
+                🍃 Aucun membre n'a encore été assigné à ce comité.
+            </div>
+        </template>
+    </div>
+</template>

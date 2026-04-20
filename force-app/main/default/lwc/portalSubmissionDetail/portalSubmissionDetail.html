@@ -1,0 +1,191 @@
+<template>
+    
+    <div class="page-wrap">
+        <div class="page-inner">
+
+            <!-- ── LOADING ── -->
+            <template if:true={isLoading}>
+                <div class="loader-wrap">
+                    <lightning-spinner alternative-text="Chargement" size="medium"></lightning-spinner>
+                </div>
+            </template>
+
+            <!-- ── ERROR ── -->
+            <template if:true={error}>
+                <div class="error-state">
+                    Une erreur est survenue lors du chargement de la soumission.
+                </div>
+            </template>
+
+            <!-- ── CONTENT ── -->
+            <template if:true={submission}>
+
+                <!-- BACK BUTTON -->
+                <button class="back-btn" onclick={handleBack}>
+                    <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 13 13">
+                        <path d="M8 2L3.5 6.5 8 11"/>
+                    </svg>
+                    Retour aux soumissions
+                </button>
+
+                <!-- ══════════════════════════
+                     HERO SUMMARY
+                ═══════════════════════════ -->
+                <div class="hero">
+                    <div class="hero-top">
+                        <div>
+                            <div class="hero-eyebrow">
+                                <span class="eyebrow-dot"></span>
+                                Espace fournisseur
+                            </div>
+                            <div class="hero-title">
+                                Soumission <span class="hero-ref">{submissionName}</span>
+                            </div>
+                            <div class="hero-meta">
+                                <div class="hm-item">
+                                    <span class="hm-lbl">Appel d'offres</span>
+                                    <span class="hm-val">{submission.Appel_Offres__r.Name}</span>
+                                </div>
+                                <div class="hm-item">
+                                    <span class="hm-lbl">Déposé le</span>
+                                    <span class="hm-val">
+                                        <c-atlanta-date-display value={submission.Date_Soumission__c} show-time="true"></c-atlanta-date-display>
+                                    </span>
+                                </div>
+                                <div class="hm-item">
+                                    <span class="hm-lbl">Statut</span>
+                                    <span class={statusBadgeClass}>{submission.Statut__c}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <!--
+                        <div class="hero-counter">
+                            <div class="hsc-lbl">Avancement</div>
+                            <div class="hsc-val">{currentStepDisplay}</div>
+                            <div class="hsc-sub">étapes</div>
+                        </div>
+                        -->
+                        
+                    </div>
+                    <!--
+                    <div class="hero-progress">
+                        <div class="hp-head">
+                            <span class="hp-lbl">Progression du dossier</span>
+                            <span class="hp-pct">{progressPercent}%</span>
+                        </div>
+                        <div class="hp-bar">
+                            <div class="hp-fill" style={progressBarStyle}></div>
+                        </div>
+                    </div>
+                    -->
+                    
+                </div>
+
+                <!-- ══════════════════════════
+                     CARD — TRACKING
+                ═══════════════════════════ -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-header-left">
+                            <div class="card-ico">
+                                <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 15 15">
+                                    <circle cx="7.5" cy="7.5" r="5.5"/>
+                                    <path d="M7.5 5v3.5l2 2"/>
+                                </svg>
+                            </div>
+                            <span class="card-title">État d'avancement de l'appel d'offres</span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <c-soumission-tracking record-id={recordId}></c-soumission-tracking>
+                    </div>
+                </div>
+
+                <!-- ══════════════════════════
+                     CARD — INFOS SOUMISSION
+                ═══════════════════════════ -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-header-left">
+                            <div class="card-ico">
+                                <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 15 15">
+                                    <rect x="2" y="2" width="11" height="11" rx="2"/>
+                                    <path d="M5 7.5h5M5 5h3M5 10h4"/>
+                                </svg>
+                            </div>
+                            <span class="card-title">Informations de la soumission</span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="info-grid ig-4">
+                            <div class="info-cell">
+                                <div class="info-lbl">Référence</div>
+                                <div class="info-val accent">{submissionName}</div>
+                            </div>
+                            <div class="info-cell">
+                                <div class="info-lbl">Statut</div>
+                                <div class="info-val">
+                                    <span class={statusBadgeClass}>{submission.Statut__c}</span>
+                                </div>
+                            </div>
+                            <div class="info-cell">
+                                <div class="info-lbl">Date de soumission</div>
+                                <div class="info-val">
+                                    <c-atlanta-date-display value={submission.Date_Soumission__c} show-time="true"></c-atlanta-date-display>
+                                </div>
+                            </div>
+                            <div class="info-cell">
+                                <div class="info-lbl">Dernière modification</div>
+                                <div class="info-val">
+                                    <c-atlanta-date-display value={submission.LastModifiedDate} show-time="true"></c-atlanta-date-display>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ══════════════════════════
+                     CARD — RAPPEL AO
+                ═══════════════════════════ -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-header-left">
+                            <div class="card-ico">
+                                <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 15 15">
+                                    <path d="M9 2H5a1 1 0 00-1 1v10a1 1 0 001 1h5a1 1 0 001-1V5L9 2z"/>
+                                    <path d="M9 2v3h3"/>
+                                </svg>
+                            </div>
+                            <span class="card-title">Rappel de l'Appel d'Offres</span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="info-grid ig-3">
+                            <div class="info-cell">
+                                <div class="info-lbl">Référence AO</div>
+                                <div class="info-val accent">{submission.Appel_Offres__r.Name}</div>
+                            </div>
+                            <div class="info-cell">
+                                <div class="info-lbl">Catégorie</div>
+                                <div class="info-val">
+                                    <span class="cat-pill">{submission.Appel_Offres__r.Category__c}</span>
+                                </div>
+                            </div>
+                            <div class="info-cell">
+                                <div class="info-lbl">Date limite de réponse</div>
+                                <div class="info-val">
+                                    <c-atlanta-date-display value={submission.Appel_Offres__r.Date_Limite_Reponse__c}></c-atlanta-date-display>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="desc-label">Description du besoin</div>
+                        <div class="desc-block">
+                            <lightning-formatted-rich-text value={submission.Appel_Offres__r.Description__c}></lightning-formatted-rich-text>
+                        </div>
+                    </div>
+                </div>
+
+            </template>
+        </div>
+    </div>
+</template>

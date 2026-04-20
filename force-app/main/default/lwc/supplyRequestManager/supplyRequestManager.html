@@ -1,0 +1,100 @@
+<template>
+    <lightning-card title="Ajout Rapide d'Articles" icon-name="standard:product_item">
+        
+        <div class="slds-p-around_medium">
+            <!-- En-têtes du tableau -->
+            <div class="slds-grid slds-wrap header-row slds-border_bottom slds-p-bottom_x-small">
+                <div class="slds-col slds-size_4-of-12 slds-p-left_small"><strong>Article</strong></div>
+                <div class="slds-col slds-size_2-of-12"><strong>Quantité</strong></div>
+                <div class="slds-col slds-size_3-of-12"><strong>Unité</strong></div>
+                <div class="slds-col slds-size_2-of-12"><strong>Total (Est.)</strong></div>
+                <div class="slds-col slds-size_1-of-12"></div>
+            </div>
+
+            <!-- Boucle sur les lignes -->
+            <template for:each={rows} for:item="row" for:index="index">
+                <div key={row.id} class="slds-grid slds-wrap slds-p-vertical_small slds-border_bottom row-animation">
+                    
+                    <!-- 1. Recherche Produit -->
+                    <div class="slds-col slds-size_4-of-12 slds-p-right_small">
+                        <!-- Si produit sélectionné -->
+                        <div if:true={row.selectedProduct} class="product-selected">
+                            <lightning-pill label={row.productName} onremove={handleRemoveProduct} data-index={index}>
+                                <lightning-icon icon-name="standard:product" alternative-text="Product"></lightning-icon>
+                            </lightning-pill>
+                            <div class="slds-text-body_small slds-text-color_weak">{row.productCode}</div>
+                        </div>
+                        <!-- Si pas de produit -->
+                        <div if:false={row.selectedProduct} class="search-container">
+                            <lightning-input 
+                                type="search" 
+                                placeholder="Chercher un article..." 
+                                onchange={handleSearchChange} 
+                                data-index={index}
+                                variant="label-hidden">
+                            </lightning-input>
+                            
+                            <!-- Résultats de recherche (Liste déroulante) -->
+                            <div if:true={row.searchResults} class="search-results">
+                                <ul class="slds-listbox slds-listbox_vertical">
+                                    <template for:each={row.searchResults} for:item="prod">
+                                        <li key={prod.Id} class="slds-listbox__item" onclick={handleSelectProduct} data-id={prod.Id} data-name={prod.Name} data-price={prod.Price} data-index={index}>
+                                            <div class="slds-media slds-listbox__option slds-listbox__option_entity">
+                                                <span class="slds-media__figure slds-listbox__option-icon">
+                                                    <lightning-icon icon-name="standard:product" size="small"></lightning-icon>
+                                                </span>
+                                                <span class="slds-media__body">
+                                                    <span class="slds-listbox__option-text slds-listbox__option-text_entity">{prod.Name}</span>
+                                                    <span class="slds-listbox__option-meta slds-listbox__option-meta_entity">{prod.ProductCode}</span>
+                                                </span>
+                                            </div>
+                                        </li>
+                                    </template>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. Quantité -->
+                    <div class="slds-col slds-size_2-of-12 slds-p-right_small">
+                        <lightning-input type="number" variant="label-hidden" value={row.quantity} min="1" onchange={handleQuantityChange} data-index={index}></lightning-input>
+                    </div>
+
+                    <!-- 3. Unité (Picklist) -->
+                    <div class="slds-col slds-size_3-of-12 slds-p-right_small">
+                        <lightning-combobox 
+                            variant="label-hidden" 
+                            placeholder="Choisir..." 
+                            value={row.unit} 
+                            options={unitOptions} 
+                            onchange={handleUnitChange} 
+                            data-index={index}>
+                        </lightning-combobox>
+                    </div>
+
+                    <!-- 4. Total (Lecture Seule) -->
+                    <div class="slds-col slds-size_2-of-12 slds-p-top_x-small">
+                        <span class="slds-text-heading_small">{row.totalCost}</span>
+                    </div>
+
+                    <!-- 5. Supprimer -->
+                    <div class="slds-col slds-size_1-of-12 slds-text-align_center slds-p-top_xx-small">
+                        <lightning-button-icon icon-name="utility:delete" variant="bare" alternative-text="Supprimer" onclick={handleDeleteRow} data-index={index} class="slds-text-color_error"></lightning-button-icon>
+                    </div>
+                </div>
+            </template>
+
+            <!-- Boutons d'action -->
+            <div class="slds-m-top_medium slds-grid slds-grid_align-spread">
+                <lightning-button label="+ Ajouter une ligne" title="Ajouter" icon-name="utility:add" onclick={handleAddRow}></lightning-button>
+                <lightning-button variant="brand" label="Enregistrer la commande" onclick={handleSave} disabled={isSaveDisabled}></lightning-button>
+            </div>
+        </div>
+        
+        <!-- Spinner chargement -->
+        <div if:true={isLoading}>
+            <lightning-spinner alternative-text="Chargement" size="medium"></lightning-spinner>
+        </div>
+
+    </lightning-card>
+</template>

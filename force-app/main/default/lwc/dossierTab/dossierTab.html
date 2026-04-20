@@ -1,0 +1,70 @@
+<template>
+    <div class="root-container">
+        <template if:true={loading}>
+            <div class="slds-p-around_large slds-align_absolute-center">
+                <lightning-spinner alternative-text="Chargement" size="small"></lightning-spinner>
+            </div>
+        </template>
+
+        <template if:false={loading}>
+            <!-- Use the getter here to avoid LWC1058 error -->
+            <div class={contentClass}>
+                <div class="compact-table">
+                    <template for:each={items} for:item="it">
+                        <div key={it.id} class="row">
+                            
+                            <div class="cell-icon">
+                                <div class={it.iconClass}>
+                                    <lightning-icon icon-name={it.iconName} size="small"></lightning-icon>
+                                </div>
+                            </div>
+
+                            <div class="cell-label">
+                                <span class="title" title={it.displayTitle}>{it.displayTitle}</span>
+                                <span class="meta">{it.meta}</span>
+                            </div>
+
+                            <div class="cell-value">
+                                <template if:true={it.hasSubfields}>
+                                    <div class="pill-wrap">
+                                        <template for:each={it.subFieldAnswers} for:item="sf">
+                                            <div key={sf.label} class="mini-pill">
+                                                <span class="p-label">{sf.label}:</span>
+                                                <span class="p-val">{sf.value}</span>
+                                            </div>
+                                        </template>
+                                    </div>
+                                </template>
+                                <template if:false={it.hasSubfields}>
+                                    <template if:false={it.isFile}>
+                                        <span class="val-badge">{it.displayValue}</span>
+                                    </template>
+                                </template>
+                            </div>
+
+                            <div class="cell-action">
+                                <template if:true={it.downloadUrl}>
+                                    <a href={it.downloadUrl} target="_blank" class="btn-view">
+                                        <lightning-icon icon-name="utility:preview" size="xx-small"></lightning-icon>
+                                    </a>
+                                </template>
+                            </div>
+
+                        </div>
+                    </template>
+                </div>
+
+                <template if:false={items.length}>
+                    <div class="empty-msg">Aucun élément disponible.</div>
+                </template>
+            </div>
+
+            <template if:true={isLocked}>
+                <div class="lock-shield">
+                    <lightning-icon icon-name="utility:lock" size="small" variant="warning" class="slds-m-bottom_x-small"></lightning-icon>
+                    <p>Contenu restreint</p>
+                </div>
+            </template>
+        </template>
+    </div>
+</template>

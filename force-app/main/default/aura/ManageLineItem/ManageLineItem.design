@@ -1,0 +1,14 @@
+<design:component>
+    <design:attribute name="sObjectName" label="sObjectName" description="Name of object child" />
+    <design:attribute name="fieldSetName" label="fieldSetName" description="Name of field set of object child" />
+    <design:attribute name="fieldSetNameInPreview" label="fieldSetNameInPreview" description="Name of field set of object child to display in preview button" />
+    <design:attribute name="parentFieldName" label="parentFieldName" description="Name of parent object" />
+    <design:attribute name="parentFieldSetName" label="parentFieldSetName" description="Name of field set of parent object"/>
+    <design:attribute name="AddProductWithCatalog" label="AddProductWithCatalog" description="Display Button NewLineWithCatalog in case of DA Object " />
+    <design:attribute name="AddProductWithOutCatalog" label="AddProductWithOutCatalog" description="Display Button NewLine (standard Page 'New') " />
+    <design:attribute name="lineRecordTypeName" label="LineRecordTypeName" description="RecordType chosen by default if we click on the standard button (newLine).If it's Empty We will take the RecordType Master " /> 
+    <design:attribute name="isLocked" label="TECH_Locked" description="Name of TECH_Locked__c " /> 
+    <design:attribute name="displayLock" label="displayClone" description="Afficher le boutton cloner" /> 
+    <design:attribute name="firstTitle" label="firstTitle" default="Ajouter les lignes hors catalogue" description="Le text a afficher dans la premiere section d'ajoute des lignes" /> 
+    
+</design:component>

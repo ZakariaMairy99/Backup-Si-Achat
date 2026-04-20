@@ -1,0 +1,50 @@
+<template>
+    <!-- Bouton flottant pour ouvrir le chat -->
+    <template if:false={isOpen}>
+        <div class="chat-bubble" onclick={openChat}>
+            💬
+        </div>
+    </template>
+
+    <!-- Fenêtre du chat -->
+    <template if:true={isOpen}>
+        <div class="chat-wrapper">
+
+            <!-- Header -->
+            <div class="chat-header">
+                <span>🤖 Assistant</span>
+                <button onclick={closeChat}>✕</button>
+            </div>
+
+            <!-- Messages -->
+            <div class="chat-body" lwc:ref="chatBody">
+                <template for:each={messages} for:item="msg">
+                    <div key={msg.id} class={msg.cssClass}>
+                        <span>{msg.text}</span>
+                    </div>
+                </template>
+                <template if:true={isLoading}>
+                    <div class="msg agent loading">
+                        <span>...</span>
+                    </div>
+                </template>
+            </div>
+
+            <!-- Input -->
+            <div class="chat-footer">
+                <input
+                    type="text"
+                    placeholder="Écrivez votre message..."
+                    value={inputText}
+                    oninput={handleInput}
+                    onkeydown={handleKeyDown}
+                    disabled={isLoading}
+                />
+                <button onclick={sendMessage} disabled={isLoading}>
+                    ➤
+                </button>
+            </div>
+
+        </div>
+    </template>
+</template>

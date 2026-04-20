@@ -1,0 +1,12 @@
+.row-box,
+.rule-box {
+    border: 1px solid #dddbda;
+    border-radius: 0.5rem;
+    background: #ffffff;
+}
+
+.remove-col {
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+}

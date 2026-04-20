@@ -1,0 +1,215 @@
+<aura:component controller="AddInvoicesController"
+    implements="force:lightningQuickActionWithoutHeader">
+    <!-- START style -->
+    <aura:html tag="style">
+        .slds-modal__content {
+        height: 100% !important;
+        }
+        .slds-notify--toast {
+        z-index: 999 !important;
+        }
+        .slds-theme--success .slds-notify--toast .slds-notify
+        .slds-notify--toast .forceToastMessage{
+        z-index: 999 !important;
+        }
+        .slds-modal__container {
+        width: 60% !important;
+        max-width: 100% !important;
+        transform: none !important;
+        }
+        .panelTitle{
+        text-align: center !important;
+        }
+    </aura:html>
+    <!-- END style -->
+
+    <!-- START attributes -->
+    <aura:attribute name="invoicesCreated" type="Boolean" default="false" />
+    <aura:attribute name="idReferenceLot" type="String" />
+    <aura:attribute name="today" type="Date" />
+    <aura:attribute name="fakeInvoiceId" type="String" />
+    <aura:attribute name="isCaisseInvoice" type="Boolean" default="false" />
+    <aura:attribute name="isCaisseDisabled" type="Boolean" default="false" />
+    <aura:attribute name="filetype" type="List" default="['.pdf']" />
+    <aura:attribute name="componentReady" type="Boolean" default="false" />
+    <aura:attribute name="showInvoiceType" type="Boolean" default="false" />
+    <aura:attribute name="upFiles" type="list"/>
+    <aura:attribute name="fileToDelete" type="Object" />
+    <aura:attribute name="documentIdToDelete" type="String" />
+    <aura:attribute name="fileIndexToDelete" type="Integer" />
+    <aura:attribute name="showCustomToast" type="Boolean" default="false" />
+    <!-- END attributes -->
+
+    <!-- START handlers -->
+    <aura:handler value="this" name="init" action="{!c.doInit}" />
+    <aura:handler event="aura:locationChange" action="{!c.locationChange}" />
+    <!-- END handlers -->
+
+    <!-- START view-->
+    <lightning:spinner alternativeText="Chargement..." aura:id="spinner"
+        size="medium" />
+    <aura:if isTrue="{!v.componentReady}">
+        <div class="my-container">
+            <form class="form-facture" aura:id="formFileUploader">
+                <fieldset class="form-fieldset">
+                    <legend class="form-legend">Informations de la facture :</legend>
+    
+                    <lightning:layout>
+                    <lightning:layoutitem size="12" smallDeviceSize="12"
+                        mediumDeviceSize="6" largeDeviceSize="6"
+                        padding="horizontal-small">
+                        <lightning:input required="true" value="{!v.idReferenceLot}"
+                            label="ID de référence du lot: "/>
+                    </lightning:layoutitem>
+        
+                    <lightning:layoutitem size="12" smallDeviceSize="12"
+                        mediumDeviceSize="6" largeDeviceSize="6"
+                        padding="horizontal-small">
+                        <lightning:input type="date" label="Date de scan"
+                            disabled="true" value="{!v.today}" />
+                    </lightning:layoutitem>
+        
+                </lightning:layout>
+        
+                <aura:if isTrue="{!v.showInvoiceType}">
+                    <lightning:layout>
+                        <lightning:layoutitem size="6" smallDeviceSize="6"
+                            mediumDeviceSize="6" largeDeviceSize="6"
+                            padding="around-small">
+                            <!-- Label -->
+                            <div class="myd-flex">
+                                <label class="slds-form-element__label slds-text-title_caps">
+                                    Facture caisse
+                                </label>
+                                <label class="toggle-switch">
+                                    <input name="isCaisseInvoice" type="checkbox" onchange="{!c.handleInputChange}" disabled="{!v.isCaisseDisabled}"></input>
+                                    <div class="toggle-switch-background">
+                                        <div class="toggle-switch-handle"></div>
+                                    </div>
+                                </label>
+                            </div>
+                            
+                                                
+                            <!-- <lightning:input type="toggle"
+                                label="Facture caisse"
+                                checked="{!v.isCaisseInvoice}"
+                                messageToggleActive = ""
+                                disabled="{!v.isCaisseDisabled}"
+                                messageToggleInactive = "" /> -->
+        
+                        </lightning:layoutitem>
+                        <lightning:layoutitem size="6" smallDeviceSize="6"
+                            mediumDeviceSize="6" largeDeviceSize="6"
+                            padding="horizontal-small">
+                            <div onclick="{!c.fireUpload}" class="upcontainer">
+                                <div class="upload-container">
+                                    <div class="folder">
+                                      <div class="front-side">
+                                        <div class="tip"></div>
+                                        <div class="cover"></div>
+                                      </div>
+                                      <div class="back-side cover"></div>
+                                    </div>
+                                    <label class="custom-file-upload">
+                                      <!-- <input class="title" type="file" /> -->
+                                      Importer
+                                    </label>
+                                  </div>
+                            </div>
+                            </lightning:layoutitem>
+                    </lightning:layout>
+                </aura:if>
+                <lightning:layout horizontalAlign="center" multipleRows="true">
+                    <lightning:layoutitem size="12">
+
+                    <div class="list-files">
+                            <ul class="">
+                              <!-- <li class="li-file">📄 layout.js
+                                <span class="file-icon">
+                                    <lightning:icon iconName="utility:delete" size="x-small" class="icon" />
+                                </span>
+                            </li> -->
+                            <!-- Loop over upFiles-->
+                            <aura:iteration items="{!v.upFiles}" var="file" indexVar="index">
+                                <li class="li-file">
+                                    📄 {!file.name}
+                                    <span class="file-icon">
+                                        <!-- Wrap lightning:icon in a custom span and use data-index to pass the index -->
+                                        <span data-id="{!file.documentId}" data-index="{!index}" onclick="{!c.handleDeleteFile}">
+                                            <lightning:icon iconName="utility:delete" size="x-small" class="icon"/>
+                                         </span>
+                                    </span>
+                                </li>
+                            </aura:iteration>
+
+                            </ul>
+                    </div>
+                    <div class="btncontainer">
+                        <button type="button" disabled="{! empty(v.idReferenceLot)}" class="btn-validate" onclick="{!c.saveInvoiceHandle}"> Valider la facture
+                        </button>
+                      </div>
+                    <lightning:fileupload
+                        name="fileUploader"
+                        multiple="true"
+                        class="d-none"
+                        accept="{!v.filetype}"
+                        recordId="{!v.fakeInvoiceId}"
+                        onuploadfinished="{!c.handleUploadFinished}"
+                        disabled="{! empty(v.idReferenceLot)}" />
+                    </lightning:layoutitem>
+                </lightning:layout>
+                </fieldset>
+            </form>
+        </div>
+
+    </aura:if>
+    <!-- END view-->
+    <!-- <aura:if isTrue="{!v.showCustomToast}">
+        <c:LTNG034_fireToast 
+            message="Confirm Deletion"
+            fileName="{!v.fileToDelete.name}"
+            onDelete="{!c.confirmDelete}"
+            onCancel="{!c.cancelDelete}" />
+    </aura:if>     -->
+    <aura:if isTrue="{!v.fileToDelete}">
+        <!-- <div class="card">
+            <div class="card-content">
+              <p class="card-heading">Confirmer la supression</p>
+              <p class="card-description">Etes-vous sure de supprimer le fichier "{!v.fileToDelete.name}"?</p>
+            </div>
+            <div class="card-button-wrapper">
+              <button class="card-button secondary" onclick="{!c.cancelDelete}">Annuler</button>
+              <button class="card-button primary" onclick="{!c.confirmDelete}">Confirmer</button>
+        </div> -->
+
+        <div tabindex="-1" aria-labelledby="header43" class="slds-modal slds-fade-in-open">
+            <div class="slds-modal__container">
+                <div class="custom-modal-content">
+                    <div class="card">
+                        <p class="cookieHeading">Confirmer la supression</p>
+                        <p class="cookieDescription">Etes-vous sure de supprimer le fichier "{!v.fileToDelete.name}"?</p>
+                    
+                        <div class="buttonContainer">
+                        <lightning:button class="acceptButton" onclick="{!c.confirmDelete}" label="Confirmer"/>
+                        <lightning:button class="declineButton"  onclick="{!c.cancelDelete}" label="Annuler"/>
+                    </div>
+                </div>        
+            </div>       
+            </div>               
+            <!-- <div class="slds-modal__container">
+                <header class="slds-modal__header">
+                    <h2 id="header43" class="slds-text-heading_medium">Confirmer la supression</h2>
+                </header>
+                <div class="slds-modal__content slds-p-around_small">
+                    <p>Etes-vous sure de supprimer le fichier "{!v.fileToDelete.name}"?</p>
+                </div>
+                <footer class="slds-modal__footer">
+                    <lightning:button variant="neutral" label="Annuler" onclick="{!c.cancelDelete}" />
+                    <lightning:button variant="brand" label="Confirmer" onclick="{!c.confirmDelete}" />
+                </footer>
+            </div> -->
+        </div>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </aura:if>
+    
+</aura:component>

@@ -1,0 +1,91 @@
+<template>
+    <div class="app-container">
+        <div class="main-card">
+            <!-- Brand Accent Bar (Uses Red for Error State) -->
+            <div class="brand-accent-bar error-theme"></div>
+
+            <header class="header-section">
+                <div class="header-titles">
+                    <h1 class="title-primary">Validation du fichier</h1>
+                    <p class="title-secondary">Des anomalies ont été détectées. Veuillez corriger les lignes suivantes.</p>
+                </div>
+                <div class="header-status-group">
+                    <div class="status-badge error-pill">
+                        <span class="pulse-dot red"></span> Validation Échouée
+                    </div>
+                </div>
+            </header>
+
+            <div class="content-scroller">
+                <template if:true={hasErrors}>
+                    <!-- Stats Dashboard (Tile Style) -->
+                    <div class="stats-grid">
+                        <div class="segment-tile stat-tile total">
+                            <span class="stat-label">Total Analysé</span>
+                            <span class="stat-value">{totalCount}</span>
+                        </div>
+                        <div class="segment-tile stat-tile failure">
+                            <span class="stat-label">Lignes à corriger</span>
+                            <span class="stat-value">{errorCount}</span>
+                        </div>
+                        <div class="segment-tile stat-tile muted">
+                            <span class="stat-label">Lignes valides</span>
+                            <span class="stat-value">{successCount}</span>
+                        </div>
+                    </div>
+
+                    <!-- Incident Feed -->
+                    <div class="preview-container">
+                        <div class="preview-header">
+                            <h3 class="preview-title">Journal des anomalies</h3>
+                        </div>
+
+                        <div class="error-list">
+                            <template for:each={errors} for:item="error">
+                                <div key={error.id} class="incident-tile">
+                                    <div class="incident-sidebar">
+                                        <span class="line-label">LIGNE</span>
+                                        <span class="line-number">{error.line}</span>
+                                    </div>
+                                    <div class="incident-body">
+                                        <div class="incident-main">
+                                            <lightning-icon icon-name="utility:error" size="xx-small" class="red-icon"></lightning-icon>
+                                            <span class="error-msg">{error.message}</span>
+                                        </div>
+                                        <template if:true={error.details}>
+                                            <p class="error-detail">{error.details}</p>
+                                        </template>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+
+                    <!-- Action Hint (Brand Style) -->
+                    <div class="alert-banner warning-theme">
+                        <div class="notice-icon">💡</div>
+                        <span>Veuillez corriger votre fichier source et relancer l'importation.</span>
+                    </div>
+                </template>
+
+                <!-- No Errors State -->
+                <template if:false={hasErrors}>
+                    <div class="empty-mapping">
+                        <div class="empty-icon">✨</div>
+                        <p>Aucune anomalie détectée dans la structure du fichier.</p>
+                    </div>
+                </template>
+            </div>
+
+            <footer class="footer-section">
+                <div class="footer-note">Support format: CSV UTF-8</div>
+                <button class="btn-continue btn-red" onclick={handleCloseClick}>
+                    <span>Retour à l'accueil</span>
+                    <div class="btn-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                    </div>
+                </button>
+            </footer>
+        </div>
+    </div>
+</template>

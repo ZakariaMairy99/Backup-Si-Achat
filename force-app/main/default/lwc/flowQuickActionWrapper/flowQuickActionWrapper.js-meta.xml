@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+  <apiVersion>65.0</apiVersion>
+  <isExposed>true</isExposed>
+  <targets>
+    <!-- Expose as a record action (modal) and also usable on record/app pages -->
+    <target>lightning__RecordAction</target>
+    <target>lightning__RecordPage</target>
+    <target>lightning__AppPage</target>
+  </targets>
+  <targetConfigs>
+    <targetConfig targets="lightning__RecordPage,lightning__AppPage">
+      <property name="flowApiName" type="String" label="Flow API Name" />
+      <property name="toastTitle" type="String" label="Toast Title" />
+      <property name="toastMessage" type="String" label="Toast Message" />
+      <property name="toastVariant" type="String" label="Toast Variant" />
+      <property name="autoCloseDelay" type="Integer" label="Auto-close delay (ms)" />
+    </targetConfig>
+  </targetConfigs>
+</LightningComponentBundle>

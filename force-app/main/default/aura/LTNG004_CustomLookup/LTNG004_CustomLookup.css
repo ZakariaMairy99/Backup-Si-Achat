@@ -1,0 +1,12 @@
+.THIS .leftPaddingClass {
+    padding-left: 2rem;
+}
+
+.THIS .pillSize{
+    width:100%;
+    padding: .40rem;
+}
+
+.THIS .pillDisabled{
+    background-color: var(--lwc-colorBackgroundInputDisabled,rgb(236, 235, 234));
+}

@@ -1,0 +1,54 @@
+<template>
+    <div class="app-container">
+        <div class="glass-card">
+            <!-- Header -->
+            <header class="main-header">
+                <div class="title-group">
+                    <span class="badge">Configuration Analytique</span>
+                    <h1 class="text-gradient">Critères d'Import</h1>
+                    <p class="subtitle">Veuillez renseigner les segments obligatoires pour cet import.</p>
+                </div>
+                
+                <div class="count-pill">
+                    <lightning-icon icon-name="utility: layers" size="xx-small"></lightning-icon>
+                    <span>{picklistCount} Sélections</span>
+                </div>
+            </header>
+
+            <!-- Dynamic Grid -->
+            <div class="content-body">
+                <div class="dynamic-grid">
+                    <template for:each={picklistData} for:item="item">
+                        <div key={item.id} class="picklist-card">
+                            <div class="field-info">
+                                <label class="custom-label">{item.label}</label>
+                            </div>
+                            
+                            <lightning-combobox
+                                name={item.apiName}
+                                value={item.selectedValue}
+                                placeholder={item.placeholder}
+                                options={item.options}
+                                onchange={handleValueChange}
+                                variant="label-hidden"
+                                class="modern-dropdown">
+                            </lightning-combobox>
+                        </div>
+                    </template>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <footer class="navigation-bar">
+                <div class="footer-meta">Données traitées en temps réel</div>
+                <div class="actions">
+                    <button class="btn btn-ghost" onclick={handleBack}>Retour</button>
+                    <button class="btn btn-next" onclick={handleNext}>
+                        Continuer
+                        <lightning-icon icon-name="utility:chevronright" size="xx-small" variant="inverse" class="slds-m-left_x-small"></lightning-icon>
+                    </button>
+                </div>
+            </footer>
+        </div>
+    </div>
+</template>

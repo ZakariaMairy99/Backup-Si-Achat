@@ -1,0 +1,19 @@
+<template>
+    <div class="slds-card">
+        <div class="slds-card__header slds-grid">
+            <header class="slds-media slds-media_center slds-has-flexi-truncate">
+                <div class="slds-media__body">
+                    <h2 class="slds-card__header-title">
+                        <span class="slds-text-heading_small">Toutes les Offres Soumises</span>
+                    </h2>
+                     <p class="slds-card__header-subtitle slds-text-body_small">
+                        Voici un historique complet de toutes vos offres soumises et de leurs statuts actuels.
+                    </p>
+                </div>
+            </header>
+        </div>
+        <div class="slds-card__body">
+            <c-offers-table offers={offers}></c-offers-table>
+        </div>
+    </div>
+</template>

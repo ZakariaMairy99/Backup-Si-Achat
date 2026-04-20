@@ -1,0 +1,91 @@
+/* --- 1. RESTORE STANDARD SLDS LAYOUT --- */
+.slds-path__nav {
+    display: flex;
+    width: 100%;
+}
+
+.slds-path__item {
+    flex: 1 1 0%;
+    min-width: 0;
+}
+
+/* Reverted to standard size (removed fixed height/padding overrides) */
+.slds-path__link {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    border: none;
+    /* Standard SLDS look relies on minimal padding */
+    padding: 0.5rem 1rem !important; 
+}
+
+/* --- 2. FIX ICON & TEXT POSITIONS --- */
+.slds-path__stage {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    
+    /* Reset SLDS positioning so Icon is Next to Text */
+    position: static !important;
+    transform: none !important;
+    
+    margin-right: 0.5rem; /* Small gap between checkmark and text */
+    flex-shrink: 0;
+}
+
+.slds-path__title {
+    display: inline-block !important; /* Forces text to appear */
+    transform: none !important;
+    font-size: 0.8125rem; /* Standard Salesforce Font Size */
+    font-weight: 700;
+}
+
+/* --- 3. COLORS (White Text on Colored Steps) --- */
+.slds-is-complete .slds-path__link, 
+.slds-is-current .slds-path__link,
+.slds-is-lost .slds-path__link {
+    color: white !important;
+}
+
+.slds-is-incomplete .slds-path__link {
+    color: #3e3e3c !important;
+}
+
+/* --- 4. DETAILS PANEL (Keep the nice bootstrap design here) --- */
+.bg-light { background-color: #f3f2f2; }
+.h-100 { height: 100%; }
+
+.flex-column-center {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+    text-align: center;
+}
+
+.action-column {
+    min-height: 120px; 
+}
+
+.status-text-large {
+    font-size: 1.25rem;
+    font-weight: 300;
+    color: #3e3e3c;
+    margin-top: 0.5rem;
+}
+
+/* --- 5. RESPONSIVE BORDERS --- */
+@media (min-width: 768px) {
+    .border-right-desktop { border-right: 1px solid #dddbda; }
+}
+@media (max-width: 767px) {
+    .action-column { border-top: 1px solid #dddbda; padding-top: 1rem; padding-bottom: 1rem; }
+}
+
+.fade-in-panel { animation: fadein 0.5s; }
+@keyframes fadein {
+    from { opacity: 0; transform: translateY(-5px); }
+    to   { opacity: 1; transform: translateY(0); }
+}

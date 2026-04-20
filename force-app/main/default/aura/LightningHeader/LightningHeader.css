@@ -1,0 +1,197 @@
+.THIS.OneOf1 {
+    width: 100%;
+    margin-right: 0;
+  }
+  .THIS.OneOf2 {
+    width: 49%;
+    margin-right: 1%;
+  }
+  .THIS.OneOf3 {
+    width: 32%;
+    margin-right: 1%;
+  }
+  .THIS.OneOf4 {
+    width: 24%;
+    margin-right: 1%;
+  }
+  .THIS.OneOf5 {
+    width: 19%;
+    margin-right: 1%;
+  }
+  .THIS.OneOf6 {
+    width: 15%;
+    margin-right: 1%;
+  }
+  
+  .THIS {
+    border-radius: 5px;
+    margin-top: 2px;
+    margin-bottom: 20px;
+    vertical-align: top;
+    display: inline-block;
+    background-color: #f9f9f9;
+    -webkit-box-shadow: 0px 0px 6px 1px rgb(232 232 232);
+    -moz-box-shadow: 0px 0px 6px 1px rgb(232 232 232);
+    box-shadow: 0px 0px 6px 1px rgb(232 232 232);
+    text-align: left;
+  }
+  
+  .THIS.success {
+    border-left: 2px solid #43b5b5;
+    color: #43b5b5;
+  }
+  
+  .THIS.warning {
+    border-left: 2px solid #f49756;
+    color: #f49756;
+  }
+  
+  .THIS.darkBrand {
+    border-left: 2px solid #54698d;
+    color: #54698d;
+  }
+  
+  .THIS.colorNbrQuittance {
+    /*border-left: 2px solid #5876a3;*/
+    color: #5876a3;
+  }
+  .THIS.montant {
+    border-left: 2px solid #5876a3;
+    color: #5876a3;
+  }
+  .THIS.themebrouillon {
+    border-left: 2px solid #969492;
+    color: #969492;
+  }
+  .THIS.themegenere {
+    border-left: 2px solid #319fd6;
+    color: #319fd6;
+  }
+  .THIS.themedue {
+    border-left: 2px solid #f2cf5b;
+    color: #f2cf5b;
+  }
+  .THIS.themeretard {
+    border-left: 2px solid #e9696e;
+    color: #e9696e;
+  }
+  
+  .THIS.themeImmeuble {
+    border-left: 2px solid #969492;
+    color: #969492;
+  }
+  .THIS.themeAppartement {
+    border-left: 2px solid #319fd6;
+    color: #319fd6;
+  }
+  .THIS.themeVilla {
+    border-left: 2px solid #e9696e;
+    color: #e9696e;
+  }
+  .THIS.themeBureau {
+    border-left: 2px solid #f2cf5b;
+    color: #f2cf5b;
+  }
+  
+  .THIS.themeregle {
+    border-left: 2px solid #45c173;
+    color: #45c173;
+  }
+  
+  .THIS.light-success {
+    border-left: 2px solid #8ed263;
+    color: #8ed263;
+  }
+  
+  .THIS.light-warning {
+    border-left: 2px solid #fcb95b;
+    color: #fcb95b;
+  }
+  
+  .THIS > span.headerDashTitle {
+    font-size: 14px;
+    display: block;
+    padding: 8px 10px 8px 10px;
+    background: #60a1da;
+    color: #fff;
+    border-top-left-radius: 5px;
+    border-top-right-radius: 5px;
+    width: 100%;
+    font-weight: bold;
+    height: auto;
+    overflow: hidden;
+    /*border-bottom: 2px solid #ff4040;*/
+  }
+
+  .THIS > span.headerDashTitle .slds-icon-custom-custom17,  .THIS > span.headerDashTitle .slds-icon-custom-17{
+    background: #60a1da !important;
+  }
+  .THIS > span.headerDashTitle .iconBG{
+    float:left;
+  }
+  
+  .THIS > span.headerDashTitle > .headerDashText {
+    font-size: 14px;
+    margin-left: 6px;
+    float: left;
+    margin-top: 5px;
+  }
+  
+  .THIS .headerDashValue {
+    font-size: 16px;
+    margin-left: 30px;
+  }
+  
+  .THIS .detail {
+    width: 100%;
+    display: inline-block;
+    padding: 15px 10px 15px 10px;
+  }
+  
+  .THIS .detail > span.headerDashUnit {
+    margin-left: 4px;
+  }
+  
+  .THIS .detail > span.headerDashExtra {
+    margin-left: 4px;
+    color: #95a5a6;
+  }
+  
+  .THIS .icon {
+    vertical-align: top;
+    width: auto;
+    display: inline-block;
+    padding: 4px;
+  }
+  .THIS .detail .cout{
+    font-weight: bold;
+    font-size: 20px;
+    margin-left: 30px;
+    font-family: arial;
+  }
+  .THIS .detail .devis{
+    font-size: 12px;
+    font-weight: bold;
+    color: #7594c1;
+  }
+  .THIS .ligneAchat .slds-card__header{
+    margin-top:10px;
+  }
+  @media screen and (max-width: 1060px) {
+    .THIS.OneOf4 {
+      width: 32%;
+      margin-right: 1%;
+    }
+  }
+  @media screen and (max-width: 810px) {
+    .THIS.OneOf4 {
+      width: 49%;
+    margin-right: 1%;
+    }
+  }
+  @media screen and (max-width: 546px) {
+    .THIS.OneOf4 {
+      width: 100%;
+      margin-right: 0;
+    }
+  }

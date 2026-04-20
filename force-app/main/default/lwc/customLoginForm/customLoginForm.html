@@ -1,0 +1,52 @@
+<template>
+    <div class="login-page-container">
+        <div class="login-card">
+            <!-- Title -->
+            <div class="header-wrapper slds-m-bottom_large slds-text-align_center">
+                <h2 class="login-title">Espace Fournisseur</h2>
+                <p class="login-subtitle">Connectez-vous à votre compte</p>
+            </div>
+
+            <!-- Error Message -->
+            <template if:true={errorMessage}>
+                <div class="error-message slds-m-bottom_medium">
+                    {errorMessage}
+                </div>
+            </template>
+
+            <!-- Form -->
+            <div class="form-container">
+                <lightning-input 
+                    type="text" 
+                    label="Identifiant" 
+                    value={username} 
+                    onchange={handleUsernameChange}
+                    class="slds-m-bottom_small custom-input">
+                </lightning-input>
+
+                <lightning-input 
+                    type="password" 
+                    label="Mot de passe" 
+                    value={password} 
+                    onchange={handlePasswordChange}
+                    class="slds-m-bottom_medium custom-input">
+                </lightning-input>
+
+                <lightning-button 
+                    label="Se Connecter" 
+                    variant="brand" 
+                    onclick={handleLogin}
+                    class="login-button slds-button_stretch"
+                    loading={isLoading}>
+                </lightning-button>
+            </div>
+
+            <!-- Footer Links -->
+            <div class="footer-links slds-m-top_large slds-text-align_center">
+                <a href="javascript:void(0);" class="footer-link">Mot de passe oublié ?</a>
+                <span class="divider">|</span>
+                <a href="javascript:void(0);" class="footer-link">S'inscrire</a>
+            </div>
+        </div>
+    </div>
+</template>

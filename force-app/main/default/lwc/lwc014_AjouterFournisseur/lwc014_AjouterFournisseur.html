@@ -1,0 +1,212 @@
+<!--<template>
+    <lightning-flow
+      flow-api-name="Ajouter_Fournisseur" 
+    ></lightning-flow>
+</template>-->
+<template>
+      <header class="c-header-metabar">
+          <div class="c-header-metabar__content c-header__wrapper">
+              <a href="/en.html" class="c-header__logo js-header__logo c-navigation__logo" target="_self">
+                  <figure class="c-image c-header__logo-image">
+                      <img src={LogoAllianz} alt="Allianz LOGO"  class="logo" /> 
+                  </figure>
+              </a>
+              <!-- <div class="c-header-metabar__elements">
+                  <div class="c-header-metabar__service-link">
+                      <a class="c-link" aria-label="Allianz Contacts" href="/en/about-us/company/contact.html" target="_self">
+                          <span aria-hidden="true" class="c-link__icon c-icon c-icon--product-locate-position"></span>
+                          <span class="c-link__text">
+                              <span class="c-header__service__link--desktop">Allianz Contacts</span>
+                          </span>
+                      </a>
+                  </div>
+              </div> -->
+          </div>
+      </header>
+
+      <template if:true={isLoading}>
+        <lightning-spinner alternative-text="Loading" size="large"></lightning-spinner>
+      </template>
+
+      <template if:true={isSubmitted}>
+        <div class="success-message">
+          <h1>Fournisseur créé avec succès !</h1>
+          <lightning-button 
+            label="Retour" 
+            variant="neutral"
+            onclick={handleGoBack}
+          ></lightning-button>
+        </div>
+      </template>
+
+      <template if:true={showError}>
+        <div class="error-message">
+            <p>{errorMessage}</p>
+        </div>
+      </template>
+
+      <template if:false={isSubmitted}>
+      <main class="main-content">
+        <template if:false={isLoading}>
+          <form id="userInfoForm" class="form-container">
+              <div class="form-column-text">
+                <div class="form-group">
+                        <label for="civilite">Type Fournisseur</label>
+                        <lightning-combobox
+                        id="civilite"
+                        name="civilite"
+                        value={informationFournisseur.civilite}
+                        placeholder=""
+                        options={civilites}
+                        onchange={handleChangeCivilite} ></lightning-combobox>
+                </div>
+                <div class="form-group">
+                      <label for="fullName"><span class="red-star">*</span>Nom du Fournisseur</label>
+                      <lightning-input 
+                         type="text" id="fullName" name="fullName"  value={informationFournisseur.nomFournisseur} onchange={handleChangeNomFournisseur}  data-required="true"></lightning-input>
+                </div>
+                <div class="form-group">
+                      <label for="address">E-mail principale</label>
+                      <lightning-input type="text" id="address" name="address" value={informationFournisseur.email} onchange={handleChangeEmail} > </lightning-input>
+                  </div>
+                  <div class="form-group">
+                      <label for="phone">Phone</label>
+                      <lightning-input type="text" id="phone" name="phone" value={informationFournisseur.phone} onchange={handleChangePhone}></lightning-input>
+                  </div>
+                  <div class="form-group">
+                      <label for="Adresse">Adresse</label>
+                      <lightning-input-address
+                        id="Adresse"
+                        name="Adresse"
+                        street-label="Rue"
+                        city-label="Ville"
+                        country-label="Pays"
+                        postal-code-label="Code Postal"
+                        street={informationFournisseur.adresse.street}
+                        city={informationFournisseur.adresse.city}
+                        country={informationFournisseur.adresse.country}
+                        postal-code={informationFournisseur.adresse.postalcode}
+                        onchange={handleChangeAdresse}
+                      ></lightning-input-address>
+                  </div>
+              </div>
+                <div class="form-column-upload">
+                    <!-- Attestation RC -->
+                    <div class="form-group">
+                        <label for="idDocument">Attestation RC</label>
+                        <div class="file-upload" data-file-id="idDocument" onclick={handleClick}>
+                            <span class="file-upload-icon">📄</span>
+                            <p>Click to upload or drag and drop</p>
+                            <input class="hidden-file-input" type="file" data-file-id="idDocument" accept=".pdf,.jpg,.png"
+                                   onchange={handleFileChange} />
+                            <template if:true={files.idDocument}>
+                                <p class="file-name" data-file-id="idDocument">Selected file: {files.idDocument.name}</p>
+                                <button class="remove-file" data-file-id="idDocument" onclick={handleRemoveFile}>Remove</button>
+                            </template>
+                        </div>
+                    </div>
+                    <!-- Attestation RIB -->
+                    <div class="form-group">
+                        <label for="proofOfAddress">Attestation RIB</label>
+                        <div class="file-upload" data-file-id="proofOfAddress" onclick={handleClick}>
+                            <span class="file-upload-icon">📄</span>
+                            <p>Click to upload or drag and drop</p>
+                            <input class="hidden-file-input" type="file" data-file-id="proofOfAddress" accept=".pdf,.jpg,.png"
+                                   onchange={handleFileChange} />
+                            <template if:true={files.proofOfAddress}>
+                                <p class="file-name" data-file-id="proofOfAddress">Selected file: {files.proofOfAddress.name}</p>
+                                <button class="remove-file" data-file-id="proofOfAddress" onclick={handleRemoveFile}>Remove</button>
+                            </template>
+                        </div>
+                    </div>
+                    <!-- Attestation TVA -->
+                    <div class="form-group">
+                        <label for="additionalDocument">Attestation TVA</label>
+                        <div class="file-upload" data-file-id="additionalDocument" onclick={handleClick}>
+                            <span class="file-upload-icon">📄</span>
+                            <p>Click to upload or drag and drop</p>
+                            <input class="hidden-file-input" type="file" data-file-id="additionalDocument" accept=".pdf,.jpg,.png"
+                                   onchange={handleFileChange} />
+                            <template if:true={files.additionalDocument}>
+                                <p class="file-name" data-file-id="additionalDocument">Selected file: {files.additionalDocument.name}</p>
+                                <button class="remove-file" data-file-id="additionalDocument" onclick={handleRemoveFile}>Remove</button>
+                            </template>
+                        </div>
+                    </div>
+                    <!-- ICE -->
+                    <div class="form-group">
+                        <label for="ice">ICE</label>
+                        <div class="file-upload" data-file-id="ice" onclick={handleClick}>
+                            <span class="file-upload-icon">📄</span>
+                            <p>Click to upload or drag and drop</p>
+                            <input class="hidden-file-input" type="file" data-file-id="ice" accept=".pdf,.jpg,.png"
+                                   onchange={handleFileChange} />
+                            <template if:true={files.ice}>
+                                <p class="file-name" data-file-id="ice">Selected file: {files.ice.name}</p>
+                                <button class="remove-file" data-file-id="ice" onclick={handleRemoveFile}>Remove</button>
+                            </template>
+                        </div>
+                    </div>
+              </div>
+              <div class="form-column-upload">
+                <div class="form-group">
+                    <label for="pc">Présentation commerciale</label>
+                    <div class="file-upload" data-file-id="pc" onclick={handleClick}>
+                        <span class="file-upload-icon">📄</span>
+                        <p>Click to upload or drag and drop</p>
+                        <input class="hidden-file-input" type="file" data-file-id="pc" accept=".pdf,.jpg,.png"
+                               onchange={handleFileChange} />
+                        <template if:true={files.pc}>
+                            <p class="file-name" data-file-id="pc">Selected file: {files.pc.name}</p>
+                            <button class="remove-file" data-file-id="pc" onclick={handleRemoveFile}>Remove</button>
+                        </template>
+                    </div>
+                </div>
+                <!-- Statut -->
+                <div class="form-group">
+                    <label for="status">Statut</label>
+                    <div class="file-upload" data-file-id="status" onclick={handleClick}>
+                        <span class="file-upload-icon">📄</span>
+                        <p>Click to upload or drag and drop</p>
+                        <input class="hidden-file-input" type="file" data-file-id="status" accept=".pdf,.jpg,.png"
+                               onchange={handleFileChange} />
+                        <template if:true={files.status}>
+                            <p class="file-name" data-file-id="status">Selected file: {files.status.name}</p>
+                            <button class="remove-file" data-file-id="status" onclick={handleRemoveFile}>Remove</button>
+                        </template>
+                    </div>
+                </div>
+                <!-- Identifiant fiscal -->
+                <div class="form-group">
+                    <label for="identifiantfis">Identifiant fiscal</label>
+                    <div class="file-upload" data-file-id="identifiantfis" onclick={handleClick}>
+                        <span class="file-upload-icon">📄</span>
+                        <p>Click to upload or drag and drop</p>
+                        <input class="hidden-file-input" type="file" data-file-id="identifiantfis" accept=".pdf,.jpg,.png"
+                               onchange={handleFileChange} />
+                        <template if:true={files.identifiantfis}>
+                            <p class="file-name" data-file-id="identifiantfis">Selected file: {files.identifiantfis.name}</p>
+                            <button class="remove-file" data-file-id="identifiantfis" onclick={handleRemoveFile}>Remove</button>
+                        </template>
+                    </div>
+                </div>   
+              </div>
+              <div class="button-div">
+                <lightning-button 
+                  label="Valider" 
+                  variant="brand"
+                onclick={submitFournisseur}
+                class="custom-button"
+                ></lightning-button>
+                <!-- <button class="submit-button" onclick={submitFournisseur}>Valider</button> -->
+              </div>
+          </form>
+        </template>
+      </main>
+    </template>
+      <footer class="footer">
+          <div class="footer-bottom">
+              <p>&copy; 2024 Allianz. All rights reserved</p>
+          </div>
+      </footer>
+  </template>

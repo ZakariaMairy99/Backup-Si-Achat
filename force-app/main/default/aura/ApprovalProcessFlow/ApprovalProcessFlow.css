@@ -1,0 +1,34 @@
+.THIS .test{
+    display:flex;
+   
+    justify-content: space-around; 
+}
+
+.THIS .fleche{
+    padding: 5px;
+    width: 10%;
+    padding-top: center;
+    }
+
+    .THIS .imgStyle{
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        padding: 5px;
+        width: 70px;
+
+    }
+    .THIS .inlinestyle{
+        display:flex; 
+        
+        
+    }
+    .THIS .NameStyle{
+        font-size: 18px;
+        font-weight: bold;
+        margin-left: 15px;
+
+    }
+    .THIS .groupStyle{
+        width: 100%;
+        padding: 0%;
+    }

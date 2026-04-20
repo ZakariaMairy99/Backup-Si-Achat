@@ -1,0 +1,21 @@
+<aura:component>
+
+    <!-- START attributes -->
+    <aura:attribute name="status" type="String"/>
+    <aura:attribute name="statusCss" type="String"/>
+    <!-- END attributes -->
+
+
+    <!-- START handlers -->
+    <aura:handler name="init" value="{! this }" action="{! c.doInit }"/>
+    <aura:handler name="change" value="{!v.status}" action="{!c.handleValueChange}"/>
+    <!-- END handlers -->
+
+    <!-- START View -->
+    <div class="{! v.statusCss + ' rounded'}">
+        {!v.status}
+    </div>
+    <!-- END View -->
+
+
+</aura:component>

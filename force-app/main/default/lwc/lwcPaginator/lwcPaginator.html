@@ -1,0 +1,50 @@
+<!--<template>
+    <div class="slds-clearfix slds-p-vertical_medium slds-p-horizontal_medium">
+        <div class="slds-float_left">
+            Affichage du {du} à {a} sur {nbrTotalDesEntreprises} entrées
+        </div>
+        <div class="slds-float_right">
+            <div class="pagination">
+                <a href="javascript:void(0)" onclick={handlePageChange} name="Precedent" class={precedentClass}>Précédent</a>
+                <template for:each={numberOfPages} for:item="page">
+                    <a href="javascript:void(0)" onclick={handlePageChange} name={page.offset} key={page.offset} class={page.class}>{page.offset}</a>
+                </template>
+                <a href="javascript:void(0)" onclick={handlePageChange} name="Suivant" class={suivantClass}>Suivant</a>
+            </div>
+        </div>
+    </div>
+</template>
+-->
+<template>
+    <div class="pager-bar">
+        <div class="pager-summary">
+            Affichage du <strong>{du}</strong> à <strong>{a}</strong> sur <strong>{nbrTotalDesEntreprises}</strong> entrées
+        </div>
+
+        <nav class="pagination" aria-label="Pagination">
+            <a href="javascript:void(0)"
+               onclick={handlePageChange}
+               name="Precedent"
+               class={precedentClass}>
+                Précédent
+            </a>
+
+            <template for:each={numberOfPages} for:item="page">
+                <a href="javascript:void(0)"
+                   onclick={handlePageChange}
+                   name={page.offset}
+                   key={page.offset}
+                   class={page.class}>
+                    {page.offset}
+                </a>
+            </template>
+
+            <a href="javascript:void(0)"
+               onclick={handlePageChange}
+               name="Suivant"
+               class={suivantClass}>
+                Suivant
+            </a>
+        </nav>
+    </div>
+</template>

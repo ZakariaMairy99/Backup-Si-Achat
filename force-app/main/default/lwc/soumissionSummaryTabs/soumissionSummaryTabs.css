@@ -1,0 +1,110 @@
+:host { 
+    display: block; 
+}
+
+.tabs-container { 
+    padding: 0;
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    overflow: hidden;
+}
+
+/* Header Section */
+.card-header {
+    padding: 20px 24px;
+    background: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.header-title {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin: 0;
+    letter-spacing: -0.3px;
+}
+
+/* Tab Navigation */
+.tab-header {
+    display: flex;
+    gap: 0;
+    padding: 0;
+    border-bottom: 2px solid #e2e8f0;
+    overflow-x: auto;
+    background: #f8fafc;
+    padding: 0 8px;
+}
+
+.tab-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: none;
+    background: transparent;
+    color: #64748b;
+    padding: 14px 16px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.875rem;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    white-space: nowrap;
+    position: relative;
+}
+
+.tab-btn:hover:not(.locked) {
+    color: #0b5cab;
+    background: rgba(11, 92, 171, 0.08);
+}
+
+.tab-btn.active {
+    color: #0b5cab;
+    border-bottom-color: #0b5cab;
+    background: #ffffff;
+    font-weight: 700;
+}
+
+.tab-btn.locked {
+    color: #cbd5e1;
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+.tab-btn lightning-icon {
+    display: inline-block;
+}
+
+.tab-btn:focus-visible {
+    outline: 2px solid #0b5cab;
+    outline-offset: -2px;
+}
+
+/* Tab Body Content */
+.tab-body { 
+    padding: 24px;
+    background: #ffffff;
+    min-height: 300px;
+    max-height: 70vh;
+    overflow-y: auto;
+}
+
+/* Scrollbar Styling */
+.tab-body::-webkit-scrollbar {
+    width: 8px;
+}
+
+.tab-body::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.tab-body::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 4px;
+}
+
+.tab-body::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}

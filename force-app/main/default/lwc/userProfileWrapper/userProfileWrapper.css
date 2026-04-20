@@ -1,0 +1,16 @@
+.profile-page-container {
+    max-width: 900px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+}
+
+.profile-card {
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.save-button {
+    --slds-c-button-brand-color-background: #E2001A;
+    --slds-c-button-brand-color-border: #E2001A;
+    --slds-c-button-brand-color-background-hover: #c3142e;
+}

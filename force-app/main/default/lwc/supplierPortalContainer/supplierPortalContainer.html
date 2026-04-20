@@ -1,0 +1,27 @@
+<template>
+    <div class="slds-grid slds-grid_vertical-stretch slds-grid_reverse slds-wrap" style="height: 100vh;">
+        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-1 slds-large-size_9-of-12">
+            <c-header page-title={pageTitle} supplier={supplier}></c-header>
+            <main class="slds-p-around_medium content-area">
+                <template lwc:if={isHomePage}>
+                    <c-home-page></c-home-page>
+                </template>
+                <template lwc:if={isDocumentsPage}>
+                    <c-my-documents-page></c-my-documents-page>
+                </template>
+                <template lwc:if={isOffersPage}>
+                    <c-my-offers-page></c-my-offers-page>
+                </template>
+                <template lwc:if={isFinancialsPage}>
+                    <c-financials-page></c-financials-page>
+                </template>
+                <template lwc:if={isProfilePage}>
+                    <c-profile-page></c-profile-page>
+                </template>
+            </main>
+        </div>
+        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-1 slds-large-size_3-of-12">
+            <c-sidebar onnavselect={handleNavSelect} active-page={activePage}></c-sidebar>
+        </div>
+    </div>
+</template>

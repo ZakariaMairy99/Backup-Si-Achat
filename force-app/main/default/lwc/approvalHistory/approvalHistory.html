@@ -1,0 +1,69 @@
+<template>
+    <lightning-card title={title} icon-name={iconName}>
+        <template if:true={showRefreshButton}>
+            <div slot="actions">
+                <lightning-button-icon 
+                    icon-name="utility:refresh" 
+                    onclick={handleTableRefresh} 
+                    alternative-text="Rafraîchir">
+                </lightning-button-icon>
+            </div>
+        </template>
+
+        <div class="slds-p-horizontal_medium">
+            <table class="slds-table slds-table_cell-buffer slds-table_bordered">
+                <thead>
+                    <tr class="slds-line-height_reset">
+                        <th scope="col"><div class="slds-truncate">Budget & Version</div></th>
+                        <th scope="col"><div class="slds-truncate">Statut</div></th>
+                        <th scope="col"><div class="slds-truncate">Date de Création</div></th>
+                        <th scope="col"><div class="slds-truncate">Créé par</div></th>
+                        <th scope="col"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <template for:each={history} for:item="ver">
+                        <tr key={ver.id} class={ver.rowClass}>
+                            <td>
+                                <div class="slds-truncate">
+                                    <a onclick={handleNavigate} data-id={ver.id} class="slds-text-link">
+                                        <strong>{ver.name}</strong> (v{ver.version})
+                                    </a>
+                                </div>
+                            </td>
+                            <td>
+                                <span class={ver.badgeClass}>
+                                    {ver.status}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="slds-truncate">{ver.createdDate}</div>
+                            </td>
+                            <td>
+                                <div class="slds-truncate">{ver.createdBy}</div>
+                            </td>
+                            <td class="slds-text-align_right">
+                                <template if:true={ver.canDelete}>
+                                    <lightning-button-icon 
+                                        icon-name="utility:delete" 
+                                        variant="border-filled"
+                                        alternative-text="Supprimer" 
+                                        title="Supprimer cette révision"
+                                        onclick={handleDelete}
+                                        data-id={ver.id}>
+                                    </lightning-button-icon>
+                                </template>
+                            </td>
+                        </tr>
+                    </template>
+                </tbody>
+            </table>
+
+            <template if:false={history.length}>
+                <div class="slds-p-around_medium slds-text-align_center slds-text-color_weak">
+                    {emptyMessage}
+                </div>
+            </template>
+        </div>
+    </lightning-card>
+</template>

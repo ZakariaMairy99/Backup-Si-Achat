@@ -1,0 +1,72 @@
+:host {
+    --g900: #C8102E;
+    --g800: #A50C24;
+    --g700: #8D0A20;
+    --fresh: #B8892A;
+    --fresh-dim: rgba(184, 137, 42, 0.14);
+    --bg: #F7F4F0;
+    --bg2: #F2EDE8;
+    --white: #ffffff;
+
+    --slds-c-modal-color-background: var(--bg);
+    --slds-c-modal-header-color-background: var(--bg2);
+    --slds-c-modal-header-text-color: var(--g700);
+    --slds-c-modal-footer-color-background: var(--bg2);
+}
+
+.panel-theme {
+    --slds-c-button-brand-color-background: var(--g900);
+    --slds-c-button-brand-color-border: var(--g900);
+    --slds-c-button-brand-text-color: var(--white);
+    --slds-c-button-brand-color-background-hover: var(--g800);
+    --slds-c-button-brand-color-border-hover: var(--g800);
+    --slds-c-button-brand-color-background-active: var(--g700);
+}
+
+.section-card {
+    background: var(--white);
+    border: 1px solid var(--bg2);
+    border-radius: 0.75rem;
+    padding: 0.75rem;
+}
+
+.section-title {
+    color: var(--g700);
+    font-weight: 700;
+    border-bottom: 2px solid var(--fresh-dim);
+    padding-bottom: 0.35rem;
+}
+
+.warning-banner {
+    background: var(--fresh-dim);
+    border-left: 4px solid var(--fresh);
+    color: var(--g700);
+}
+
+.table-wrap {
+    border: 1px solid var(--bg2);
+    border-radius: 0.5rem;
+    overflow: hidden;
+}
+
+.footer-bar {
+    background: var(--bg2);
+    border-top: 1px solid var(--bg2);
+    padding: 0.5rem 0.75rem;
+}
+
+.cancel-btn {
+    --slds-c-button-neutral-color-background: var(--white);
+    --slds-c-button-neutral-color-border: var(--g900);
+    --slds-c-button-neutral-text-color: var(--g900);
+    --slds-c-button-neutral-color-background-hover: var(--fresh-dim);
+    --slds-c-button-neutral-color-border-hover: var(--g800);
+}
+
+.brand-btn {
+    --slds-c-button-brand-color-background: var(--g900);
+    --slds-c-button-brand-color-border: var(--g900);
+    --slds-c-button-brand-color-background-hover: var(--g800);
+    --slds-c-button-brand-color-border-hover: var(--g800);
+    --slds-c-button-brand-color-background-active: var(--g700);
+}

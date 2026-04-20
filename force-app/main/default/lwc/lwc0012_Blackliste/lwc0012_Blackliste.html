@@ -1,0 +1,23 @@
+<template>
+
+    <section  aria-labelledby="modal-heading-01"  class="slds-modal slds-fade-in-open" >
+        <div class="slds-modal__container">
+            <header class="slds-modal__header">
+                <h2 id="modal-heading-01" class="slds-text-heading_medium slds-hyphenate">Blacklister Fournisseur</h2>
+            </header>
+            <div class="slds-modal__content slds-p-around_medium" id="modal-content-id-1">
+                <p><b> Êtes-vous sûr de vouloir blacklisté ce fournisseur? 
+                </b></p>
+
+            </div>
+            <footer class="slds-modal__footer">
+                <button class="slds-button slds-button_neutral" onclick={closeAuraModal} title="Annuler">Annuler</button>
+
+                <button class="slds-button slds-button_brand" onclick={handleClick} title="Confirmer">Confirmer</button>
+
+            </footer>
+        </div>
+    </section>
+ 
+
+</template>

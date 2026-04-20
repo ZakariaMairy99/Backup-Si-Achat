@@ -1,0 +1,118 @@
+<aura:component controller="ApprovalsFlowController" access="global" implements="flexipage:availableForAllPageTypes,flexipage:availableForRecordHome,force:hasRecordId,force:hasSObjectName">
+
+    <!-- (Attributes and Handlers remain exactly as they were) -->
+    <aura:attribute name="loggedInUser" type="String"/>
+    <aura:attribute name="recordId" type="String"/>
+    <aura:attribute name="record" type="Object"/>
+    <aura:attribute name="simpleRecord" type="Object"/>
+    <aura:attribute name="recordError" type="String"/>
+    <aura:attribute name="componentReady" type="Boolean" default="false"/>
+    <aura:attribute name="approvalProcessSteps" type="String"/>
+    <aura:attribute name="status" type="String"/>
+    <aura:attribute name="steps" type="List"/>
+    <aura:attribute name="noSteps" type="Boolean" default="false"/>
+    <aura:attribute name="mode" type="String" default="VIEW"/>
+    <aura:attribute name="showDelete" type="Boolean"/>
+    <aura:attribute name="showEdit" type="Boolean"/>
+    <aura:attribute name="selectedStep" type="String"/>
+    <aura:attribute name="selectedStepStatus" type="String"/>
+    <aura:attribute name="groupOrUserNameSelected" type="String"/>
+
+    <force:recordData aura:id="recordLoader"
+                        recordId="{!v.recordId}"
+                        targetFields="{!v.simpleRecord}"
+                        targetError="{!v.recordError}"
+                        recordUpdated="{!c.handleRecordUpdated}"
+                        mode="VIEW"
+                        fields="TECH_ApprovalProcessSteps__c"
+                        />
+    <aura:handler name="selectStep" event="c:EVENT001_UpdateSteps" action="{!c.handleStepSelect}"/>
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}"/>
+
+    <c:lWC003_PatchQuickActions recordId="{!v.recordId}" objectApiName="{!v.sObjectName}"/>
+
+    <!-- START View -->
+    <aura:if isTrue="{! and(v.noSteps, v.mode == 'VIEW')}">
+        <c:LTNG015_LocalToast message="{!$Label.c.LTNG001_NoApproversFound}" variant="warning"/>
+    </aura:if>
+
+    <aura:if isTrue="{! v.componentReady}">
+        <lightning:card>
+            <aura:if isTrue="{!not(empty(v.recordError))}">
+                <div class="recordError slds-p-around_medium">
+                    {!v.recordError}
+                </div>
+                
+                <aura:set attribute="else">
+                    <aura:if isTrue="{! v.mode == 'VIEW'}" >
+                        <lightning:layoutItem flexibility="auto" class="slds-p-around_x-small">
+                            <c:LTNG008_StatusBadge status="{!v.status}"/>
+                        </lightning:layoutItem>
+                    </aura:if>
+
+                    <lightning:layout multipleRows="true" verticalAlign="center">
+                        <aura:iteration items="{!v.steps}" var="step" indexVar="index">
+                            <lightning:layoutItem flexibility="auto" class="slds-p-around_xxx-small">
+                                <!-- 1. USER TILE -->
+                                <aura:if isTrue="{!step.isUser}" >
+                                    <c:LTNG002_ApprovalTile
+                                        createdById="{!step.createdById}"
+                                        loggedInUser="{!v.loggedInUser}"
+                                        id="{!step.id}"
+                                        mode="{!v.mode}"
+                                        orderStep="{!step.orderStep}"
+                                        fullName="{!step.name}"
+                                        isObservator="{!step.isObservator}"
+                                        imgUrl="{!step.imgUrl}"
+                                        status="{!step.status}"
+                                        comment="I approved"
+                                        role="{!step.role}"
+                                        selected="{!step.selected}"/>
+
+                                <aura:set attribute="else">
+                                    <!-- 2. EMAIL TILE (Nested) -->
+                                    <aura:if isTrue="{!step.isEmail}">
+                                        <c:LTNG035_EmailApprovalTile
+                                            mode="{!v.mode}"
+                                            id="{!step.id}"
+                                            orderStep="{!step.orderStep}"
+                                            emailAddress="{!step.name}"
+                                            isObservator="{!step.isObservator}"
+                                            status="{!step.status}"
+                                            selected="{!step.selected}"/>
+                                        
+                                        <!-- 3. GROUP TILE (Fallback) -->
+                                        <aura:set attribute="else">
+                                            <c:LTNG003_GroupApprovalTile
+                                                createdById="{!step.createdById}"
+                                                loggedInUser="{!v.loggedInUser}"
+                                                mode="{!v.mode}"
+                                                id="{!step.id}"
+                                                orderStep="{!step.orderStep}"
+                                                fullName="{!step.name}"
+                                                isObservator="{!step.isObservator}"
+                                                status="{!step.status}"
+                                                comment="I approved"
+                                                role="{!step.role}"
+                                                selected="{!step.selected}"/>
+                                        </aura:set>
+                                    </aura:if>
+                                </aura:set>
+                                </aura:if>
+                            </lightning:layoutItem>
+
+                            <!-- Arrow/Separator Logic -->
+                            <aura:if isTrue="{! index != v.steps.length - 1 }">
+                                <lightning:layoutItem flexibility="no-grow" class="slds-align-middle">
+                                    <div class="slds-p-horizontal_small">
+                                        <lightning:icon iconName="utility:internal_share" size="xx-small" />
+                                    </div>
+                                </lightning:layoutItem>
+                            </aura:if>
+                        </aura:iteration>
+                    </lightning:layout>
+                </aura:set>
+            </aura:if>
+        </lightning:card>
+    </aura:if>
+</aura:component>

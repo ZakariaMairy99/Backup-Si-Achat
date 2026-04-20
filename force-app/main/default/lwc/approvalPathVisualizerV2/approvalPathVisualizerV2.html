@@ -1,0 +1,113 @@
+<template>
+    <section class="approval-shell">
+        <div class="action-bar">
+            <template if:true={isStatusInitial}>
+                <template if:true={hasSteps}>
+                    <lightning-button
+                        label="Soumettre"
+                        variant="brand"
+                        onclick={handleSubmit}
+                        disabled={isLoading}
+                    ></lightning-button>
+                </template>
+            </template>
+            <template if:true={isActionable}>
+                <lightning-button-group>
+                    <lightning-button
+                        label="Approuver"
+                        variant="success"
+                        icon-name="utility:check"
+                        onclick={openApproveModal}
+                        disabled={isLoading}
+                    ></lightning-button>
+                    <lightning-button
+                        label="Rejeter"
+                        variant="destructive"
+                        icon-name="utility:close"
+                        onclick={openRejectModal}
+                        disabled={isLoading}
+                    ></lightning-button>
+                </lightning-button-group>
+            </template>
+        </div>
+
+        <!-- Loading State -->
+        <template if:true={isLoading}>
+            <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+        </template>
+
+        <!-- Workflow Visualizer -->
+        <template if:true={hasSteps}>
+            <div class="workflow-container">
+                <div class={processStatusClass}>
+                    <span class="workflow-summary__label">{processStatus}</span>
+                </div>
+
+                <ul class="workflow-list">
+                    <template for:each={steps} for:item="step">
+                        <li key={step.id} class={step.rowClass}>
+                            <div class="step-row__accent"></div>
+
+                            <div class="step-row__left">
+                                <div class="avatar-wrapper">
+                                    <template if:true={step.isGroup}>
+                                        <lightning-icon icon-name="standard:groups" size="medium"></lightning-icon>
+                                    </template>
+                                    <template if:true={step.isExternal}>
+                                        <lightning-icon icon-name="standard:email" size="medium"></lightning-icon>
+                                    </template>
+                                    <template if:true={step.isUser}>
+                                        <lightning-avatar src={step.avatarUrl} initials={step.initials} fallback-icon-name="standard:user" size="medium"></lightning-avatar>
+                                    </template>
+                                    
+                                    <!-- Observator Eyeball Overlay -->
+                                    <template if:true={step.isObservator}>
+                                        <lightning-icon icon-name="utility:preview" size="xx-small" class="observator-icon" title="Observateur"></lightning-icon>
+                                    </template>
+                                </div>
+
+                                <div class="step-row__content">
+                                    <p class="step-row__name slds-truncate" title={step.name}>{step.name}</p>
+                                    <p class="step-row__meta slds-truncate" title={step.roleLine}>{step.roleLine}</p>
+                                    <p class="step-row__meta slds-truncate" title={step.statusLine}>{step.statusLine}</p>
+                                    <template if:true={step.originalName}>
+                                        <p class="step-row__delegate slds-truncate" title={step.originalName}>{step.originalName}</p>
+                                    </template>
+                                </div>
+                            </div>
+
+                            <div class="step-row__right">
+                                <span class={step.badgeClass}>{step.status}</span>
+                            </div>
+                        </li>
+                    </template>
+                </ul>
+            </div>
+        </template>
+
+        <!-- Action Comment Modal -->
+        <template if:true={showCommentModal}>
+            <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open">
+                <div class="slds-modal__container">
+                    <header class="slds-modal__header">
+                        <button class="slds-button slds-button_icon slds-modal__close slds-button_icon-inverse" title="Fermer" onclick={closeModal}>
+                            <lightning-icon icon-name="utility:close" alternative-text="Fermer" size="small"></lightning-icon>
+                            <span class="slds-assistive-text">Fermer</span>
+                        </button>
+                        <h2 class="slds-text-heading_medium slds-hyphenate">
+                            {actionType} l'enregistrement
+                        </h2>
+                    </header>
+                    <div class="slds-modal__content slds-p-around_medium">
+                        <lightning-textarea label="Commentaire (Optionnel)" value={comment} onchange={handleCommentChange} maxlength="255"></lightning-textarea>
+                    </div>
+                    <footer class="slds-modal__footer">
+                        <lightning-button label="Annuler" variant="neutral" onclick={closeModal} class="slds-m-right_x-small" disabled={isLoading}></lightning-button>
+                        <lightning-button label="Confirmer" variant="brand" onclick={confirmAction} disabled={isLoading}></lightning-button>
+                    </footer>
+                </div>
+            </section>
+            <div class="slds-backdrop slds-backdrop_open"></div>
+        </template>
+    </section>
+</template>

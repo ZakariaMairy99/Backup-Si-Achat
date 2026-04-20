@@ -1,0 +1,53 @@
+<aura:component implements="force:lightningQuickActionWithoutHeader,force:hasRecordId" >
+    
+    <aura:attribute name="recordId" type="id" />   
+    <aura:attribute name="comment" type="String" />
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}"/>
+    <aura:attribute name="errorMessage" type="String" />
+    <aura:attribute name="showError" type="Boolean"  />
+    <aura:attribute name="showContent" type="Boolean" default="false" />
+    <aura:attribute name="disabled" type="Boolean" default="false" />
+    
+    <c:ApprovalProcessService aura:id="service" recordId="{!v.recordId}" comment="{!v.comment}"/>
+    <aura:html tag="style">
+        .cuf-content {
+        padding: 0 0rem !important;
+        }
+        .slds-p-around–medium {
+        padding: 0rem !important;
+        }
+        .slds-modal__content{
+        overflow-y:hidden !important;
+        height:unset !important;
+        max-height:unset !important;
+        }
+    </aura:html>
+    <aura:if isTrue="{!v.showContent}">
+        <aura:if isTrue="{!v.showError}">
+            <div class="slds-notify__content">
+                <h5 class="slds-text-heading_small slds-align_absolute-center">Error Message </h5>
+                <br/>
+                <p class="slds-align_absolute-center">{!v.errorMessage}</p>                
+            </div>
+            <br/>
+            <!--div class="slds-col modal-Header  slds-float_right">
+                <button class="slds-col slds-button slds-button_neutral " 
+                        onclick="{!c.cancel}">Annuler</button>
+            </div -->
+            
+            <aura:set attribute="else">
+                <div class="modal-header slds-modal__Header slds-size_1-of-1">
+                    Êtes-vous sûr de bien vouloir approuver cette demande?
+                </div>
+                <br/>
+                <lightning:textarea value="{!v.comment}" label="Commentaire" placeholder="ce commentaire est facultatif..."/>
+                <div class="slds-col modal-Header  slds-float_right">
+                    <button class="slds-col slds-button slds-button_neutral " 
+                            onclick="{!c.cancel}">Annuler</button>
+                    <button class="slds-col slds-button slds-button_brand btnCustomStyle" disabled="{!v.disabled}"
+                            onclick="{!c.approve}">Approuver</button>
+                </div>
+            </aura:set>
+        </aura:if> 
+    </aura:if>
+</aura:component>

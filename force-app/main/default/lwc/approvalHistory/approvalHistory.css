@@ -1,0 +1,31 @@
+/* approvalHistory.css */
+
+.current-row {
+    background-color: #f3f9ff !important;
+    border-left: 5px solid #0176d3 !important;
+}
+
+.slds-badge {
+    padding: 0.25rem 0.75rem;
+    font-weight: bold;
+    border-radius: 15px;
+    color: white !important; /* Texte blanc par défaut pour la lisibilité */
+}
+
+.status-green {
+    background-color: #2e844a !important;
+}
+
+.status-gray {
+    background-color: #747474 !important;
+}
+
+.status-yellow {
+    background-color: #ffb75d !important;
+    color: black !important; /* Texte noir pour le jaune car c'est plus lisible */
+}
+
+.status-light {
+    background-color: #ecebea !important;
+    color: #080707 !important;
+}

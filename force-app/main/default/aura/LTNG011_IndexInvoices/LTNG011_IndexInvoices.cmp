@@ -1,0 +1,59 @@
+<aura:component controller="AddInvoicesController"  implements="force:lightningQuickActionWithoutHeader">
+    
+    <!-- START style -->
+    <aura:html tag="style">
+        .slds-modal__content {
+        	height: 100% !important;
+        }
+        .slds-modal__container {
+            width: 90% !important;
+            max-width: 100% !important;
+            transform: none !important;
+        }
+        .panelTitle{
+        	text-align: center !important;
+        }
+    </aura:html>
+    <!-- END style -->
+    
+    <!--START attributes-->
+    <aura:attribute name="spinner" type="String"/>
+    <aura:attribute name="refreshHelper" type="Boolean" default="true"/>
+    <aura:attribute name="componentReady" type="Boolean" default="false"/>
+    
+    <aura:attribute name="user" type="Object"/>
+    
+    <aura:attribute name="invoiceList" type="List"/>
+    <aura:attribute name="currentInvoiceStep" type="Integer" default="0"/>
+    <aura:attribute name="totalInvoices" type="Integer"/>
+    
+    <aura:attribute name="currentInvoice" type="Object"/>
+    <aura:attribute name="currentPdf" type="String"/>
+    <aura:attribute name="currentInvoiceLastAction" type="String"/>
+    
+    <!--END attributes-->
+    
+    <!--START handlers-->
+    <aura:handler value="this" name="init" action="{!c.doInit}"/>
+    <aura:handler name="selectStep" event="c:EVENT001_UpdateSteps" action="{!c.handleStepChanged}"/>
+    <!--END handlers-->
+    
+    <!--START view-->
+    <lightning:spinner alternativeText="Chargement..." aura:id="spinner" size="medium" class="{!v.spinner}"/>
+    
+    <aura:if isTrue="{!v.componentReady}">
+        <aura:if isTrue="{!not(empty(v.invoiceList))}">
+            <aura:if isTrue="{!v.refreshHelper}">
+                <c:LTNG012_InvoiceTile currentInvoiceStep="{!v.currentInvoiceStep}" totalInvoices="{!v.totalInvoices}"
+                                       pdfId="{!v.currentPdf}" invoice="{!v.currentInvoice}" lastAction="{!v.currentInvoiceLastAction}" userCountry="{!v.user.Country__c}"/>
+            </aura:if>
+            <aura:set attribute="else">
+                <div class="slds-p-top_medium">
+                    <c:LTNG015_LocalToast message="{!$Label.c.LTNG011_NoInvoiceToIndex}" variant="warning"/>
+                </div>
+            </aura:set>
+        </aura:if>
+    </aura:if>
+    
+    <!--END view-->
+</aura:component>

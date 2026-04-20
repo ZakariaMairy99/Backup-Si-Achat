@@ -1,0 +1,92 @@
+<template>
+    <lightning-card title={objectLabel} icon-name="standard:account">
+        <div class="slds-p-around_medium container">
+            <h2 class="slds-text-heading_medium slds-p-bottom_medium custom-heading">
+                Send External Approval Request for {objectLabel}
+            </h2>
+
+            <template if:false={showEmailInput}>
+                <lightning-button 
+                    label="Request External Approval" 
+                    onclick={handleRequestClick}
+                    variant="brand"
+                    class="custom-button slds-button_stretch">
+                </lightning-button>
+            </template>
+
+            <template if:true={showEmailInput}>
+                <div class="slds-form-element custom-form">
+                    <div class="slds-form-element__control slds-p-bottom_medium">
+                        <lightning-input 
+                            type="email" 
+                            label="Approver's Email" 
+                            value={approverEmail}
+                            onchange={handleEmailChange}
+                            class="custom-input"
+                            placeholder="Enter approver's email address">
+                        </lightning-input>
+                    </div>
+
+                    <div class="slds-form-element__control slds-p-bottom_medium">
+                        <lightning-input 
+                            type="datetime"
+                            label="Expiration Date"
+                            value={expirationDate}
+                            onchange={handleExpirationChange}
+                            class="custom-input"
+                            min={minDateTime}
+                            required>
+                        </lightning-input>
+                    </div>
+
+                    <!-- New Field Selection Section -->
+                    <div class="slds-form-element__control slds-p-bottom_medium">
+                        <lightning-dual-listbox
+                            name="fields"
+                            label="Select Fields to Display"
+                            source-label="Available Fields"
+                            selected-label="Selected Fields"
+                            options={fieldOptions}
+                            value={selectedFields}
+                            onchange={handleFieldSelection}>
+                        </lightning-dual-listbox>
+                    </div>
+
+                    <!-- Related Lists Selection -->
+                    <div class="slds-form-element__control slds-p-bottom_medium">
+                        <lightning-dual-listbox
+                            name="relatedLists"
+                            label="Select Related Lists"
+                            source-label="Available Related Lists"
+                            selected-label="Selected Related Lists"
+                            options={relatedListOptions}
+                            value={selectedRelatedLists}
+                            onchange={handleRelatedListSelection}>
+                        </lightning-dual-listbox>
+                    </div>
+                    
+                    <div class="slds-p-top_medium button-container">
+                        <lightning-button 
+                            label="Send Approval Request" 
+                            onclick={handleSendClick}
+                            variant="brand"
+                            class="custom-button slds-m-right_x-small">
+                        </lightning-button>
+                        <lightning-button 
+                            label="Cancel" 
+                            onclick={handleCancelClick}
+                            variant="neutral"
+                            class="custom-cancel-button">
+                        </lightning-button>
+                    </div>
+                </div>
+            </template>
+
+            <template if:true={showSpinner}>
+                <div class="spinner-container">
+                    <lightning-spinner alternative-text="Sending..." size="small"></lightning-spinner>
+                </div>
+            </template>
+        </div>
+    </lightning-card>
+</template>

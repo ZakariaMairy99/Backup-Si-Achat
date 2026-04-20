@@ -1,0 +1,235 @@
+:host {
+    display: block;
+    height: 100%;
+    --brand-blue: #0070d2;
+    --brand-blue-dark: #005fb2;
+    --user-bg: #f2f3f5;
+    --text-dark: #1d1d1f;
+    --text-light: #6e6e73;
+}
+
+.messages-root {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 320px;
+    max-height: 72vh;
+    background: #ffffff;
+    border: 1px solid #dddbda;
+    border-radius: 0.75rem;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+}
+
+/* --- Message List Area --- */
+.message-list {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem; /* Tight gap for conversational feel */
+    background-color: #ffffff;
+}
+
+.message-list::-webkit-scrollbar { width: 6px; }
+.message-list::-webkit-scrollbar-thumb { background: #d8dde6; border-radius: 10px; }
+
+/* --- Message Bubbles --- */
+.message-item {
+    max-width: 80%;
+    padding: 10px 14px;
+    position: relative;
+    line-height: 1.5;
+    font-size: 0.925rem;
+    transition: all 0.2s ease;
+    display: flex;
+    flex-direction: column;
+}
+
+.message-item .meta {
+    font-size: 0.72rem;
+    margin-bottom: 4px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.message-item .author {
+    font-weight: 700;
+    text-transform: capitalize;
+}
+
+.message-item .time {
+    opacity: 0.6;
+    font-weight: 400;
+}
+
+.message-item .body {
+    word-break: break-word;
+    white-space: pre-wrap;
+}
+
+/* Sent Message (Mine) - Blue Bubble */
+.message-item.mine {
+    align-self: flex-end;
+    background: var(--brand-blue);
+    color: #ffffff;
+    border-radius: 18px 18px 4px 18px; /* Bubble tail on bottom right */
+    box-shadow: 0 2px 8px rgba(0, 112, 210, 0.15);
+}
+
+.message-item.mine .meta { color: rgba(255, 255, 255, 0.9); }
+.message-item.mine .author { display: none; } /* Hide own name to save vertical space */
+
+/* Received Message (Other) - Grey Bubble */
+.message-item.other {
+    align-self: flex-start;
+    background: var(--user-bg);
+    color: var(--text-dark);
+    border-radius: 18px 18px 18px 4px; /* Bubble tail on bottom left */
+    border: 1px solid #e5e5e7;
+}
+
+.message-item.other .author { color: var(--brand-blue); }
+.message-item.other .time { color: var(--text-light); }
+
+/* --- File Attachment Cards --- */
+.attachments {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.attachment-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: transform 0.1s, box-shadow 0.2s;
+    border: 1px solid transparent;
+}
+
+/* Card inside a Grey bubble */
+.message-item.other .attachment-card {
+    background: #ffffff;
+    border-color: #d1d1d6;
+    color: var(--text-dark);
+}
+
+/* Card inside a Blue bubble */
+.message-item.mine .attachment-card {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+}
+
+.attachment-card:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.file-icon-box {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,0.05);
+    flex-shrink: 0;
+}
+
+/* Override lightning icon colors for dark backgrounds */
+.message-item.mine .file-icon-box { background: rgba(255,255,255,0.2); }
+.message-item.mine lightning-icon { --sds-c-icon-color-foreground: #ffffff; }
+
+.file-info-mini {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.file-name-lux {
+    font-size: 0.85rem;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.file-action {
+    font-size: 0.7rem;
+    opacity: 0.7;
+    font-weight: 400;
+}
+
+/* --- Composer Section (Untouched Layout Logic) --- */
+.composer {
+    padding: 1rem;
+    background: #fff;
+    border-top: 1px solid #e6e9ee;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.composer-controls { display: flex; align-items: flex-end; gap: 0.75rem; }
+
+.input-container { flex: 1 1 auto; min-width: 0; }
+
+.composer-input {
+    flex: 1;
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid #dddbda;
+    border-radius: 20px;
+    padding: 0.6rem 1.2rem;
+    font-family: inherit;
+    font-size: 0.95rem;
+    resize: none;
+    max-height: 120px;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.composer-input:focus { border-color: var(--brand-blue); box-shadow: 0 0 0 1px var(--brand-blue); }
+
+.attach-btn, .send-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    flex-shrink: 0;
+    border: none;
+}
+
+.attach-btn { background: #f4f6f9; color: var(--brand-blue); }
+.attach-btn:hover { background: #e8eaed; }
+
+.send-btn { background: var(--brand-blue); color: #fff; }
+.send-btn:hover:not(:disabled) { background: var(--brand-blue-dark); transform: scale(1.05); }
+.send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* File Chips in Composer */
+.uploaded-files-preview { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0.5rem; background: #f8f9fa; border-radius: 8px; }
+.uploaded-file-chip {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: #fff;
+    border: 1px solid #dddbda;
+    border-radius: 1rem;
+    padding: 4px 10px;
+    font-size: 0.8rem;
+}
+.remove-file-btn { background: transparent; border: none; cursor: pointer; display: flex; align-items: center; }
+.file-input-hidden { display: none; }

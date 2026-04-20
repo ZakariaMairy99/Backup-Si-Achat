@@ -1,0 +1,45 @@
+<aura:component controller="RollbackController" implements="force:hasRecordId,force:lightningQuickActionWithoutHeader" access="global">
+    
+    <!-- CSS to adjust the Quick Action modal width if needed -->
+    <aura:html tag="style">
+        .cuf-content {
+            padding: 0 0rem !important;
+        }
+        .slds-p-around--medium {
+            padding: 0rem !important;
+        }       
+        .slds-modal__content{
+            overflow-y:hidden !important;
+            height:unset !important;
+            max-height:unset !important;
+        }
+    </aura:html>
+
+    <aura:attribute name="comment" type="String" />
+    <aura:attribute name="disabled" type="Boolean" default="true" /> <!-- Default true to force validation -->
+
+    <!-- Use a simple structure, the System handles the outer Modal -->
+    <div class="slds-modal__header">
+        <h2 class="slds-text-heading_medium slds-hyphenate">Annuler l'objet</h2>
+    </div>
+
+    <div class="slds-modal__content slds-p-around_medium">
+        <div class="slds-text-align_center slds-m-bottom_medium">
+            Êtes-vous sûr de bien vouloir annuler <b>cet</b> enregistrement ?
+        </div>
+        
+        <lightning:textarea 
+            required="true" 
+            value="{!v.comment}" 
+            onchange="{!c.commentChange}" 
+            label="Commentaire" 
+            placeholder="Ce commentaire est obligatoire..." 
+            variant="standard"
+        />
+    </div>
+
+    <div class="slds-modal__footer">
+        <lightning:button label="Annuler" onclick="{!c.onClickCancelAction}" variant="neutral" />
+        <lightning:button label="Confirmer" onclick="{!c.onClickSubmitAction}" variant="brand" disabled="{!v.disabled}" />
+    </div>
+</aura:component>

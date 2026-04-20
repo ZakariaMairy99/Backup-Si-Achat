@@ -1,0 +1,23 @@
+<template>
+    <div class="tracker-shell">
+        <div class="phase-track">
+            <template for:each={steps} for:item="step">
+                <div key={step.value} class={step.class}>
+                    <template if:false={step.isFirst}>
+                        <div class="connector-left"></div>
+                    </template>
+                    <div class="phase-node">
+                        <lightning-icon icon-name={step.icon} size="x-small" class="node-icon"></lightning-icon>
+                    </div>
+                    <div class="phase-info">
+                        <div class="phase-label">{step.label}</div>
+                        <div class="phase-status">{step.statusText}</div>
+                    </div>
+                    <template if:false={step.isLast}>
+                        <div class="connector-right"></div>
+                    </template>
+                </div>
+            </template>
+        </div>
+    </div>
+</template>

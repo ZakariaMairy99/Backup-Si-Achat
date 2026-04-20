@@ -1,0 +1,68 @@
+<template>
+    <div class="main-wrapper">
+        <div class="content-card">
+            
+            <!-- Spinner de chargement (s'affiche pendant l'upload) -->
+            <template if:true={isUploading}>
+                <lightning-spinner alternative-text="Chargement" size="medium"></lightning-spinner>
+            </template>
+
+            <div class="slds-grid slds-wrap slds-gutters_large">
+                
+                <!-- COLONNE GAUCHE (Design inchangé) -->
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 info-column">
+                    <div class="info-content">
+                        <h1 class="main-title">Charger des Budgets</h1>
+                        <p class="description-text">
+                            Importez vos données. Seul le format CSV est accepté.
+                        </p>
+                        <div class="template-section">
+                            <div class="slds-media slds-media_center">
+                                <div class="slds-media__figure">
+                                    <lightning-icon icon-name="doctype:csv" size="medium"></lightning-icon>
+                                </div>
+                                <div class="slds-media__body">
+                                    <p class="template-label">Format requis</p>
+                                    <a href={templateUrl} class="template-link" target="_blank" rel="noopener">Télécharger le modèle</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- COLONNE DROITE : Zone d'Upload -->
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                    <div class="upload-zone-container">
+                        <div class="upload-content">
+                            <lightning-icon icon-name="utility:upload" size="large" class="upload-icon"></lightning-icon>
+                            
+                            <h2 class="upload-title">Charger Fichier CSV</h2>
+                            <p class="upload-subtitle">Sélectionnez un fichier unique (.csv)</p>
+
+                            <div class="input-wrapper">
+                                <lightning-file-upload
+                                    label="Charger le fichier"
+                                    name="fileUploader"
+                                    accept=".csv"
+                                    record-id={recordId}
+                                    onuploadfinished={handleUploadFinished}
+                                    variant="label-hidden">
+                                </lightning-file-upload>
+                            </div>
+
+                            <!-- Feedback fichier uploadé -->
+                            <template if:true={fileName}>
+                                <div class="file-selected-box slds-m-top_small">
+                                    <lightning-icon icon-name="utility:check" size="x-small" variant="success"></lightning-icon>
+                                    <span class="filename">{fileName}</span>
+                                </div>
+                            </template>
+                            
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</template>

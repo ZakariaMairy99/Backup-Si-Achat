@@ -1,0 +1,3 @@
+<design:component>
+    <design:attribute name="recordId" label="Record ID" description="Pass the Record ID here (e.g. {!$Record.Id})" />
+</design:component>

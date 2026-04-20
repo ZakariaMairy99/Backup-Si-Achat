@@ -1,0 +1,13 @@
+<aura:component implements="force:hasRecordId,force:lightningQuickActionWithoutHeader">
+  <aura:attribute name="recordId" type="Id"/>
+  <aura:attribute name="objectParent" type="string" access="global" />
+  <aura:attribute name="ObjectChild" type="string" access="global" />
+<aura:html tag="style">
+
+.closeIcon {
+  display:none !important;
+}
+</aura:html>
+<c:lwc0011_Rollback  recordId="{!v.recordId}" oncloseQuickActionModal="{!c.closeQuickActionModal}" ></c:lwc0011_Rollback>
+
+</aura:component>

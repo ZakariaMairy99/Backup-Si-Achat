@@ -1,0 +1,83 @@
+<template>
+    <div class="main-wrapper">
+        <div class="content-card">
+            <div class="slds-grid slds-wrap slds-gutters_large">
+                <!-- Left info -->
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 info-column">
+                    <div class="info-content">
+                        <h1 class="main-title">Coller les données CSV</h1>
+                        <p class="description-text">Collez ici vos lignes CSV (séparées par des tabulations, des virgules ou des points-virgules). Le texte sera traité comme un fichier CSV UTF-8.</p>
+                        <div class="template-section">
+                            <div class="slds-media slds-media_center">
+                                <div class="slds-media__figure">
+                                    <lightning-icon icon-name="doctype:csv" size="small"></lightning-icon>
+                                </div>
+                                <div class="slds-media__body">
+                                    <p class="template-label">Format requis</p>
+                                    <div class="template-link">Séparateurs pris en charge : tabulation, virgule, point-virgule</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Paste area + controls -->
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                    <div class="upload-zone-container small">
+                        <div class="upload-content">
+                            <lightning-textarea
+                                label="Données CSV"
+                                value={csvText}
+                                onchange={handleTextChange}
+                                placeholder="Collez vos données CSV ici"
+                                class="paste-area"
+                                ></lightning-textarea>
+
+                            <div class="controls-row">
+                                <lightning-input class="filename-input" label="Nom du fichier" value={fileName} onchange={handleFileNameChange} placeholder="pasted.csv"></lightning-input>
+                                <div class="controls-buttons">
+                                    <lightning-button variant="brand" label="Valider & Charger" onclick={handleCreateAndUpload} class="small-btn" disabled={isUploading}></lightning-button>
+                                    <lightning-button variant="neutral" label="Effacer" onclick={handleClear} class="small-btn neutral-btn"></lightning-button>
+                                </div>
+                            </div>
+
+                            <template if:true={encodingError}>
+                                <div class="slds-text-color_error error-box">{errorMessage}</div>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Preview table below full width -->
+            <template if:true={headerFields}>
+                <div class="preview-section">
+                    <h4 class="slds-text-heading_small">Aperçu des données collées</h4>
+                    <div class="preview-box">
+                        <table class="slds-table slds-table_bordered slds-table_cell-buffer" style="min-width:600px; border-collapse:collapse;">
+                            <thead>
+                                <tr>
+                                    <template for:each={headerFields} for:item="h">
+                                        <th key={h} scope="col">{h}</th>
+                                    </template>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template for:each={previewRows} for:item="r">
+                                    <tr key={r.id}>
+                                        <template for:each={r.cells} for:item="c">
+                                            <td key={c.id}>{c.value}</td>
+                                        </template>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+                    <template if:true={previewRows.length}>
+                        <div class="slds-m-top_x-small slds-text-body_small">Affichage des {previewRows.length} premières lignes (max {previewLimit}).</div>
+                    </template>
+                </div>
+            </template>
+        </div>
+    </div>
+</template>

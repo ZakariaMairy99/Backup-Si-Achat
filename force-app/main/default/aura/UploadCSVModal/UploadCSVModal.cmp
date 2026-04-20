@@ -1,0 +1,8 @@
+<aura:component implements="force:lightningQuickAction,flexipage:availableForAllPageTypes"
+        access="global">
+
+    <lightning:overlayLibrary aura:id="overlay"/>
+    <aura:handler name="init" value="{!this}" action="{!c.openModal}"/>
+
+    <aura:attribute name="sobjectName" type="String"/>
+</aura:component>

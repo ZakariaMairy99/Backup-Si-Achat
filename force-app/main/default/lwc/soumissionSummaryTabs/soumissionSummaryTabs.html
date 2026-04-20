@@ -1,0 +1,55 @@
+<template>
+    <lightning-card>
+        <div class="tabs-container">
+            <template if:true={isLoading}>
+                <lightning-spinner alternative-text="Chargement..."></lightning-spinner>
+            </template>
+            
+            <!-- Header Section -->
+            <template if:false={isLoading}>
+                <div class="card-header">
+                    <div class="header-title">Récapitulatif de soumission</div>
+                </div>
+            </template>
+
+            <!-- Tab Navigation -->
+            <div class="tab-header" role="tablist" if:false={isLoading}>
+                <template for:each={tabs} for:item="tab">
+                    <button
+                        key={tab.id}
+                        class={tab.tabClass}
+                        role="tab"
+                        onclick={handleTabClick}
+                        data-tab-id={tab.id}
+                        title={tab.label}>
+                        <lightning-icon icon-name={tab.tabIcon} size="x-small"></lightning-icon>
+                        <span>{tab.label}</span>
+                    </button>
+                </template>
+            </div>
+
+            <!-- Tab Content -->
+            <div class="tab-body" if:false={isLoading}>
+                <template if:true={isMessagesTab}>
+                    <c-messages-tab record-id={recordId}></c-messages-tab>
+                </template>
+
+                <template if:true={isTechniqueTab}>
+                    <c-dossier-tab record-id={recordId} folder="technique"></c-dossier-tab>
+                </template>
+
+                <template if:true={isFinancierTab}>
+                    <c-dossier-tab record-id={recordId} folder="financier"></c-dossier-tab>
+                </template>
+
+                <template if:true={isAdministratifTab}>
+                    <c-dossier-tab record-id={recordId} folder="administratif"></c-dossier-tab>
+                </template>
+
+                <template if:true={isAutreTab}>
+                    <c-dossier-tab record-id={recordId} folder="autre"></c-dossier-tab>
+                </template>
+            </div>
+        </div>
+    </lightning-card>
+</template>

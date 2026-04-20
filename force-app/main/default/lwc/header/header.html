@@ -1,0 +1,37 @@
+<template>
+    <header class="slds-page-header slds-page-header_joined" style="background-color: white;">
+        <div class="slds-page-header__row">
+            <div class="slds-page-header__col-title">
+                <div class="slds-media">
+                    <div class="slds-media__body">
+                        <div class="slds-page-header__name">
+                            <div class="slds-page-header__name-title">
+                                <h1>
+                                    <span class="slds-page-header__title slds-truncate">{pageTitle}</span>
+                                </h1>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="slds-page-header__col-actions">
+                <div class="slds-page-header__controls">
+                    <div class="slds-page-header__control">
+                         <lightning-button-icon icon-name="utility:notification" variant="border-filled" alternative-text="Notifications" class="slds-m-left_small"></lightning-button-icon>
+                    </div>
+                    <div class="slds-page-header__control">
+                       <div class="slds-media slds-media_center">
+                           <div class="slds-media__figure">
+                               <lightning-avatar src="" initials={supplierInitials} fallback-icon-name="standard:user" alternative-text={supplier.primaryContact.name} class="slds-avatar_circle"></lightning-avatar>
+                           </div>
+                           <div class="slds-media__body slds-m-left_small">
+                               <p class="slds-text-body_regular slds-text-weight_bold">{supplier.primaryContact.name}</p>
+                               <p class="slds-text-body_small">{supplier.name}</p>
+                           </div>
+                       </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+</template>

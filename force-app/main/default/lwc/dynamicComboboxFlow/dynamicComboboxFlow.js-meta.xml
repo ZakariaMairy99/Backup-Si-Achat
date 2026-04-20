@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>65.0</apiVersion>
+    <isExposed>true</isExposed>
+
+    <targets>
+        <target>lightning__FlowScreen</target>
+    </targets>
+<targetConfigs>
+    <targetConfig targets="lightning__FlowScreen">
+        <property name="title" type="String" label="Titre de la carte" />
+        <property name="subtitle" type="String" label="Sous-titre" />
+        <property name="comboboxConfig" type="String" label="Combobox Configuration (JSON Input)" />
+        <property name="selectedValues" type="String" label="Selected Values (JSON Output)" role="outputOnly" />
+        <property name="selectedFieldApis" type="String" label="Selected Field APIs (JSON Output)" role="outputOnly" />
+    </targetConfig>
+</targetConfigs>
+</LightningComponentBundle>

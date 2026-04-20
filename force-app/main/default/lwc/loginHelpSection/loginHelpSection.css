@@ -1,0 +1,24 @@
+.help-section {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 30px;
+    height: 60px;
+}
+
+.help-item {
+    font-size: 14px;
+    color: #4A4A4A;
+    display: flex;
+    align-items: center;
+}
+
+.help-link {
+    color: #0069B4;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.help-icon {
+    --slds-c-icon-color-foreground: #4A4A4A;
+}

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>65.0</apiVersion>
+    <isExposed>true</isExposed>
+    <targets>
+        <target>lightning__RecordPage</target>
+        <target>lightningCommunity__Page</target>
+        <target>lightningCommunity__Default</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightningCommunity__Default">
+            <!-- On définit recordId avec une valeur par défaut dynamique -->
+            <property name="recordId" type="String" default="{!recordId}" label="ID de l'enregistrement" description="Récupère automatiquement l'ID depuis l'URL du site"/>
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>

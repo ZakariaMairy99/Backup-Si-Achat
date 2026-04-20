@@ -1,0 +1,171 @@
+<!--<template>
+    <div class="tender-page-container">
+        <div class="filters-bar">
+            <div class="search-wrap">
+                <lightning-input
+                    type="search"
+                    placeholder="Rechercher une consultation RFQ..."
+                    variant="label-hidden"
+                    value={searchKey}
+                    onchange={handleSearch}
+                    class="search-input">
+                </lightning-input>
+            </div>
+            <div class="results-count">
+                <strong>{totalCount}</strong> consultations
+            </div>
+        </div>
+
+        <div class="cards-grid">
+            <template for:each={paginatedConsultations} for:item="rfq">
+                <div key={rfq.rfqRecord.Id} class={rfq.cardClass}>
+                    <div class="ao-card-header">
+                        <span class="ao-ref">Consultation restreinte</span>
+                        <div class="badge-group">
+                            <template if:true={rfq.isNew}>
+                                <span class="badge badge-new">Nouveau</span>
+                            </template>
+                            <span class={rfq.invitationPillClass}>{rfq.invitationLabel}</span>
+                        </div>
+                    </div>
+
+                    <h2 class="ao-title">{rfq.rfqRecord.Name}</h2>
+
+                    <div class="ao-desc">
+                        <lightning-formatted-rich-text value={rfq.rfqRecord.Description__c}></lightning-formatted-rich-text>
+                    </div>
+
+                    <div class="ao-card-footer">
+                        <span class="footer-type">RFQ restreinte</span>
+                        <div class="footer-actions">
+                            <button class="btn-submit" data-id={rfq.rfqRecord.Id} onclick={handleOpenDetail}>
+                                Voir détail
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </template>
+
+            <template if:true={isEmpty}>
+                <div class="no-results-card">
+                    <lightning-icon icon-name="utility:search" size="large" class="no-results-icon"></lightning-icon>
+                    <p class="no-results-text">Aucune consultation RFQ trouvée.</p>
+                    <p class="no-results-sub">Vérifiez votre recherche ou vos invitations.</p>
+                </div>
+            </template>
+
+            <template if:true={error}>
+                <div class="error-card">
+                    <lightning-icon icon-name="utility:error" size="medium" class="error-icon"></lightning-icon>
+                    <p>Une erreur est survenue lors du chargement des consultations.</p>
+                </div>
+            </template>
+        </div>
+
+        <template if:false={isEmpty}>
+            <div class="pagination-bar">
+                <div class="pagination-info">
+                    Page <strong>{currentPage}</strong> sur <strong>{totalPages}</strong>
+                </div>
+                <div class="pagination-actions">
+                    <button class="btn-page" onclick={handlePrevPage} disabled={isPrevDisabled}>Precedent</button>
+                    <button class="btn-page" onclick={handleNextPage} disabled={isNextDisabled}>Suivant</button>
+                </div>
+            </div>
+        </template>
+    </div>
+</template>
+-->
+<template>
+    <div class="tender-page-container">
+
+        <div class="filters-bar">
+            <div class="search-wrap">
+                <lightning-input
+                    type="search"
+                    placeholder="Rechercher par titre ou description..."
+                    variant="label-hidden"
+                    value={searchKey}
+                    onchange={handleSearch}
+                    class="search-input">
+                </lightning-input>
+            </div>
+
+            <div class="results-count">
+                <strong>{totalCount}</strong> consultations
+            </div>
+        </div>
+
+        <div class="cards-grid">
+            <template for:each={paginatedConsultations} for:item="rfq">
+                <div key={rfq.rfqRecord.Id} class={rfq.cardClass}>
+                    <div class="ao-card-header">
+                        <span class="ao-ref">Consultation restreinte</span>
+                        <div class="badge-group">
+                            <template if:true={rfq.isNew}>
+                                <span class="badge badge-new">🆕 Nouveau</span>
+                            </template>
+                            <span class={rfq.invitationPillClass}>{rfq.invitationLabel}</span>
+                        </div>
+                    </div>
+
+                    <h2 class="ao-title">{rfq.rfqRecord.Name}</h2>
+
+                    <div class="ao-desc">
+                        <lightning-formatted-rich-text value={rfq.rfqRecord.Description__c}></lightning-formatted-rich-text>
+                    </div>
+
+                    <div class="ao-meta">
+                        <template if:true={rfq.invitationDateLabel}>
+                            <span class="meta-item">📅 Invitation reçue le {rfq.invitationDateLabel}</span>
+                        </template>
+                    </div>
+
+                    <div class="ao-card-footer">
+                        <span class="footer-type">📄 RFQ restreinte</span>
+                        <div class="footer-actions">
+                            <template if:true={rfq.canReply}>
+                                <button class="btn-submit" data-id={rfq.rfqRecord.Id} onclick={handleOpenDetail}>
+                                    Voir détails →
+                                </button>
+                            </template>
+
+                            <template if:true={rfq.isDeclined}>
+                                <span class="btn-closed">🔒 Refusée</span>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+            </template>
+
+            <template if:true={isEmpty}>
+                <div class="no-results-card">
+                    <lightning-icon icon-name="utility:search" size="large" class="no-results-icon"></lightning-icon>
+                    <p class="no-results-text">Aucune consultation trouvée.</p>
+                    <p class="no-results-sub">Vérifiez votre recherche ou vos invitations.</p>
+                </div>
+            </template>
+
+            <template if:true={error}>
+                <div class="error-card">
+                    <lightning-icon icon-name="utility:error" size="medium" class="error-icon"></lightning-icon>
+                    <p>Une erreur est survenue lors du chargement des consultations.</p>
+                </div>
+            </template>
+        </div>
+
+        <template if:true={hasPagination}>
+            <div class="pagination-bar">
+                <div class="pagination-info">
+                    Affichage <strong>{startItem}</strong>-<strong>{endItem}</strong> sur <strong>{totalCount}</strong>
+                </div>
+                <div class="pagination-actions">
+                    <button class="btn-page" onclick={handlePrevPage} disabled={isPrevDisabled}>← Précédent</button>
+                    <span class="page-indicator">Page {currentPage} / {totalPages}</span>
+                    <button class="btn-page" onclick={handleNextPage} disabled={isNextDisabled}>Suivant →</button>
+                </div>
+            </div>
+        </template>
+
+    </div>
+</template>

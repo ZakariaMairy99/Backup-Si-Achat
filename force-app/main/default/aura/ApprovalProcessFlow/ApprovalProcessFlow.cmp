@@ -1,0 +1,228 @@
+<aura:component controller="ApprovalProcessFlowCtrl" 
+                implements="flexipage:availableForAllPageTypes,flexipage:availableForRecordHome,force:hasRecordId" 
+                access="global" >
+    
+    <aura:attribute name="recordId" type="id" />   
+    <aura:attribute name="jsonWrap" type="WR001_GetApprovalMatrix" />  
+    <aura:attribute name="UserIdUrlph" type="List" />
+    <aura:attribute name="Listgroups" type="List" />
+    <aura:attribute name="lengthuser" type="Integer" />
+    <aura:attribute name="lengthuser1" type="Integer" />
+    <aura:attribute name="isOpen" type="boolean" default="false"/>
+    <aura:attribute name="isJsonOk" type="boolean" default="false"/>
+    <aura:attribute name="checkbox" type="boolean" default="false"/>
+    
+    
+    <aura:attribute name="modalUsers" type="boolean" default="false"/>
+    
+    <aura:attribute name="tooltip" type="boolean" default="false" />
+    <aura:attribute name="listIdusers" type="List" />
+    <aura:attribute name="listIdUsersImage" type="List"/>
+    <aura:attribute name="IdUser" type="String"/>
+    <!--************************************-->
+    <aura:attribute name="NotStarted" type="String" default="Initiale"/>
+    <aura:attribute name="Encours" type="String" default="En cours" />
+    <aura:attribute name="Approuver" type="String" default="Approuvé(e)"/>
+    <aura:attribute name="Rejeter" type="String" default="Rejeté(e)"/>
+    
+    <aura:attribute name="style" type="String" />
+    <aura:attribute name="top" type="String"/>
+    
+    <aura:attribute name="showspinner" type="boolean" default="true"/>
+    
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}"/>
+    
+    
+    
+    <lightning:card >
+        <div class="test" >
+            <aura:if isTrue="{!v.showspinner}">
+                <lightning:spinner  alternativeText="Loading" variant="brand" class="spinner" />
+                <aura:set attribute="else">
+                    <aura:if isTrue="{!v.jsonWrap.steps}">    
+                        <aura:iteration items="{!v.jsonWrap.steps}" var="step"  indexVar="index">
+                            <aura:if isTrue="{!(step.ApprovalID)  }" >  
+                                <aura:if isTrue="{!v.tooltip==false}">
+                                    <aura:iteration items="{!v.UserIdUrlph}" var="img" >
+                                        <aura:if isTrue="{!(step.ApprovalID == img.Id) }" >
+                                            <aura:if isTrue="{!index%2==0}" >
+                                                <br/>
+                                            </aura:if>
+                                            <aura:if isTrue="{!(step.stepStatus == v.Approuver)}" >
+                                                <c:ApprovalDesign statics_Id="{!step.ApprovalID}"  statics_truecheckbox="{!v.checkbox}"  statics_onclick="{!c.Usermodal}" statics_iconName="{!img.SmallPhotoUrl}"  statics_title="{!step.ApprovalName}"
+                                                                  statics_width="OneOf3" statics_variant="completed" >
+                                                </c:ApprovalDesign >
+                                            </aura:if> 
+                                            <aura:if isTrue="{!(step.stepStatus == v.Encours)}">
+                                                <c:ApprovalDesign  statics_truecheckbox="{!v.checkbox}" statics_Id="{!step.ApprovalID}"  statics_onclick="{!c.Usermodal}" statics_iconName="{!img.SmallPhotoUrl}"  statics_title="{!step.ApprovalName}"
+                                                                  statics_width="OneOf3"  statics_variant="progress" >
+                                                </c:ApprovalDesign >
+                                            </aura:if> 
+                                            <aura:if isTrue="{!(step.stepStatus == v.NotStarted)}">
+                                                <c:ApprovalDesign  statics_truecheckbox="{!v.checkbox}" statics_Id="{!step.ApprovalID}"  statics_onclick="{!c.Usermodal}"  statics_iconName="{!img.SmallPhotoUrl}"  statics_title="{!step.ApprovalName}"
+                                                                  statics_width="OneOf3"  statics_variant="future"  >
+                                                </c:ApprovalDesign >
+                                            </aura:if> 
+                                            <aura:if isTrue="{!(step.stepStatus == v.Rejeter)}">
+                                                <c:ApprovalDesign  statics_truecheckbox="{!v.checkbox}" statics_Id="{!step.ApprovalID}"  statics_onclick="{!c.Usermodal}" statics_iconName="{!img.SmallPhotoUrl}"  statics_title="{!step.ApprovalName}"
+                                                                  statics_width="OneOf3"    statics_variant="success" >
+                                                </c:ApprovalDesign >
+                                            </aura:if> 
+                                            
+                                        </aura:if>
+                                        
+                                    </aura:iteration>
+                                    <aura:iteration items="{!v.Listgroups}" var="groups" >
+                                        
+                                        <aura:if isTrue="{!(step.ApprovalID == groups.Id) }" >
+                                            
+                                            <aura:if isTrue="{!(step.stepStatus == v.Approuver)}" >
+                                                <c:ApprovalDesign statics_Id="{!groups.Id}"  statics_onclick="{!c.openModel}" statics_iconName="{!$Resource.GroupAvatar}"  statics_title="{!step.ApprovalName}"
+                                                                  statics_width="OneOf3" statics_variant="completed" >
+                                                </c:ApprovalDesign >
+                                            </aura:if> 
+                                            
+                                            <aura:if isTrue="{!(step.stepStatus == v.Encours)}"  >
+                                                
+                                                <c:ApprovalDesign  statics_Id="{!groups.Id}" statics_onclick="{!c.openModel}" statics_iconName="{!$Resource.GroupAvatar}"  statics_title="{!step.ApprovalName}"
+                                                                  statics_width="OneOf3"  statics_variant="progress" >
+                                                </c:ApprovalDesign >
+                                            </aura:if> 
+                                            <aura:if isTrue="{!(step.stepStatus == v.NotStarted)}">
+                                                <c:ApprovalDesign   statics_Id="{!groups.Id}" statics_onclick="{!c.openModel}" statics_iconName="{!$Resource.GroupAvatar}"  statics_title="{!step.ApprovalName}"
+                                                                  statics_width="OneOf3"  statics_variant="future"  >
+                                                </c:ApprovalDesign >
+                                            </aura:if> 
+                                            <aura:if isTrue="{!(step.stepStatus == v.Rejeter)}">
+                                                <c:ApprovalDesign statics_Id="{!groups.Id}"  statics_iconName="{!$Resource.GroupAvatar}"  statics_title="{!step.ApprovalName}"
+                                                                  statics_width="OneOf3"    statics_variant="success" >
+                                                </c:ApprovalDesign >
+                                            </aura:if>
+                                            
+                                        </aura:if>
+                                        
+                                    </aura:iteration>
+                                    <aura:if isTrue="{!v.tooltip == false }">
+                                        <aura:if  isTrue="{!(v.lengthuser >index+1)}">
+                                            
+                                            <div class="fleche">
+                                                
+                                                <img src="{!$Resource.flechIcone}" />
+                                            </div>
+                                        </aura:if>
+                                    </aura:if>
+                                    
+                                    
+                                    
+                                    
+                                </aura:if>
+                            </aura:if>
+                            <!-- <tr>{!step.ApprovalName}&nbsp;&nbsp;&nbsp; {!step.stepStatus} </tr>-->
+                        </aura:iteration>
+                        <aura:if isTrue="{!v.tooltip==false}">
+                            
+                            <aura:if  isTrue="{!(v.jsonWrap.processStatus == v.Approuver)}">
+                                <c:ApprovalDesign     statics_iconName="{!$Resource.UploadSuccess}"  statics_title="{!v.jsonWrap.processStatus}"
+                                                  statics_width="OneOf3"   statics_variant="finaleApproved" >
+                                </c:ApprovalDesign >
+                            </aura:if>
+                            <aura:if  isTrue="{!(v.jsonWrap.processStatus == v.Rejeter)}">
+                                <c:ApprovalDesign     statics_iconName="{!$Resource.UploadFailure}"  statics_title="{!v.jsonWrap.processStatus}" 
+                                                  statics_width="OneOf3"   statics_variant="finaleRejected"  >
+                                </c:ApprovalDesign >
+                            </aura:if>
+                            <aura:if  isTrue="{!(v.jsonWrap.processStatus == v.Encours)}">
+                                <c:ApprovalDesign     statics_iconName="{!$Resource.InProgress}"  statics_title="{!v.jsonWrap.processStatus}" 
+                                                  statics_width="OneOf3"   statics_variant="finaleProgress" >
+                                </c:ApprovalDesign >
+                            </aura:if>
+                            <aura:if  isTrue="{!(v.jsonWrap.processStatus == v.NotStarted)}">
+                                <c:ApprovalDesign     statics_iconName="{!$Resource.NoStarted}"  statics_title="{!v.jsonWrap.processStatus}" 
+                                                  statics_width="OneOf3" statics_variant="finaleInitiale" >
+                                </c:ApprovalDesign >
+                            </aura:if>
+                        </aura:if>
+                    </aura:if>
+                    <aura:if isTrue="{!v.tooltip}">
+                        <div style="color: red;">Erreur: Contacter votre administrateur </div>
+                    </aura:if>
+                    <aura:if isTrue="{!v.modalUsers}">
+                        <aura:iteration items="{!v.jsonWrap.steps}" var="step" >
+                            <aura:if isTrue="{!(step.ApprovalID == v.IdUser) }">
+                                
+                                <section role="dialog" tabindex="-1" aria-labelledby="modal-heading-01" aria-modal="true" aria-describedby="modal-content-id-1" class="slds-modal slds-fade-in-open"  width="50px">
+                                    <div class="slds-modal__container">
+                                        
+                                        <!-- ###### MODAL BOX HEADER Start ######-->
+                                        <header class="slds-modal__header">
+                                            <lightning:buttonIcon iconName="utility:close"
+                                                                  onclick="{! c.closeModel }"
+                                                                  alternativeText="close"
+                                                                  variant="bare-inverse"
+                                                                  class="slds-modal__close"/>
+                                            
+                                            <h2 id="modal-heading-01" class="slds-text-heading_medium slds-hyphenate">Informations Approbateur</h2>
+                                        </header>
+                                        <!--###### MO DAL BOX BODY Part Start######-->
+                                        <div class="slds-modal__content slds-p-around_medium" id="modal-content-id-1">
+                                            <div class="slds-popover__body">Statut : {!step.stepStatus}</div>
+                                            <div class="slds-popover__body">Date d'approbation : {!step.ActionDate}</div>
+                                        </div>
+                                        
+                                        <!--###### MODAL BOX FOOTER Part Start ######-->
+                                        <footer class="slds-modal__footer">
+                                            <lightning:button variant="neutral" 
+                                                              label="Cancel"
+                                                              title="Cancel"
+                                                              onclick="{! c.closeModel }"/>
+                                            
+                                        </footer>
+                                    </div>
+                                </section>
+                                <div class="slds-backdrop slds-backdrop_open"></div>
+                            </aura:if> 
+                        </aura:iteration></aura:if>
+                    
+                    
+                    <aura:if isTrue="{!v.isOpen}">
+                        
+                        <!--###### MODAL BOX Start######--> 
+                        <section role="dialog" tabindex="-1" aria-labelledby="modal-heading-01" aria-modal="true" aria-describedby="modal-content-id-1" class="slds-modal slds-fade-in-open">
+                            <div class="slds-modal__container">
+                                <!-- ###### MODAL BOX HEADER Start ######-->
+                                <header class="slds-modal__header">
+                                    <lightning:buttonIcon iconName="utility:close"
+                                                          onclick="{! c.closeModel }"
+                                                          alternativeText="close"
+                                                          variant="bare-inverse"
+                                                          class="slds-modal__close"/>
+                                    <h2 id="modal-heading-01" class="slds-text-heading_medium slds-hyphenate">Les informations du groupe</h2>
+                                </header>
+                                <!--###### MODAL BOX BODY Part Start######-->
+                                <div class="slds-modal__content slds-p-around_medium" id="modal-content-id-1">
+                                    <div> {!v.stepStatus}</div>
+                                    <aura:iteration items="{!v.listIdUsersImage}" var="usersImage" > 
+                                        <div  class="inlinestyle"><img class="imgStyle" src="{!usersImage.SmallPhotoUrl}"></img>
+                                            <p class="NameStyle"> {!usersImage.Name} </p>
+                                        </div> 
+                                    </aura:iteration>
+                                </div>
+                                <!--###### MODAL BOX FOOTER Part Start ######-->
+                                <footer class="slds-modal__footer">
+                                    <lightning:button variant="neutral" 
+                                                      label="Cancel"
+                                                      title="Cancel"
+                                                      onclick="{! c.closeModel }"/>
+                                    
+                                </footer>
+                            </div>
+                        </section> 
+                        <div class="slds-backdrop slds-backdrop_open"></div>  
+                    </aura:if>         
+                </aura:set>
+            </aura:if>
+        </div>
+    </lightning:card>
+    
+    
+</aura:component>

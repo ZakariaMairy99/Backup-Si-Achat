@@ -1,0 +1,26 @@
+<template>
+    <aside class="sidebar" style="background-color: #0D57A0; color: white; height:100vh;">
+        <div class="slds-p-vertical_large slds-p-horizontal_medium slds-border_bottom" style="border-color: #0b4a8a;">
+            <c-logo></c-logo>
+        </div>
+        <nav class="slds-p-around_small">
+            <ul class="slds-nav-vertical">
+                <template for:each={navItems} for:item="item">
+                    <li key={item.page} class="slds-nav-vertical__item">
+                        <a href="javascript:void(0);" 
+                           class={item.itemClass} 
+                           aria-current={item.isCurrent} 
+                           data-page={item.page} 
+                           onclick={handleSelect}>
+                            <lightning-icon icon-name={item.icon} size="x-small" class="slds-m-right_small nav-icon"></lightning-icon>
+                            <span class="slds-nav-vertical__action-text">{item.label}</span>
+                        </a>
+                    </li>
+                </template>
+            </ul>
+        </nav>
+        <div class="slds-p-around_medium slds-border_top" style="border-color: #0b4a8a; position: absolute; bottom: 0; width: 100%;">
+            <p class="slds-text-body_small" style="color: #a0c3e6;">&copy; 2024 Atlanta Sanad Assurance.</p>
+        </div>
+    </aside>
+</template>

@@ -1,0 +1,119 @@
+/* 1. Structure Globale & Centrage */
+.main-wrapper {
+    display: flex;
+    justify-content: center;
+    padding-top: 40px; /* Marge du haut */
+    background-color: transparent; /* Fond de la page reste transparent */
+}
+
+.content-card {
+    background-color: white;
+    width: 100%;
+    max-width: 1100px; /* larger canvas for richer layout */
+    padding: 60px; /* more generous padding */
+    border-radius: 16px;
+    box-shadow: 0 10px 40px rgba(16, 24, 40, 0.12); /* stronger, softer shadow */
+    min-height: 520px;
+}
+
+/* 2. Colonne Gauche (Textes) */
+.info-column {
+    display: flex;
+    flex-direction: column;
+    justify-content: center; /* Centre verticalement */
+}
+
+.main-title {
+    font-size: 34px;
+    font-weight: 300; /* Style moderne fin */
+    color: #0b1520;
+    margin-bottom: 28px;
+    letter-spacing: -0.02em;
+}
+
+.description-text {
+    font-size: 15px;
+    color: #555;
+    line-height: 1.6;
+    margin-bottom: 30px;
+}
+
+.template-section {
+    background-color: #f7fbfe;
+    padding: 20px 18px;
+    border-radius: 10px;
+    border: 1px solid #e6eef7;
+}
+
+.template-label {
+    font-size: 12px;
+    color: #777;
+    margin-bottom: 2px;
+}
+
+.template-link {
+    color: #0070d2;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+/* 3. Colonne Droite (Zone Upload) */
+.upload-zone-container {
+    background-color: #f7fbff; /* slightly brighter */
+    border: 2px dashed #d6e6f5; /* softer pointillés */
+    border-radius: 16px;
+    min-height: 420px; /* bigger drop area */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    position: relative;
+    transition: all 0.3s ease;
+}
+
+.upload-zone-container:hover {
+    border-color: #0070d2;
+    background-color: #f0f6ff;
+}
+
+.upload-icon {
+    margin-bottom: 22px;
+    --slds-c-icon-color-foreground: #5b6b7a;
+    transform: scale(1.6); /* visually larger icon */
+}
+
+.upload-title {
+    font-size: 22px;
+    font-weight: 600;
+    color: #12233a;
+}
+
+.upload-subtitle {
+    font-size: 15px;
+    color: #6b7580;
+    margin-bottom: 26px;
+}
+
+/* Ajustement de l'input standard pour qu'il soit centré */
+.input-wrapper {
+    display: inline-block;
+    margin-bottom: 14px;
+}
+
+/* 4. Feedback fichier sélectionné */
+.file-selected-box {
+    margin-top: 18px;
+    padding: 12px 18px;
+    background-color: #eaf6ff;
+    border-radius: 24px;
+    color: #055aa3;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.6);
+}
+
+.submit-btn {
+    width: 100%; /* Bouton large */
+}

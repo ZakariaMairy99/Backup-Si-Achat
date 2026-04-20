@@ -1,0 +1,193 @@
+/* -----------------------------------------------------
+ * CARD CONTAINER & ANIMATION
+ * --------------------------------------------------- */
+ /* --- HEADER LOGO STYLE --- */
+.custom-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.header-logo-container {
+    background: linear-gradient(135deg, #1b5f9e, #4ca1ff);
+    padding: 8px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 10px rgba(27, 95, 158, 0.2);
+}
+
+.header-logo-container lightning-icon {
+    --slds-c-icon-color-foreground: white;
+}
+
+.custom-header-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #1b5f9e;
+}
+
+/* --- BOUTON AJOUTER (Style assorti aux cartes) --- */
+.btn-add-file {
+    background: linear-gradient(90deg, #1b5f9e, #4ca1ff);
+    color: white;
+    border: none;
+    padding: 8px 18px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    box-shadow: 0 4px 12px rgba(27, 95, 158, 0.2);
+}
+
+.btn-add-file:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(27, 95, 158, 0.3);
+    filter: brightness(1.1);
+}
+
+.btn-add-file:active {
+    transform: translateY(0);
+}
+
+.btn-add-file lightning-icon {
+    --slds-c-icon-color-foreground: white;
+}
+
+.kpi-card {
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 1.25rem;
+    position: relative;
+    height: 100%; /* Ensures all cards in a row are same height */
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    
+    /* Modern soft shadow */
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04); 
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    
+    /* Smooth Transition */
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    overflow: hidden;
+}
+
+/* Hover Effect: Lift up + stronger shadow */
+.kpi-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.1);
+    border-color: transparent;
+}
+
+/* Decorative Gradient Line at top */
+.kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: linear-gradient(90deg, #1b5f9e, #4ca1ff);
+}
+
+/* -----------------------------------------------------
+ * HEADER: ICON & ACTIONS
+ * --------------------------------------------------- */
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+}
+
+/* Make standard icon pop */
+.icon-box lightning-icon {
+    --slds-c-icon-color-foreground: #1b5f9e;
+    filter: drop-shadow(0 2px 4px rgba(27, 95, 158, 0.2));
+}
+
+.action-buttons {
+    display: flex;
+    gap: 0.25rem;
+}
+
+.action-btn {
+    --slds-c-button-icon-color-foreground: #a0a0a0;
+    transition: transform 0.2s;
+}
+
+.action-btn:hover {
+    --slds-c-button-icon-color-foreground: #1b5f9e;
+    transform: scale(1.1);
+}
+
+/* -----------------------------------------------------
+ * BODY: TITLE & META
+ * --------------------------------------------------- */
+.card-body {
+    flex-grow: 1; /* Pushes footer down */
+    margin-bottom: 1.5rem;
+}
+
+.file-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #1a1b1e;
+    margin-bottom: 0.5rem;
+    line-height: 1.4;
+    
+    /* Truncate text after 2 lines */
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.file-tags {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Badge style for extension */
+.file-badge {
+    background: #f3f4f6;
+    color: #555;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 6px;
+    text-transform: uppercase;
+}
+
+.file-type-text {
+    font-size: 13px;
+    color: #888;
+}
+
+/* -----------------------------------------------------
+ * FOOTER: DATE
+ * --------------------------------------------------- */
+.card-footer {
+    border-top: 1px solid #f0f0f0;
+    padding-top: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.date-icon {
+    --slds-c-icon-color-foreground: #bbb;
+}
+
+.file-date {
+    font-size: 12px;
+    color: #9aa0a6;
+    font-weight: 500;
+}

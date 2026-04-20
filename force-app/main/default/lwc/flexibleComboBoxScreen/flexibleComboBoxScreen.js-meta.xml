@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>65.0</apiVersion>
+    <isExposed>true</isExposed>
+    <targets>
+    <target>lightning__FlowScreen</target>
+</targets>
+
+<targetConfigs>
+    <targetConfig targets="lightning__FlowScreen">
+
+        <property
+            name="title"
+            type="String"
+            label="Titre" />
+
+        <property
+            name="subtitle"
+            type="String"
+            label="Sous-titre" />
+
+        <property
+            name="headers"
+            type="String"
+            label="Headers Mapping"
+            description="JSON string (array) of header objects for the component" />
+
+        <property
+            name="configJson"
+            type="String"
+            label="Config JSON"
+            description="Alternative JSON config for the component (array of field definitions)" />
+
+        <property
+            name="resultJson"
+            type="String"
+            label="Result JSON"
+            description="JSON output of selected values"
+            role="outputOnly" />
+
+        <property
+            name="stepLabel"
+            type="String"
+            label="Step Label"
+            description="Label to show for step indicator (e.g., 'Étape 1 sur 3')" />
+
+        <property
+            name="nextButtonLabel"
+            type="String"
+            label="Next Button Label"
+            description="Label for the next button (e.g., 'Suivant')" />
+
+    </targetConfig>
+</targetConfigs>
+</LightningComponentBundle>

@@ -1,0 +1,16 @@
+.THIS .custom-toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 1000;
+    width: 300px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+.THIS .slds-notify__content h2 {
+    font-size: 16px;
+}
+.THIS .slds-notify__close {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 10px;
+}

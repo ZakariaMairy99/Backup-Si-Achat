@@ -1,0 +1,71 @@
+<aura:component controller="ApprovalProcessActionsController">
+    
+    <aura:attribute name="recordId" type="Id" default="" description="id to get the approvalProcessJson"/>
+	<aura:attribute name="comment" type="String" />
+    
+    <aura:method name="getObjectApiName" action="{!c.getSObjectAPIName}" access="public">
+        <aura:attribute name="callback"  type="function" />
+    </aura:method>
+    
+    <aura:method name="getApprovalJson" action="{!c.getApprovalSteps}" access="public">
+        <aura:attribute name="callback"  type="function" />
+    </aura:method>
+    
+    <aura:method name="approve" action="{!c.approveAction}" access="public">
+        <aura:attribute name="callback"  type="function" />
+    </aura:method>
+    
+    <aura:method name="reject" action="{!c.rejectAction}" access="public">
+        <aura:attribute name="callback"  type="function" />
+    </aura:method>
+    <aura:method name="submit" action="{!c.submitAction}" access="public">
+        <aura:attribute name="callback"  type="function" />
+    </aura:method>
+    <aura:method name="addApproval" action="{!c.addAprovalAction}" access="public">
+        <aura:attribute name="callback"  type="function" />
+        <aura:attribute name="stepJson" type="Object" default="" description=""/>
+    </aura:method>
+    <aura:method name="validateApproval" action="{!c.validateApprovalActionC}" access="public">
+        <aura:attribute name="callback"  type="function" />
+    </aura:method>   
+    <!-- sara  -->
+    <aura:method name="CheckLineAssetOrChargeType" action="{!c.CheckLineAssetOrChargeType}" access="public">
+        <aura:attribute name="callback"  type="function" />
+    </aura:method> 
+    <!-- fin --> 
+    <aura:method name="validateInitApproval" action="{!c.validateInitApprovalActionC}" access="public">
+        <aura:attribute name="callback"  type="function" />
+    </aura:method>  
+    <!-- sara  -->
+    <aura:method name="validateocjectApproval" action="{!c.validateobjectApprovalActionC}" access="public">
+        <aura:attribute name="callback"  type="function" />
+    </aura:method>
+    <!-- fin --> 
+    
+    <!-- debut- aniss -->
+    <aura:method name="getNumberOfFiles" action="{!c.getNumberOfFilesAction}" access="public">
+        <aura:attribute name="callback"  type="function" />
+    </aura:method>
+    <aura:method name="checkRequiredFields" action="{!c.checkRequiredFieldsAction}" access="public">
+        <aura:attribute name="callback"  type="function" />
+    </aura:method>
+    <aura:method name="checkAmountBCRelatedToInvoices" action="{!c.checkAmountBCRelatedToInvoicesAction}" access="public">
+        <aura:attribute name="callback"  type="function" />
+    </aura:method> 
+    <aura:method name="checkFieldsValues" action="{!c.checkFieldsValuesAction}" access="public">
+        <aura:attribute name="callback"  type="function" />
+    </aura:method> 
+    <!-- fin -->    
+    <!-- debut- Laila -->
+    <aura:method name="CheckFilesByRecordId" action="{!c.CheckFilesByRecordIdAction}" access="public">
+        <aura:attribute name="callback"  type="function" />
+    </aura:method> 
+    <aura:method name="getTotalAmountTTc" action="{!c.getTotalAmountTTcAction}" access="public">
+        <aura:attribute name="callback"  type="function" />
+    </aura:method> 
+    <aura:method name="getPurchaseOrderRecordTypeById" action="{!c.getPurchaseOrderRecordTypeByIdAction}" access="public">
+        <aura:attribute name="callback"  type="function" />
+    </aura:method> 
+    <!-- fin -->   
+    
+</aura:component>

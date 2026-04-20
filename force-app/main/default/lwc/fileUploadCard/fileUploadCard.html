@@ -1,0 +1,29 @@
+<template>
+    <div class="file-upload-card {statusClass}">
+        <div class="file-icon-box">
+            <lightning-icon icon-name={iconName} size="small"></lightning-icon>
+        </div>
+        <div class="file-info-box">
+            <span class="file-name">{fileName}</span>
+            <span class="file-message">{message}</span>
+        </div>
+        <div class="file-actions">
+            <template if:true={isSuccess}>
+                <button class="btn-icon-remove" title="Supprimer" onclick={handleRemove}>
+                    <lightning-icon icon-name="utility:delete" size="xx-small" variant="error"></lightning-icon>
+                </button>
+            </template>
+            <template if:true={isFailed}>
+                <button class="btn-retry-icon" title="Recharger" onclick={handleRetry}>
+                    <lightning-icon icon-name="utility:refresh" size="xx-small"></lightning-icon>
+                </button>
+                <button class="btn-icon-remove" title="Supprimer" onclick={handleRemove}>
+                    <lightning-icon icon-name="utility:delete" size="xx-small" variant="error"></lightning-icon>
+                </button>
+            </template>
+            <template if:true={isLoading}>
+                <div class="small-spinner"></div>
+            </template>
+        </div>
+    </div>
+</template>

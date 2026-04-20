@@ -1,0 +1,309 @@
+<template>
+    <lightning-card title="Configuration des applications SI - Achat" icon-name="standard:app_builder">
+        <!-- Brand Accent Bar -->
+        <div class="org-accent-bar"></div>
+
+        <div class="main-container">
+            <!-- Left Sidebar Navigation -->
+            <aside class="sidebar">
+                <nav class="sidebar-nav">
+                    <button 
+                        class={applicationsNavClass}
+                        onclick={handleNavClick}
+                        data-section="applications">
+                        <span class="nav-icon">
+                            <lightning-icon icon-name="standard:app" size="small"></lightning-icon>
+                        </span>
+                        <span class="nav-label">Configurer l'accès des applications</span>
+                    </button>
+                    <button 
+                        class={colorsNavClass}
+                        onclick={handleNavClick}
+                        data-section="colors">
+                        <span class="nav-icon">
+                            <lightning-icon icon-name="utility:brush" size="small"></lightning-icon>
+                        </span>
+                        <span class="nav-label">Paramétrage des couleurs</span>
+                    </button>
+                    <button 
+                        class={costCenterNavClass}
+                        onclick={handleNavClick}
+                        data-section="costCenter">
+                        <span class="nav-icon">
+                            <lightning-icon icon-name="standard:price_book_entry" size="small"></lightning-icon>
+                        </span>
+                        <span class="nav-label">Charger centre de coûts</span>
+                    </button>
+                </nav>
+            </aside>
+
+            <!-- Main Content Area -->
+            <div class="slds-p-around_medium content-area">
+                <!-- SECTION 1: Applications Access Configuration -->
+                <template if:true={isApplicationsSection}>
+                    <div class="tab-panel">
+                        <!-- Search & Header -->
+                        <div class="header-section">
+                            <div class="header-left">
+                                <h2 class="slds-text-heading_medium slds-m-bottom_small" style="font-weight: 800; color: #0f172a;">Applications disponibles</h2>
+                                <p class="slds-text-body_small" style="color: #6b7280; margin: 0;">Gérez les accès profils pour les applications SI.</p>
+                            </div>
+                            <div class="search-column">
+                                <lightning-input 
+                                    type="search" 
+                                    placeholder="Rechercher une application..." 
+                                    variant="label-hidden"
+                                    onchange={handleSearch}>
+                                </lightning-input>
+                            </div>
+                        </div>
+
+                        <template if:true={isLoading}>
+                            <div class="loading-container">
+                                <lightning-spinner variant="brand" size="medium"></lightning-spinner>
+                            </div>
+                        </template>
+
+                        <!-- App Grid -->
+                        <template if:false={isLoading}>
+                            <div class="app-grid-container">
+                                <div class="app-grid">
+                                    <template for:each={filteredApps} for:item="app">
+                                        <div key={app.value} class="app-card" data-id={app.value} onclick={handleOpenModalAppSelection}>
+                                            <div class="app-card__header">
+                                                <div class="app-card__header-left">
+                                                    <template if:true={app.logo}>
+                                                        <img src={app.logo} alt="Logo" class="app-logo-preview"/>
+                                                    </template>
+                                                    <template if:false={app.logo}>
+                                                        <div class="app-logo-fallback">
+                                                            <lightning-icon icon-name="standard:app" size="x-small"></lightning-icon>
+                                                        </div>
+                                                    </template>
+                                                </div>
+                                                <lightning-button-icon 
+                                                    icon-name="utility:settings" 
+                                                    variant="bare" 
+                                                    size="large"
+                                                    class="app-card__header-icon">
+                                                </lightning-button-icon>
+                                            </div>
+                                            
+                                            <div class="app-card__body">
+                                                <h3 class="app-title">{app.label}</h3>
+                                                <p class="app-subtitle">{app.description}</p>
+                                            </div>
+
+                                            <div class="app-card__footer">
+                                                <lightning-badge class="footer_people_icon" label={app.assignmentCountLabel} icon-name="utility:people"></lightning-badge>
+                                            </div>
+                                        </div>
+                                    </template>
+                                </div>
+
+                                <!-- Empty State -->
+                                <template if:false={hasApps}>
+                                    <div class="empty-state-container">
+                                        <div class="empty-state">
+                                            <h3 class="slds-text-heading_medium" style="font-weight: 800; color: #0f172a;">Aucune application trouvée</h3>
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+                        </template>
+                    </div>
+                </template>
+
+                <template if:true={isColorsSection}>
+                    <div class="tab-panel">
+                        <div class="colors-wrapper">
+                            <div class="colors-grid">
+                                <div class="colors-list-card">
+                                    <div class="section-header">
+                                        <h2 class="slds-text-heading_small" style="font-weight: 800; color: #0f172a; margin: 0;">Configurations de couleur</h2>
+                                        <lightning-button label="Nouveau" variant="brand" onclick={handleNewBranding}></lightning-button>
+                                    </div>
+                                    <template if:true={isColorsLoading}>
+                                        <div class="slds-align_absolute-center slds-p-around_medium">
+                                            <lightning-spinner size="medium" alternative-text="Chargement"></lightning-spinner>
+                                        </div>
+                                    </template>
+                                    <template if:false={isColorsLoading}>
+                                        <template if:true={brandings.length}>
+                                            <div class="branding-list">
+                                                <template for:each={brandingItems} for:item="branding">
+                                                    <div key={branding.id} class={branding.className} data-id={branding.id} onclick={handleBrandingSelect}>
+                                                        <div class="branding-row-content">
+                                                            <div class="branding-name">{branding.name}</div>
+                                                            <span class="branding-color-swatch" style={branding.colorStyle}></span>
+                                                        </div>
+                                                        <template if:true={branding.isEnabled}>
+                                                            <button class="branding-action-btn active" onclick={handleOpenToggleModal} data-id={branding.id} title="Désactiver">Désactiver</button>
+                                                        </template>
+                                                        <template if:false={branding.isEnabled}>
+                                                            <button class="branding-action-btn inactive" onclick={handleOpenToggleModal} data-id={branding.id} title="Activer">Activer</button>
+                                                        </template>
+                                                    </div>
+                                                </template>
+                                            </div>
+                                        </template>
+                                        <template if:false={brandings.length}>
+                                            <div class="empty-state">
+                                                <p>Aucune configuration de couleur trouvée.</p>
+                                            </div>
+                                        </template>
+                                    </template>
+                                </div>
+                                <div class="colors-form-card">
+                                    <lightning-card title={brandingCardTitle}>
+                                        <div class="slds-p-around_medium">
+                                            <lightning-input
+                                                label="Nom de la configuration"
+                                                value={brandingForm.name}
+                                                data-field="name"
+                                                onchange={handleBrandingFieldChange}
+                                                required>
+                                            </lightning-input>
+                                            <lightning-combobox
+                                                label="Application"
+                                                value={brandingForm.appIdentifier}
+                                                options={appIdentifierOptions}
+                                                placeholder="Sélectionnez une application"
+                                                data-field="appIdentifier"
+                                                onchange={handleBrandingFieldChange}>
+                                            </lightning-combobox>
+                                            <lightning-input
+                                                type="color"
+                                                label="Couleur principale"
+                                                value={brandingForm.primaryColor}
+                                                data-field="primaryColor"
+                                                onchange={handleBrandingFieldChange}>
+                                            </lightning-input>
+                                            <div class="form-actions">
+                                                <lightning-button variant="brand" label="Enregistrer" onclick={handleSaveBranding}></lightning-button>
+                                                <lightning-button variant="neutral" label="Réinitialiser" onclick={handleNewBranding}></lightning-button>
+                                            </div>
+                                        </div>
+                                    </lightning-card>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+
+                <template if:true={isCostCenterSection}>
+                    <div class="tab-panel">
+                        <!-- Step 1: Dynamic Combobox Flow -->
+                        <template if:true={showStep1}>
+                            <div class="step-wrapper">
+                            <lightning-flow
+                                flow-api-name="import_commodity_code"
+                                onstatuschange={handleCostCenterFlowStatusChange}>
+                            </lightning-flow>
+                            </div>
+                        </template>
+
+                        <!-- Step 2: File Paste Upload -->
+                        <template if:true={showStep2}>
+                            <div class="step-wrapper">
+                                <c-file-paste-upload
+                                    record-id={recordId}
+                                    onstatusdone={handleStep2Complete}>
+                                </c-file-paste-upload>
+                            </div>
+                        </template>
+
+                        <!-- Step 3: CSV Field Mapper -->
+                        <template if:true={showStep3}>
+                            <div class="step-wrapper">
+                                <c-csv-field-mapper
+                                    csv-headers-json={csvHeaders}
+                                    target-fields-json={targetFields}
+                                    onstatusdone={handleStep3Complete}>
+                                </c-csv-field-mapper>
+                            </div>
+                        </template>
+                    </div>
+                </template>
+            </div>
+        </div>
+
+        <!-- TOGGLE CONFIRMATION MODAL -->
+        <template if:true={isToggleModalOpen}>
+            <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open slds-modal_small">
+                <div class="slds-modal__container">
+                    <header class="slds-modal__header">
+                        <lightning-button-icon 
+                            icon-name="utility:close" 
+                            onclick={handleCloseToggleModal} 
+                            alternative-text="Fermer" 
+                            variant="bare" 
+                            class="slds-modal__close">
+                        </lightning-button-icon>
+                        <h2 class="slds-modal__title">Confirmation</h2>
+                    </header>
+                    <div class="slds-modal__content slds-p-around_medium">
+                        <template if:true={toggleModalConfig.isEnabling}>
+                            <p>Êtes-vous sûr de vouloir <strong>activer</strong> cette configuration ?</p>
+                        </template>
+                        <template if:false={toggleModalConfig.isEnabling}>
+                            <p>Êtes-vous sûr de vouloir <strong>désactiver</strong> cette configuration ?</p>
+                        </template>
+                    </div>
+                    <footer class="slds-modal__footer">
+                        <lightning-button label="Annuler" onclick={handleCloseToggleModal}></lightning-button>
+                        <lightning-button variant="brand" label="Confirmer" onclick={handleConfirmToggle}></lightning-button>
+                    </footer>
+                </div>
+            </section>
+            <div class="slds-backdrop slds-backdrop_open"></div>
+        </template>
+
+        <!-- CONFIGURATION MODAL (WIZARD) -->
+        <template if:true={isModalOpen}>
+            <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open slds-modal_medium">
+                <div class="slds-modal__container">
+                    <header class="slds-modal__header">
+                        <lightning-button-icon 
+                            icon-name="utility:close" 
+                            onclick={handleCloseModal} 
+                            alternative-text="Fermer" 
+                            variant="bare" 
+                            class="slds-modal__close modal-close-btn">
+                        </lightning-button-icon>
+                        <div class="modal-header-content">
+                            <h2 class="slds-modal__title slds-hyphenate">Configuration des applications</h2>
+                            <p class="modal-subtitle">Application sélectionnée : {selectedAppLabel}</p>
+                        </div>
+                    </header>
+
+                    <div class="slds-modal__content slds-p-around_medium modal-body">
+                        <template if:true={isModalLoading}>
+                            <lightning-spinner size="small" variant="brand"></lightning-spinner>
+                        </template>
+
+                        <template if:false={isModalLoading}>
+                            <p class="modal-description">Sélectionnez les profils qui doivent avoir accès à cette application.</p>
+                            <lightning-dual-listbox
+                                name="profileSelection"
+                                label="Profils"
+                                source-label="Profils disponibles"
+                                selected-label="Profils sélectionnés"
+                                options={profileOptions}
+                                value={modalSelectedProfiles}
+                                onchange={handleModalProfileChange}
+                                required>
+                            </lightning-dual-listbox>
+                        </template>
+                    </div>
+
+                    <footer class="slds-modal__footer">
+                        <lightning-button label="Annuler" onclick={handleCloseModal} class="slds-m-right_x-small"></lightning-button>
+                        <lightning-button variant="brand" label="Enregistrer" onclick={handleSaveProfileAssignments} disabled={isModalLoading}></lightning-button>
+                    </footer>
+                </div>
+            </section>
+            <div class="slds-backdrop slds-backdrop_open"></div>
+        </template>
+    </lightning-card>
+</template>

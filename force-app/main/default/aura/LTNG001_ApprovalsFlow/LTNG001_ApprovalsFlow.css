@@ -1,0 +1,40 @@
+.THIS {
+    --primary-blue: #006fb6;
+    --accent-pink: #b9123a;
+    --white: #ffffff;
+}
+
+/* 1. Status Badge "En cours" */
+.THIS .cLTNG008_StatusBadge.En {
+    
+    color: var(--white) !important;
+    
+}
+
+/* 2. Approval Tile Card Design */
+.THIS .cLTNG002_ApprovalTile .my-card {
+    padding: 12px 15px;
+    width: 100%;
+    /* Design professionnel utilisant la palette demandée */
+    background: linear-gradient(135deg, var(--primary-blue) 0%, #004a7c 100%);
+    border-left: 4px solid var(--accent-pink);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: left;
+    box-shadow: 0 4px 12px rgba(0, 111, 182, 0.15);
+    transition: all 0.4s ease-in-out;
+    position: relative;
+    z-index: 1;
+}
+
+.THIS .cLTNG002_ApprovalTile .my-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 24px rgba(0, 111, 182, 0.25);
+    background: linear-gradient(135deg, #007bd1 0%, var(--primary-blue) 90%);
+}
+
+/* Optionnel : Ajout d'un effet subtil sur le texte à l'intérieur des cartes */
+.THIS .cLTNG002_ApprovalTile .my-card * {
+    color: var(--white) !important;
+}

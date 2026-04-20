@@ -1,0 +1,47 @@
+<template>
+    <div if:true={loading}>Chargement des documents...</div>
+    <template if:true={uploadSlots}>
+        <div class="cards-row">
+            <template for:each={uploadSlots} for:item="slot">
+                <div key={slot.developerName} class="upload-card">
+                    <div class="card-header">{slot.label}</div>
+                    <template if:true={slot.file}>
+                        <div class="card-body has-file">
+                            <div class="file-info">{slot.file.title}</div>
+                            <div class="file-meta">{slot.file.fileExtension} &middot; {slot.file.fileSize} bytes</div>
+                            <div class="card-actions">
+                                <button class="slds-button slds-button_icon-border-filled view" data-devname={slot.developerName} onclick={handleViewFile} title="View">
+                                    <svg class="slds-button__icon" aria-hidden="true"><use xlink:href="/assets/icons/utility-sprite/svg/symbols.svg#preview"></use></svg>
+                                </button>
+                                <button class="slds-button slds-button_icon-border-filled success" title="Uploaded">
+                                    <svg class="slds-button__icon" aria-hidden="true"><use xlink:href="/assets/icons/utility-sprite/svg/symbols.svg#check"></use></svg>
+                                </button>
+                            </div>
+                        </div>
+                    </template>
+                    <template if:false={slot.file}>
+                        <div class="card-body dropzone">
+                            <div class="upload-instructions">Faites glisser ou</div>
+                            <label class="upload-button">Télécharger
+                                <input type="file" data-devname={slot.developerName} onchange={handleFileChange} />
+                            </label>
+                        </div>
+                    </template>
+                </div>
+            </template>
+        </div>
+    </template>
+
+    <template if:true={recordId}>
+        <div class="slds-m-top_medium">
+            <template if:true={showGenericUploader}>
+                <div class="slds-m-top_small">
+                    <lightning-file-upload record-id={recordId} accepted-formats={acceptedFormats} onuploadfinished={handleUploadFinished}></lightning-file-upload>
+                </div>
+            </template>
+        </div>
+    </template>
+    <template if:true={error}>
+        <div class="slds-text-color_error">Erreur de chargement</div>
+    </template>
+</template>

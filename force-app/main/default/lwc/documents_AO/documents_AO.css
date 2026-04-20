@@ -1,0 +1,385 @@
+:host {
+    /* Variables enrichies */
+    --brand-primary: #006fb6;
+    --brand-accent: #0088dd;
+    --brand-gold: #d4af37;
+    --brand-sky: #e0f2fe;
+    --brand-danger: #ef4444;
+    --brand-success: #22c55e;
+    --bg-light: #f8fafc;
+    --text-main: #0f172a;
+    --text-muted: #64748b;
+    --border-color: #e2e8f0;
+    --card-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.luxury-container {
+    background-color: white;
+    border-radius: 20px;
+    overflow: hidden;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+    height: auto;
+    margin-bottom: 2rem;
+}
+
+/* Header Enhancements */
+.actions-header {
+    background: linear-gradient(135deg, var(--brand-primary) 0%, #005a96 100%);
+    padding: 1.5rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: white;
+}
+
+.header-title h1 {
+    font-size: 1.4rem;
+    font-weight: 800;
+    margin: 0;
+    letter-spacing: -0.5px;
+    
+}
+
+.header-title p {
+    font-size: 0.85rem;
+    opacity: 0.9;
+    margin-top: 2px;
+    font-weight: 500;
+    color: var(--brand-sky);
+}
+
+/* Search Bar Modernization */
+.search-wrapper {
+    position: relative;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 12px;
+    padding: 0.5rem 1rem;
+    display: flex;
+    align-items: center;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    transition: var(--transition-smooth);
+    width: 260px;
+    backdrop-filter: blur(8px);
+}
+
+.search-input::placeholder {
+    color: rgba(255, 255, 255, 0.8) !important;
+}
+
+.search-wrapper:focus-within {
+    background: white !important;
+    width: 320px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    border-color: white !important;
+}
+
+.search-wrapper:focus-within .search-input::placeholder {
+    color: var(--text-muted) !important;
+}
+
+.search-wrapper:focus-within .search-input {
+    color: var(--text-main) !important;
+}
+
+.search-wrapper:focus-within .search-icon-slds {
+    --sds-c-icon-color-foreground: var(--text-muted) !important;
+}
+
+.search-icon-slds {
+    transition: var(--transition-smooth);
+}
+
+.search-input {
+    background: transparent !important;
+    border: none !important;
+    color: white !important;
+    font-size: 0.85rem;
+    outline: none !important;
+    width: 100%;
+}
+
+.search-wrapper:focus-within .search-input { color: var(--text-main) !important; }
+
+/* Folder Grid */
+.explorer-grid {
+    padding: 1.5rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 1rem;
+    background: var(--bg-light);
+}
+
+/* Folder Card UX */
+.modern-folder-card {
+    background: white;
+    padding: 1.2rem;
+    border-radius: 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+    position: relative;
+    border: 1px solid transparent;
+    animation: fadeIn 0.5s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Row Card adjustments */
+.col-actions {
+    display: flex;
+    justify-content: flex-end;
+}
+
+/* Pagination */
+.pagination-bar {
+    border-color: #f1f5f9;
+}
+
+.btn-pagination {
+    background: white;
+    border: 1px solid var(--border-color);
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+    color: var(--brand-primary);
+}
+
+.btn-pagination:hover:not(:disabled) {
+    background: var(--brand-sky);
+    border-color: var(--brand-primary);
+    transform: scale(1.05);
+}
+
+.btn-pagination:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    background: #f8fafc;
+}
+
+.blue-icon {
+    --sds-c-icon-color-foreground: var(--brand-primary);
+}
+
+.red-icon {
+    --sds-c-icon-color-foreground: var(--brand-danger);
+}
+
+.page-info {
+    font-size: 0.9rem;
+    color: var(--text-main);
+}
+
+.page-info strong {
+    color: var(--brand-primary);
+    background: var(--brand-sky);
+    padding: 2px 8px;
+    border-radius: 6px;
+}
+
+@media (max-width: 768px) {
+    .luxury-row-card {
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+    }
+}
+
+
+.modern-folder-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 25px rgba(0, 111, 182, 0.1);
+    border-color: var(--brand-sky);
+}
+
+/* Icon Styling */
+.icon-wrapper {
+    background: var(--brand-sky);
+    width: 90px;
+    height: 90px;
+    border-radius: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 0.8rem auto;
+    transition: var(--transition-smooth);
+}
+
+.modern-folder-card:hover .icon-wrapper {
+    background: var(--brand-primary);
+    transform: rotate(-3deg);
+}
+
+.modern-folder-card:hover lightning-icon {
+    --sds-c-icon-color-foreground: white !important;
+}
+
+.folder-name {
+    font-weight: 700;
+    color: var(--text-main);
+    font-size: 0.95rem;
+}
+
+/* Folder Actions */
+.folder-top-actions {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    opacity: 0;
+    transition: var(--transition-smooth);
+}
+
+.modern-folder-card:hover .folder-top-actions { opacity: 1; }
+
+.btn-del-card {
+    background: white;
+    border: 1px solid #fee2e2;
+    color: var(--brand-danger);
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+}
+
+.btn-del-card:hover {
+    background: var(--brand-danger);
+    color: white;
+    transform: scale(1.1);
+}
+
+/* Luxury Table / Card-Rows */
+.luxury-table-container {
+    padding: 1rem;
+}
+
+.luxury-row-card {
+    background: white;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+    display: grid;
+    grid-template-columns: 1.5fr 2fr 1.5fr 40px;
+    gap: 1.25rem;
+    align-items: center;
+    transition: var(--transition-smooth);
+}
+
+.modal-subtitle {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin-top: 4px;
+    margin-bottom: 1.5rem;
+    display: block;
+}
+
+/* Slim File Upload Styling */
+.slim-upload {
+    --sds-c-input-color-border: transparent;
+    font-size: 0.8rem;
+}
+
+
+.luxury-row-card:hover {
+    border-color: var(--brand-primary);
+    box-shadow: 0 4px 15px rgba(0, 111, 182, 0.08);
+}
+
+/* Buttons Polish */
+.btn-primary-luxury {
+    background: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-accent) 100%);
+    color: white;
+    border: none;
+    padding: 0.6rem 1.5rem;
+    border-radius: 10px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+    box-shadow: 0 4px 12px rgba(0, 111, 182, 0.2);
+}
+
+.btn-primary-luxury:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(0, 111, 182, 0.3);
+}
+
+.btn-outline-luxury {
+    background: white;
+    color: var(--brand-primary);
+    border: 1px solid var(--brand-primary);
+    padding: 0.5rem 1.2rem;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+}
+
+.btn-outline-luxury:hover {
+    background: var(--brand-sky);
+}
+
+.btn-danger-luxury {
+    background: white;
+    color: var(--brand-danger);
+    border: 1px solid #fee2e2;
+    padding: 0.5rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+}
+
+.btn-danger-luxury:hover {
+    background: var(--brand-danger);
+    color: white;
+}
+
+/* Modals Override */
+.slds-modal__header {
+    background: #f8fafc !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    padding: 1.5rem !important;
+}
+
+.header-modal-flex {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+}
+
+.modal-title {
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: var(--text-main);
+}
+
+.slds-modal__footer {
+    background: #f8fafc !important;
+    border-top: 1px solid #e2e8f0 !important;
+    padding: 1.25rem !important;
+}
+
+/* Custom Overrides for standard components inside card */
+.luxury-input {
+    --sds-c-input-color-border: #e2e8f0;
+    --sds-c-input-radius-border: 8px;
+}
+
+.luxury-input:focus-within {
+    --sds-c-input-color-border: var(--brand-primary);
+}

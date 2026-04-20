@@ -1,0 +1,59 @@
+<template>
+    <div class="app-container">
+        <div class="main-card">
+            <div class="brand-accent-bar"></div>
+
+            <header class="header-section">
+                <div class="header-titles">
+                    <h1 class="title-primary">Configuration analytique</h1>
+                    <p class="title-secondary">Veuillez définir les segments analytiques pour finaliser l'importation.</p>
+                </div>
+                <div class="status-badge">
+                    <span class="pulse-dot"></span> Étape 1 sur 3
+                </div>
+            </header>
+
+            <div class="grid-container">
+                <template for:each={comboData} for:item="combo" for:index="index">
+                    <div key={combo.key} class="segment-tile">
+                        <div class="tile-header">
+                            <div class="tile-label-group">
+                                <span class="index-tag">{combo.displayIndex}</span>
+                                <label class="tile-label">{combo.label}</label>
+                            </div>
+                            
+                            <template if:true={combo.value}>
+                                <button class="action-clear" onclick={handleClear} data-key={combo.key}>
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                                    <span>Effacer</span>
+                                </button>
+                            </template>
+                        </div>
+
+                        <div class="input-container">
+                            <lightning-combobox
+                                data-key={combo.key}
+                                value={combo.value}
+                                placeholder="Sélectionner une option..."
+                                options={combo.options}
+                                onchange={handleChange}
+                                variant="label-hidden"
+                                dropdown-alignment="auto"
+                                class="custom-combobox">
+                            </lightning-combobox>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+            <footer class="footer-section">
+                <button class="btn-continue" onclick={handleNext}>
+                    <span>Continuer</span>
+                    <div class="btn-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </div>
+                </button>
+            </footer>
+        </div>
+    </div>
+</template>

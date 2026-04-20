@@ -1,0 +1,59 @@
+<aura:component controller="UploadFileController" implements="force:appHostable,flexipage:availableForAllPageTypes,flexipage:availableForRecordHome,lightning:availableForFlowScreens,force:hasRecordId,forceCommunity:availableForAllPageTypes,force:lightningQuickAction" access="global" >
+    <!-- START Attributes-->
+    <aura:attribute name="spinner" type="String"/>
+    <aura:attribute name="recordId" type="String" />
+    <aura:attribute name="sObjectName" type="String" />
+    <aura:attribute name="dejaAppliquer" type="Boolean" default="false"/>
+    <aura:attribute name="openAccord" type="Boolean" default="false"/>
+    
+    
+    <aura:method name="openAccordion" action="{!c.openAccordion}"></aura:method>
+    
+    
+    <aura:attribute name="componentReady" type="Boolean" default="false" />
+    <aura:attribute name="panelString" type="String" default='panel'/>
+    <aura:attribute name="openModelDefault" type="Boolean" />
+
+    <aura:attribute name="files" type="List"/>
+    <aura:attribute name="DisplayIn" type="String" default="RecordPage" access="global"/>
+    <!-- END Attributes-->
+    
+    <!-- START Handlers-->
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}"/>
+    <!-- END Handlers-->
+    
+    <!--START view-->
+    <lightning:spinner alternativeText="Chargement..." aura:id="spinner" size="medium" class="{!v.spinner}"/>
+    
+    <aura:if isTrue="{!v.componentReady}">
+  
+        <lightning:card class="slds-tabs_card">
+           <aura:if isTrue="{!!v.openModelDefault}">
+          <div aura:id="accordion" class="title slds-card__header-title accordion" onclick="{!c.accordionClick}">
+              <div class="contenu-header">
+                <lightning:icon iconName="standard:product_consumed" alternativeText="Charger les documents" variant="success" size="small" class="icon"/>
+                <aura:if isTrue="{!v.DisplayIn == 'RecordPage'}">
+                    <span class="slds-text-heading_small slds-truncate">Documents Test</span>
+                  <aura:set attribute="else">
+                    <span class="slds-text-heading_small slds-truncate">Charger les documents</span>
+                  </aura:set>
+                </aura:if>
+              </div>
+          </div>
+          </aura:if>
+          <div aura:id="panel" class="{!v.panelString}">
+            <lightning:layout multipleRows="true">
+              <aura:iteration items="{!v.files}" var="file"> 
+                  
+                    <lightning:layoutItem flexibility="auto" padding="around-small" size="12" largeDeviceSize="4" smallDeviceSize = "12" mediumDeviceSize = "6" class="communityDevice">
+                        <c:LC003_UploadFileChild parent="{! this }" recordId="{!v.recordId}" sObjectName="{!v.sObjectName}" file="{!file}" />
+                    </lightning:layoutItem>      
+                
+              </aura:iteration>
+            </lightning:layout>
+          </div>
+        </lightning:card>
+    </aura:if>
+    
+    <!--END view-->
+</aura:component>

@@ -1,0 +1,118 @@
+:host {
+    --brand-main: #005fb2;
+    --brand-light: #f0f7ff;
+    --text-main: #1e293b;
+    --text-muted: #64748b;
+    --border-color: #e2e8f0;
+}
+
+.main-container {
+    border-radius: 12px;
+    background: #fff;
+    border: 1px solid var(--border-color);
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+}
+
+.header-section {
+    border-bottom: 1px solid var(--border-color);
+    background: #fcfdfe;
+    border-radius: 12px 12px 0 0;
+}
+
+.header-title {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--text-main);
+}
+
+.quick-add-box {
+    background: #f8fafc;
+    padding: 16px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.group-wrapper {
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    margin-bottom: 12px;
+}
+
+.group-header {
+    background: #ffffff;
+    padding: 12px 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+}
+
+.group-label {
+    font-weight: 700;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    color: #475569;
+}
+
+.counter-badge {
+    background: #f1f5f9;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 0.7rem;
+}
+
+.counter-badge-active {
+    background: var(--brand-main);
+    color: white;
+}
+
+.item-card {
+    border: 1px solid #f1f5f9;
+    padding: 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: white;
+}
+
+.item-card:hover { border-color: var(--brand-main); }
+
+.item-card.is-selected {
+    background: var(--brand-light);
+    border-color: var(--brand-main);
+}
+
+.doc-type-pill {
+    background: #eef2ff;
+    color: #3730a3;
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.footer-actions {
+    border-top: 1px solid var(--border-color);
+    padding: 16px;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.btn-finalize {
+    background: var(--brand-main);
+    color: white;
+    border: none;
+    padding: 10px 24px;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.action-link-btn {
+    background: none;
+    border: none;
+    color: var(--brand-main);
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+}

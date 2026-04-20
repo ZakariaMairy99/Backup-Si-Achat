@@ -1,0 +1,92 @@
+:host {
+    --primary: #6366f1;
+    --border: #e2e8f0;
+    --radius: 12px;
+    
+    /* SLDS Combobox Styling Hooks */
+    --sds-c-combobox-radius-border: 10px;
+    --slds-c-combobox-input-spacing-block-start: 12px;
+    --slds-c-combobox-input-spacing-block-end: 12px;
+    --sds-c-combobox-input-color-border: #e2e8f0;
+    --sds-c-combobox-input-shadow: none;
+}
+
+.app-container {
+    padding: 20px;
+    background: transparent;
+    display: flex;
+    justify-content: center;
+}
+
+.glass-card {
+    background: #fff;
+    width: 100%;
+    max-width: 1100px;
+    border-radius: 20px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.04);
+    border: 1px solid var(--border);
+    overflow: hidden;
+}
+
+.main-header {
+    padding: 30px 40px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.text-gradient {
+    background: linear-gradient(to right, #1e293b, var(--primary));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-size: 1.8rem;
+    font-weight: 800;
+}
+
+.badge {
+    background: #eef2ff;
+    color: var(--primary);
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: 800;
+}
+
+.content-body { padding: 40px; }
+
+.selection-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr; /* Two Columns matching your screenshot */
+    column-gap: 40px;
+    row-gap: 30px;
+}
+
+.input-item { display: flex; flex-direction: column; gap: 8px; }
+
+.premium-label {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #64748b;
+    margin-left: 2px;
+}
+
+/* Interaction Focus */
+.indigo-combo:focus-within {
+    --sds-c-combobox-input-color-border: var(--primary);
+    --sds-c-combobox-input-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+}
+
+.navigation-bar {
+    padding: 24px 40px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f8fafc;
+}
+
+.btn { padding: 12px 28px; border-radius: 10px; font-weight: 700; border: none; cursor: pointer; transition: all 0.2s; }
+.btn-next { background: #1e293b; color: white; }
+.btn-next:hover { background: #000; transform: translateX(5px); }
+.btn-ghost { background: transparent; color: #64748b; }

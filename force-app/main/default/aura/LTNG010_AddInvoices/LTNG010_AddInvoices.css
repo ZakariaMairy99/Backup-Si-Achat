@@ -1,0 +1,515 @@
+.THIS {}
+
+/* Form */
+
+.THIS .my-container {
+    margin-top: 30px;
+}
+
+.THIS .form-facture {
+    /* max-width: 600px; */
+    margin: 0 auto;
+    /* margin: 20px !important; */
+    background: #fff;
+    padding: 10px;
+    /* border-radius: 8px; */
+    /* box-shadow: 0 0 10px rgba(0, 0, 0, 0.1); */
+}
+
+.THIS .form-fieldset {
+    border: 2px solid #143861;
+    border-radius: 5px;
+    margin-bottom: 20px;
+    padding: 10px 20px;
+}
+
+.THIS .form-legend {
+    background-color: #143861;
+    color: white;
+    padding: 5px 10px;
+    border-radius: 5px;
+    font-weight: bold;
+}
+
+.THIS .label-title {
+    display: block;
+    margin: 10px 0 5px;
+}
+
+/* Toggle */
+.THIS .toggle-switch {
+    position: relative;
+    display: inline-block;
+    width: 60px;
+    height: 30px;
+    cursor: pointer;
+}
+
+.THIS .toggle-switch input[type="checkbox"] {
+    display: none;
+}
+
+.THIS .toggle-switch-background {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: #ddd;
+    border-radius: 20px;
+    box-shadow: inset 0 0 0 2px #ccc;
+    transition: background-color 0.3s ease-in-out;
+}
+
+.THIS .toggle-switch-handle {
+    position: absolute;
+    top: 5px;
+    left: 5px;
+    width: 20px;
+    height: 20px;
+    background-color: #fff;
+    border-radius: 50%;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    transition: transform 0.3s ease-in-out;
+}
+
+.THIS .toggle-switch::before {
+    content: "";
+    position: absolute;
+    top: -25px;
+    right: -35px;
+    font-size: 12px;
+    font-weight: bold;
+    color: #aaa;
+    text-shadow: 1px 1px #fff;
+    transition: color 0.3s ease-in-out;
+}
+
+.THIS .toggle-switch input[type="checkbox"]:checked+.toggle-switch-handle {
+    transform: translateX(45px);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2), 0 0 0 3px #05c46b;
+}
+
+.THIS .toggle-switch input[type="checkbox"]:checked+.toggle-switch-background {
+    background-color: #0a3362;
+    box-shadow: inset 0 0 0 2px #143861;
+}
+
+.THIS .toggle-switch input[type="checkbox"]:checked+.toggle-switch:before {
+    content: "On";
+    color: #143861;
+    right: -15px;
+}
+
+.THIS .toggle-switch input[type="checkbox"]:checked+.toggle-switch-background .toggle-switch-handle {
+    transform: translateX(30px);
+}
+
+/* Upload */
+/* From Uiverse.io by 3bdel3ziz-T */
+.THIS .upcontainer {
+    /* Center the div tha exoste inside upcontainer*/
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    margin-top: 60px;
+}
+
+.THIS .upload-container {
+    --transition: 350ms;
+    --folder-W: 90px;
+    --folder-H: 60px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 10px;
+    background: linear-gradient(135deg, #124279, #032f60);
+    border-radius: 15px;
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+    height: calc(var(--folder-H) * 1.7);
+    position: relative;
+}
+
+.THIS .folder {
+    position: absolute;
+    top: -20px;
+    left: calc(50% - 60px);
+    animation: float 2.5s infinite ease-in-out;
+    transition: transform var(--transition) ease;
+}
+
+.THIS .folder:hover {
+    transform: scale(1.05);
+}
+
+.THIS .folder .front-side,
+.THIS .folder .back-side {
+    position: absolute;
+    transition: transform var(--transition);
+    transform-origin: bottom center;
+}
+
+.THIS .folder .back-side::before,
+.THIS .folder .back-side::after {
+    content: "";
+    display: block;
+    background-color: white;
+    opacity: 0.5;
+    z-index: 0;
+    width: var(--folder-W);
+    height: var(--folder-H);
+    position: absolute;
+    transform-origin: bottom center;
+    border-radius: 15px;
+    transition: transform 350ms;
+    z-index: 0;
+}
+
+.THIS .upload-container:hover .back-side::before {
+    transform: rotateX(-5deg) skewX(5deg);
+}
+
+.THIS .upload-container:hover .back-side::after {
+    transform: rotateX(-15deg) skewX(12deg);
+}
+
+.THIS .folder .front-side {
+    z-index: 1;
+}
+
+.THIS .upload-container:hover .front-side {
+    transform: rotateX(-40deg) skewX(15deg);
+}
+
+.THIS .folder .tip {
+    background: linear-gradient(135deg, #175eb0, #023065);
+    width: 60px;
+    height: 20px;
+    margin-left: 10px;
+    border-radius: 12px 12px 0 0;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    position: absolute;
+    top: -10px;
+    z-index: 2;
+}
+
+.THIS .folder .cover {
+    margin-left: 10px;
+    background: linear-gradient(135deg, #ffe563, #ffc663);
+    width: var(--folder-W);
+    height: var(--folder-H);
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+    border-radius: 10px;
+}
+
+.THIS .custom-file-upload {
+    font-size: 1.1em;
+    color: #ffffff;
+    text-align: center;
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    border-radius: 10px;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+    cursor: pointer;
+    transition: background var(--transition) ease;
+    display: inline-block;
+    width: 100%;
+    padding: 6px 40px;
+    position: relative;
+}
+
+.THIS .custom-file-upload:hover {
+    background: rgba(255, 255, 255, 0.4);
+}
+
+.THIS .custom-file-upload input[type="file"] {
+    display: none;
+}
+
+.THIS .d-none{
+    display: none;
+}
+
+.THIS .slds-docked-composer__body{
+    height: 100%;
+}
+@keyframes float {
+    0% {
+        transform: translateY(0px);
+    }
+
+    50% {
+        transform: translateY(-20px);
+    }
+
+    100% {
+        transform: translateY(0px);
+    }
+}
+
+
+/* Button validate*/
+.THIS .btncontainer {
+    /* Center the div tha exoste inside upcontainer*/
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    margin-top: 15px;
+}
+
+.THIS .btn-validate {
+    width: 212px;
+    appearance: button;
+    background-color: #375B83;
+    border: solid transparent;
+    border-radius: 16px;
+    border-width: 0 0 4px;
+    box-sizing: border-box;
+    color: #FFFFFF;
+    cursor: pointer;
+    display: inline-block;
+    font-size: 16px;
+    /* line-height: 20px; */
+    margin: 0;
+    outline: none;
+    overflow: visible;
+    padding: 8px 19px;
+    text-align: center;
+    /* text-transform: uppercase; */
+    /* touch-action: manipulation; */
+    transform: translateZ(0);
+    transition: filter .2s;
+    user-select: none;
+    -webkit-user-select: none;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.THIS .btn-validate:after {
+    background-clip: padding-box;
+    background-color: #023065;
+    border: solid transparent;
+    border-radius: 16px;
+    border-width: 0 0 4px;
+    bottom: -4px;
+    content: "";
+    left: 0;
+    position: absolute;
+    right: 0;
+    top: 0;
+    z-index: -1;
+}
+
+.THIS .btn-validate:main,
+.THIS .btn-validate:focus {
+    user-select: auto;
+}
+
+.THIS .btn-validate:hover:not(:disabled) {
+    filter: brightness(1.1);
+}
+
+.THIS .btn-validate:disabled {
+    cursor: auto;
+}
+
+.THIS .btn-validate:active:after {
+    border-width: 0 0 0px;
+}
+
+.THIS .btn-validate:active {
+    padding-bottom: 10px;
+}
+
+/* Label facture caisse*/
+.THIS .myd-flex{
+    display: flex;
+    align-items: center;
+}
+
+/* files list */
+.THIS .list-files{
+    margin: 10px 0;
+}
+.THIS .li-file{
+    font-size: 16px;
+    font-weight: 400;
+    padding: 5px;
+    margin: 5px 0;
+    border-radius: 5px;
+    /* box-shadow: rgba(0, 0, 0, 0.1) 0px 1px 2px 0px; */
+    box-shadow: rgba(17, 17, 26, 0.05) 0px 1px 0px, rgba(17, 17, 26, 0.1) 0px 0px 8px;
+}
+
+.THIS .file-icon{
+    float: right;
+}
+                                                                            
+                                                                            
+                                                                            
+.THIS .card {
+  width: 300px;
+  height: fit-content;
+  background: rgb(255, 255, 255);
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 30px;
+  position: relative;
+  box-shadow: 20px 20px 30px rgba(0, 0, 0, 0.068);
+}
+.THIS .card-content {
+  width: 100%;
+  height: fit-content;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.THIS .card-heading {
+  font-size: 20px;
+  font-weight: 700;
+  color: rgb(27, 27, 27);
+}
+.THIS .card-description {
+  font-weight: 100;
+  color: rgb(102, 102, 102);
+}
+.THIS .card-button-wrapper {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.THIS .card-button {
+  width: 50%;
+  height: 35px;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+}
+.THIS .primary {
+  background-color: rgb(255, 114, 109);
+  color: white;
+}
+.THIS .primary:hover {
+  background-color: rgb(255, 73, 66);
+}
+.THIS .secondary {
+  background-color: #ddd;
+}
+.THIS .secondary:hover {
+  background-color: rgb(197, 197, 197);
+}
+.THIS .exit-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background-color: transparent;
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  cursor: pointer;
+}
+.THIS .exit-button:hover svg {
+  fill: black;
+}
+.THIS .exit-button svg {
+  fill: rgb(175, 175, 175);
+}
+.THIS .card {
+    width: 300px;
+    height: 220px;
+    background-color: rgb(255, 255, 255);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 30px;
+    gap: 13px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 2px 2px 20px rgba(0, 0, 0, 0.062);
+    margin: 0 auto;
+  }
+  
+  .THIS  #cookieSvg {
+    width: 50px;
+  }
+  
+  .THIS  #cookieSvg g path {
+    fill: rgb(97, 81, 81);
+  }
+  
+  .THIS  .cookieHeading {
+    font-size: 1.2em;
+    font-weight: 800;
+    color: rgb(26, 26, 26);
+  }
+  
+  .THIS  .cookieDescription {
+    text-align: center;
+    font-size: 0.7em;
+    font-weight: 600;
+    color: rgb(99, 99, 99);
+  }
+  
+  .THIS  .buttonContainer {
+    display: flex;
+    gap: 20px;
+    flex-direction: row;
+  }
+  
+  .THIS  .acceptButton {
+    width: 80px;
+    height: 30px;
+    background-color: #375B83;
+    transition-duration: .2s;
+    border: none;
+    color: rgb(241, 241, 241);
+    cursor: pointer;
+    font-weight: 600;
+    border-radius: 20px;
+  }
+  
+  .THIS  .declineButton {
+    width: 80px;
+    height: 30px;
+    background-color: rgb(218, 218, 218);
+    transition-duration: .2s;
+    color: rgb(46, 46, 46);
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+    border-radius: 20px;
+  }
+  
+  .THIS  .declineButton:hover {
+    background-color: #ebebeb;
+    transition-duration: .2s;
+  }
+  
+  .THIS  .acceptButton:hover {
+    background-color: #375B83;
+    transition-duration: .2s;
+  }
+  .THIS .slds-modal__container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+  }
+  
+  .THIS .custom-modal-content {
+    width: auto;
+    max-width: 100%;
+  }
+  .THIS .slds-modal {
+    align-items: center;
+  }

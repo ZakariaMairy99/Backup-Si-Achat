@@ -1,0 +1,4 @@
+<aura:event type="COMPONENT" description="Event fired when files are uploaded">
+    <aura:attribute name="categoryName" type="String"/>
+    <aura:attribute name="uploadedFiles" type="List"/>
+</aura:event>

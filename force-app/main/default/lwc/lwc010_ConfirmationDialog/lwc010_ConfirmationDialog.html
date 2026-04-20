@@ -1,0 +1,31 @@
+<!-- 
+* @author ZOUAQ Laila
+* @date Création 13/08/2020
+* @description - composant lwc l'affichage des boîtes de dialogue de confirmation
+   -->
+<template >
+    <lightning-card if:true={visible} >
+        <div class="slds-container_small" >
+            <section role="dialog" tabindex="-1" aria-labelledby="modal-heading-01" aria-modal="true" aria-describedby="modal-content-id-1" class="slds-modal slds-fade-in-open" style="width: 50%; margin-left:25%;">
+                <div class="slds-modal__container">
+                    <div class="slds-modal__content slds-p-around_medium" id="modal-content-id-1">
+                        <p>{message}</p>
+                    </div>
+                    <footer class="slds-modal__footer"> 
+                        <lightning-button variant="neutral"
+                                          name="cancel"
+                                          label={cancelLabel}
+                                          title={cancelLabel}
+                                          onclick={handleClick} ></lightning-button>
+                        <lightning-button variant="brand"
+                                          name="confirm"
+                                          label={confirmLabel}
+                                          title={confirmLabel}
+                                          onclick={handleClick} ></lightning-button>
+                    </footer>
+                </div>
+            </section>
+            <div class="slds-backdrop slds-backdrop_open"></div>
+        </div>
+    </lightning-card>
+</template>

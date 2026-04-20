@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>57.0</apiVersion>
+    <isExposed>true</isExposed>
+    <targets>
+        <target>lightning__RecordPage</target>
+        <target>lightning__AppPage</target>
+        <target>lightning__HomePage</target>
+        <target>lightning__Tab</target>
+        <target>lightning__FlowScreen</target>
+        <target>lightning__RecordAction</target>
+        <target>lightningCommunity__Page</target>
+        <target>lightningCommunity__Default</target>
+        <target>lightningCommunity__Page_Layout</target>
+        <target>lightningCommunity__Theme_Layout</target>
+    </targets>
+
+    <targetConfigs>
+        <targetConfig targets="lightning__FlowScreen">
+            <property name="recordId" type="String" label="Record ID (Input)" description="ID de l'enregistrement parent (Budget)" role="inputOnly"/>
+            <property name="templateContentVersionId" type="String" label="Template ContentVersion Id (Input)" description="Optional ContentVersion Id for the CSV template (pass from Salesforce file upload)" role="inputOnly"/>
+            <!-- Propriétés de sortie vers le Flow -->
+            <property name="Content_Versions_Id" type="String" label="Content Version ID (Output)" description="ID du fichier créé à renvoyer au Flow" role="outputOnly"/>
+            <property name="Content_Versions_Id_Collection" type="String[]" label="Content Version IDs Collection (Output)" description="Tableau des IDs des fichiers créés pour le Loop" role="outputOnly"/>
+            <property name="Content_Document_Ids" type="String[]" label="Content Document IDs (Output)" description="IDs des documents pour le Loop" role="outputOnly"/>
+            <property name="Csv_Header_Json" type="String" label="CSV Header JSON (Output)" role="outputOnly"/>
+            <property name="fileName" type="String" role="inputOnly" label="Nom du fichier (Input)" />
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>

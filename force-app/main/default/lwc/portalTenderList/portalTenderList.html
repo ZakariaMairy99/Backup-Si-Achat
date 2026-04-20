@@ -1,0 +1,301 @@
+<!-- <template>
+    <div class="tender-page-container">
+        
+        <header class="page-header">
+            <div class="header-left">
+                <lightning-icon icon-name="standard:quotes" size="medium" class="header-icon"></lightning-icon>
+                <h1 class="page-title">Consultations & Avis d'Appels d'Offres</h1>
+            </div>
+            <div class="header-right">
+                <div class="search-container">
+                    <lightning-input 
+                        type="search" 
+                        placeholder="Rechercher..." 
+                        variant="label-hidden"
+                        value={searchKey}
+                        onchange={handleSearch}>
+                    </lightning-input>
+                </div> --> 
+                <!-- Filter Dropdown Button 
+                <div class="filter-dropdown-container">
+                    <button class="filter-dropdown-btn" onclick={toggleFilterMenu}>
+                        <lightning-icon icon-name="utility:filterList" size="small"></lightning-icon>
+                        <span class="filter-label">{filterLabel}</span>
+                        <lightning-icon icon-name="utility:chevrondown" size="x-small"></lightning-icon>
+                    </button>
+                    <template if:true={showFilterMenu}>
+                        <div class="filter-dropdown-menu">
+                            <button class="dropdown-item" data-filter="all" onclick={handleFilterChange}>Tous</button>
+                            <button class="dropdown-item" data-filter="not_submitted" onclick={handleFilterChange}>À soumissionner</button>
+                            <button class="dropdown-item" data-filter="submitted" onclick={handleFilterChange}>Déjà soumis</button>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </header>-->
+
+        <!-- List Section 
+        <div class="list-container">
+            <template if:true={tenders}>
+                <template for:each={tenders} for:item="ao">
+                    <div key={ao.tenderRecord.Id} class="horizontal-card slds-grid slds-grid_vertical-align-center slds-p-around_medium slds-m-bottom_small">
+                        
+                         Left Section: Reference Tag 
+                        <div class="slds-col slds-size_2-of-12 reference-col">
+                            <span class="ref-tag">{ao.tenderRecord.Name}</span>
+                        </div>
+
+                         Middle Section: Content 
+                        <div class="slds-col slds-size_6-of-12 content-col">
+                            <h2 class="ao-title">{ao.tenderRecord.Name}</h2>
+                            <div class="ao-description">
+                                <lightning-formatted-rich-text value={ao.tenderRecord.Description__c}></lightning-formatted-rich-text>
+                            </div>
+                        </div>-->
+
+                        <!-- Right Section: Status & Actions 
+                        <div class="slds-col slds-size_4-of-12 action-col slds-text-align_right">
+                            <div class="status-box">
+                                <template if:true={ao.tenderRecord.RecordType}>
+                                    <span class="status-badge">{ao.tenderRecord.RecordType.Name}</span>
+                                </template>
+                            </div>
+                            <p class="deadline slds-m-vertical_small">
+                                <strong>Date limite :</strong> 
+                                <c-atlanta-date-display value={ao.tenderRecord.Date_Limite_Reponse__c}></c-atlanta-date-display>
+                            </p>
+                            
+                            <div class="slds-m-top_small slds-grid slds-grid_align-end gap-10">
+                                <button class="btn-detail" data-id={ao.tenderRecord.Id} onclick={handleNavigateToAO}>
+                                    Voir le détail
+                                </button>
+
+                                <template if:true={ao.isSubmitted}>
+                                    <button class="btn-submitted" data-subid={ao.submissionId} onclick={handleGoToSubmission}>
+                                        <lightning-icon icon-name="utility:check" size="x-small" variant="inverse" class="slds-m-right_xx-small"></lightning-icon>
+                                        Déjà soumis
+                                    </button>
+                                </template>
+                                <template if:false={ao.isSubmitted}>
+                                    <button class="btn-submit" data-id={ao.tenderRecord.Id} onclick={handleSoumissionner}>
+                                        Soumissionner
+                                    </button>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
+                </template>-->
+
+                <!-- No Results 
+                <template if:false={tenders.length}>
+                    <div class="slds-text-align_center slds-p-around_xx-large no-results-card">
+                        <lightning-icon icon-name="utility:search" size="large"></lightning-icon>
+                        <p class="slds-m-top_medium">Aucun avis d'appel d'offres trouvé pour votre recherche.</p>
+                    </div>
+                </template>
+            </template>
+
+            <template if:true={error}>
+                <div class="slds-text-color_error slds-text-align_center slds-p-around_medium">
+                    Une erreur est survenue lors du chargement des avis.
+                </div>
+            </template>
+        </div>
+    </div>
+</template>-->
+<template>
+    <div class="tender-page-container">
+
+        <!-- Filters Bar -->
+        <div class="filters-bar">
+            <div class="search-wrap">
+                <lightning-input
+                    type="search"
+                    placeholder="Rechercher par référence, mot-clé, objet…"
+                    variant="label-hidden"
+                    value={searchKey}
+                    onchange={handleSearch}
+                    class="search-input">
+                </lightning-input>
+            </div>
+
+            <div class="filter-sep"></div>
+
+            <!-- Status Dropdown -->
+            <div class="filter-dropdown-container">
+                <button class="filter-dropdown-btn" onclick={toggleFilterMenu}>
+                    <span class="filter-label">{filterLabel}</span>
+                    <lightning-icon icon-name="utility:chevrondown" size="x-small" class="btn-icon-color"></lightning-icon>
+                </button>
+                <template if:true={showFilterMenu}>
+                    <div class="filter-dropdown-menu">
+                        <button class="dropdown-item" data-filter="all" onclick={handleFilterChange}>Tous les statuts</button>
+                        <button class="dropdown-item" data-filter="not_submitted" onclick={handleFilterChange}>À soumissionner</button>
+                        <button class="dropdown-item" data-filter="submitted" onclick={handleFilterChange}>Déjà soumis</button>
+                    </div>
+                </template>
+            </div>
+
+            <!-- Category Dropdown -->
+            <div class="filter-dropdown-container">
+                <button class="filter-dropdown-btn" onclick={toggleCategoryMenu}>
+                    <span class="filter-label">{categoryLabel}</span>
+                    <lightning-icon icon-name="utility:chevrondown" size="x-small" class="btn-icon-color"></lightning-icon>
+                </button>
+                <template if:true={showCategoryMenu}>
+                    <div class="filter-dropdown-menu">
+                        <button class="dropdown-item" data-filter="all" onclick={handleCategoryChange}>Toutes les catégories</button>
+                        <button class="dropdown-item" data-filter="Produits de marché" onclick={handleCategoryChange}>📦 Produits de marché</button>
+                        <button class="dropdown-item" data-filter="Systèmes d'informations" onclick={handleCategoryChange}>🖥️ Systèmes d'informations</button>
+                        <button class="dropdown-item" data-filter="Service et ouvrage" onclick={handleCategoryChange}>🏗️ Service et ouvrage</button>
+                    </div>
+                </template>
+            </div>
+
+            <!-- Date Dropdown -->
+            <div class="filter-dropdown-container">
+                <button class="filter-dropdown-btn" onclick={toggleDateMenu}>
+                    <span class="filter-label">{dateLabel}</span>
+                    <lightning-icon icon-name="utility:chevrondown" size="x-small" class="btn-icon-color"></lightning-icon>
+                </button>
+                <template if:true={showDateMenu}>
+                    <div class="filter-dropdown-menu">
+                        <button class="dropdown-item" data-filter="closest" onclick={handleDateChange}>Proche échéance</button>
+                        <button class="dropdown-item" data-filter="farthest" onclick={handleDateChange}>Plus loin</button>
+                    </div>
+                </template>
+            </div>
+
+            <div class="results-count">
+                <strong>{tendersCount}</strong> résultats
+            </div>
+        </div>
+
+        <!-- Cards Grid -->
+        <div class="cards-grid">
+            <template if:true={paginatedTenders}>
+                <template for:each={paginatedTenders} for:item="ao">
+                    <div key={ao.tenderRecord.Id} class={ao.cardClass}>
+
+                        <!-- Card Header: Ref + Badges -->
+                        <div class="ao-card-header">
+                            <span class="ao-ref">{ao.tenderRecord.RecordType.Name}</span>
+                            <div class="badge-group">
+                                <!-- Nouveau -->
+                                <template if:true={ao.isNew}>
+                                    <span class="badge badge-new">🆕 Nouveau</span>
+                                </template>
+                                <!-- Statut deadline -->
+                                <template if:true={ao.isClosed}>
+                                    <span class="badge badge-closed">🔒 Clôturé</span>
+                                </template>
+                                <template if:false={ao.isClosed}>
+                                    <template if:true={ao.isUrgent}>
+                                        <span class="badge badge-urgent">🔴 Urgent</span>
+                                    </template>
+                                    <template if:false={ao.isUrgent}>
+                                        <template if:true={ao.isSoon}>
+                                            <span class="badge badge-soon">🟡 Bientôt clôturé</span>
+                                        </template>
+                                        <template if:false={ao.isSoon}>
+                                            <template if:true={ao.isSubmitted}>
+                                                <span class="badge badge-submitted">✔ Soumis</span>
+                                            </template>
+                                            <template if:false={ao.isSubmitted}>
+                                                <span class="badge badge-open">🟢 Ouvert</span>
+                                            </template>
+                                        </template>
+                                    </template>
+                                </template>
+                            </div>
+                        </div>
+
+                        <!-- Title -->
+                        <h2 class="ao-title">{ao.tenderRecord.Name}</h2>
+
+                        <!-- Description -->
+                        <div class="ao-desc">
+                            <lightning-formatted-rich-text value={ao.tenderRecord.Description__c}></lightning-formatted-rich-text>
+                        </div>
+
+                        <!-- Meta row -->
+                        <div class="ao-meta">
+                            <template if:true={ao.tenderRecord.Category__c}>
+                                <span class="meta-item">
+                                    <span>{ao.categoryEmoji}</span>
+                                    {ao.tenderRecord.Category__c}
+                                </span>
+                            </template>
+                        </div>
+
+                        <!-- Deadline Box -->
+                        <div class={ao.deadlineBoxClass}>
+                            <div>
+                                <div class="deadline-label">DATE LIMITE</div>
+                                <div class="deadline-value">
+                                    <c-atlanta-date-display value={ao.tenderRecord.Date_Limite_Reponse__c}></c-atlanta-date-display>
+                                </div>
+                            </div>
+                            <span class={ao.countdownClass}>{ao.deadlineCountdown}</span>
+                        </div>
+
+                        <!-- Card Footer -->
+                        <div class="ao-card-footer">
+                            <template if:true={ao.tenderRecord.Category__c}>
+                                <span class="footer-type">{ao.categoryEmoji} {ao.tenderRecord.Category__c}</span>
+                            </template>
+                            <div class="footer-actions">
+                                <template if:true={ao.isSubmitted}>
+                                    <button class="btn-submitted-action" data-subid={ao.submissionId} onclick={handleGoToSubmission}>
+                                        ✔ Ma soumission
+                                    </button>
+                                </template>
+                                <template if:false={ao.isClosed}>
+                                    <template if:false={ao.isSubmitted}>
+                                        <button class="btn-submit" data-id={ao.tenderRecord.Id} onclick={handleNavigateToAO}>
+                                            Voir détails →
+                                        </button>
+                                    </template>
+                                </template>
+                                <template if:true={ao.isClosed}>
+                                    <span class="btn-closed">🔒 Clôturé</span>
+                                </template>
+                            </div>
+                        </div>
+
+                    </div>
+                </template>
+            </template>
+
+            <!-- No Results -->
+            <template if:true={isEmpty}>
+                <div class="no-results-card">
+                    <lightning-icon icon-name="utility:search" size="large" class="no-results-icon"></lightning-icon>
+                    <p class="no-results-text">Aucun avis d'appel d'offres trouvé.</p>
+                    <p class="no-results-sub">Essayez de modifier vos critères de recherche ou de filtre.</p>
+                </div>
+            </template>
+
+            <template if:true={error}>
+                <div class="error-card">
+                    <lightning-icon icon-name="utility:error" size="medium" class="error-icon"></lightning-icon>
+                    <p>Une erreur est survenue lors du chargement des avis.</p>
+                </div>
+            </template>
+        </div>
+
+        <template if:true={hasPagination}>
+            <div class="pagination-bar">
+                <div class="pagination-info">
+                    Affichage <strong>{startItem}</strong>-<strong>{endItem}</strong> sur <strong>{tendersCount}</strong>
+                </div>
+                <div class="pagination-actions">
+                    <button class="btn-page" onclick={handlePrevPage} disabled={isPrevDisabled}>← Précédent</button>
+                    <span class="page-indicator">Page {currentPage} / {totalPages}</span>
+                    <button class="btn-page" onclick={handleNextPage} disabled={isNextDisabled}>Suivant →</button>
+                </div>
+            </div>
+        </template>
+
+    </div>
+</template>

@@ -1,0 +1,129 @@
+<template>
+    <div class="main-container">
+        <!-- HEADER RÉCAPITULATIF -->
+        <div class="recap-header">
+            <div class="header-icon">
+                <lightning-icon icon-name="utility:fulfillment_order" size="medium" variant="inverse"></lightning-icon>
+            </div>
+            <div class="header-text">
+                <h1>Récapitulatif de la livraison</h1>
+                <p>Vérifiez les quantités avant la validation finale du bon de livraison.</p>
+            </div>
+        </div>
+
+        <div class="content-grid">
+            <!-- SECTION 1 : ARTICLES À LIVRER (LIVRAISON DU JOUR) -->
+            <div class="card-section">
+                <div class="section-title success">
+                    <div class="icon-circle slds-m-right_small">
+                        <lightning-icon icon-name="utility:success" size="x-small" variant="inverse"></lightning-icon>
+                    </div>
+                    <h2>Détails de la livraison du jour</h2>
+                </div>
+                
+                <template if:true={hasDeliveredItems}>
+                    <div class="table-wrapper">
+                        <table class="modern-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 40%;">Produit</th>
+                                    <th class="slds-text-align_center">Demande initiale</th>
+                                    <th class="slds-text-align_center">Livré ce jour</th>
+                                    <th class="slds-text-align_center">Solde restant</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template for:each={formattedDeliveredItems} for:item="item">
+                                    <tr key={item.lineId}>
+                                        <td>
+                                            <div class="product-cell">
+                                                <img if:true={item.photoUrl} src={item.photoUrl} class="mini-thumb">
+                                                <div class="product-info">
+                                                    <span class="p-name">{item.productName}</span>
+                                                    <span class="p-brand">{item.brand}</span>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="slds-text-align_center">
+                                            <span class="qty-label">{item.initialQty}</span>
+                                        </td>
+                                        <td class="slds-text-align_center">
+                                            <span class="qty-badge success">{item.deliveredNow}</span>
+                                        </td>
+                                        <td class="slds-text-align_center">
+                                            <span class={item.remainingClass}>
+                                                {item.remainingAfter}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+                </template>
+                <template if:false={hasDeliveredItems}>
+                    <div class="empty-state">
+                        <p>Aucun article ne sera livré lors de cette étape.</p>
+                    </div>
+                </template>
+            </div>
+
+            <!-- SECTION 2 : ARTICLES EN ATTENTE (RELIQUATS / HORS STOCK) -->
+            <template if:true={hasMissingItems}>
+                <div class="card-section slds-m-top_large">
+                    <div class="section-title warning">
+                        <lightning-icon icon-name="utility:clock" size="x-small" variant="warning" class="slds-m-right_small"></lightning-icon>
+                        <h2>Articles en attente (Reliquats)</h2>
+                    </div>
+                    <p class="section-desc">Ces articles n'ont pas pu être livrés totalement et seront reportés.</p>
+
+                    <div class="table-wrapper">
+                        <table class="modern-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 40%;">Produit</th>
+                                    <th class="slds-text-align_center">Quantité en attente</th>
+                                    <th class="slds-text-align_center">État du stock</th>
+                                    <th class="slds-text-align_right">Motif</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template for:each={formattedMissingItems} for:item="item">
+                                    <tr key={item.lineId}>
+                                        <td>
+                                            <div class="product-cell">
+                                                <div class="product-info">
+                                                    <span class="p-name">{item.productName}</span>
+                                                    <span class="p-brand">{item.brand}</span>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="slds-text-align_center">
+                                            <span class="qty-badge warning">{item.missingQty}</span>
+                                        </td>
+                                        <td class="slds-text-align_center">
+                                            <span class="stock-info">{item.stockStatus}</span>
+                                        </td>
+                                        <td class="slds-text-align_right">
+                                            <span class="reason-tag">{item.reason}</span>
+                                        </td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </template>
+        </div>
+
+        <!-- FOOTER INFO -->
+        <template if:true={hasDeliveredItems}>
+            <div class="recap-footer">
+                <div class="info-banner">
+                    <lightning-icon icon-name="utility:info" size="xx-small" class="slds-m-right_small"></lightning-icon>
+                    <span>En cliquant sur <strong>Suivant</strong>, le système générera le Bon de Livraison et mettra à jour les stocks.</span>
+                </div>
+            </div>
+        </template>
+    </div>
+</template>

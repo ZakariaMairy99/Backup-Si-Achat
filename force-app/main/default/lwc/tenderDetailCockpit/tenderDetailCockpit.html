@@ -1,0 +1,323 @@
+﻿<template>
+    <div class="cockpit-container">
+
+        <!-- Loading Spinner -->
+        <template if:true={isLoading}>
+            <div class="spinner-wrapper">
+                <lightning-spinner alternative-text="Chargement..." size="medium"></lightning-spinner>
+            </div>
+        </template>
+
+        <template if:true={tender}>
+
+            <!-- ── HERO HEADER — Option B compacte ── -->
+            <header class="hero">
+
+                <!-- Ligne 1 : Référence + Badges -->
+                <div class="hero-top">
+                    <span class="hero-ref">{tender.Name}</span>
+                    <span class="hero-sep">—</span>
+                    <span class="badge badge-type">{badgeLabel}</span>
+                    <template if:true={tender.Category__c}>
+                        <span class="badge badge-sector">{tender.Category__c}</span>
+                    </template>
+                    <template if:true={tender.Status__c}>
+                        <span class="badge badge-status">
+                            <svg class="icon-inline" viewBox="0 0 16 16" aria-hidden="true">
+                                <circle cx="8" cy="8" r="6.2"></circle>
+                                <path d="M5 8.2L7 10.2L11 6.2"></path>
+                            </svg>
+                            {tender.Status__c}
+                        </span>
+                    </template>
+                </div>
+
+                <!-- Ligne 2 : Titre + Countdown + CTA -->
+                <div class="hero-bottom">
+                    <div class="hero-heading">
+                        <h1 class="hero-title">{tender.Name}</h1>
+                        <template if:true={heroSubtitle}>
+                            <p class="hero-subtitle">{heroSubtitle}</p>
+                        </template>
+                    </div>
+
+                    <div class="hero-right">
+                        <div class="hero-countdown">
+                            <div class="countdown-label">
+                                <svg class="icon-inline" viewBox="0 0 16 16" aria-hidden="true">
+                                    <circle cx="8" cy="8" r="6.2"></circle>
+                                    <path d="M8 4.8V8L10.2 9.7"></path>
+                                </svg>
+                                Temps restant pour soumission
+                            </div>
+                            <div class={countdownClass}>{countdownDisplay}</div>
+                        </div>
+
+                        <template if:true={showInvitationActions}>
+                            <div class="invitation-actions">
+                                <button class="btn-invitation btn-accept" onclick={handleAcceptInvitation}>Accepter l'invitation</button>
+                                <button class="btn-invitation btn-decline" onclick={handleDeclineInvitation}>Refuser</button>
+                            </div>
+                        </template>
+
+                        <template if:true={isRestrictedTender}>
+                            <div class="invitation-status-chip">{invitationStatusLabel}</div>
+                        </template>
+
+                        <template if:true={showParticipateButton}>
+                            <lightning-button
+                                variant={participateBtnVariant}
+                                label={participateBtnLabel}
+                                onclick={handleParticipate}
+                                class="participate-btn"
+                                icon-name={participateBtnIcon}>
+                            </lightning-button>
+                        </template>
+                    </div>
+                </div>
+
+            </header>
+
+            <!-- ── MAIN GRID ── -->
+            <div class="main-grid">
+
+                <!-- ── LEFT COLUMN ── -->
+                <div class="left-col">
+
+                    <!-- Description -->
+                    <div class="section-card slds-p-around_large slds-m-bottom_medium">
+                        <div class="card-title">
+                            <div class="card-title-icon" aria-hidden="true">
+                                <svg class="icon-title" viewBox="0 0 20 20">
+                                    <rect x="4" y="3" width="12" height="14" rx="2"></rect>
+                                    <path d="M7 7.2H13M7 10H13M7 12.8H11"></path>
+                                </svg>
+                            </div>
+                            Description du besoin
+                        </div>
+                        <div class="desc-section">
+                            <div class="desc-label">Objectif &amp; Contexte</div>
+                            <div class="desc-text">
+                                <lightning-formatted-rich-text value={tender.Description__c}></lightning-formatted-rich-text>
+                            </div>
+                        </div>
+                        <template if:true={tender.Category__c}>
+                            <div class="desc-section">
+                                <div class="desc-label">Domaine / Catégorie</div>
+                                <span class="category-pill">{tender.Category__c}</span>
+                            </div>
+                        </template>
+                    </div>
+
+                    <!-- Dates clés -->
+                    <div class="section-card slds-p-around_large slds-m-bottom_medium">
+                        <div class="card-title">
+                            <div class="card-title-icon" aria-hidden="true">
+                                <svg class="icon-title" viewBox="0 0 20 20">
+                                    <rect x="3" y="4" width="14" height="13" rx="2"></rect>
+                                    <path d="M6 2.8V5.8M14 2.8V5.8M3 8.3H17"></path>
+                                </svg>
+                            </div>
+                            Dates importantes
+                        </div>
+                        <div class="dates-grid">
+                            <div class="date-item closing">
+                                <div class="date-item-label">
+                                    <svg class="icon-inline" viewBox="0 0 16 16" aria-hidden="true">
+                                        <circle cx="8" cy="8" r="6.2"></circle>
+                                        <path d="M8 4.8V8L10.2 9.7"></path>
+                                    </svg>
+                                    Clôture
+                                </div>
+                                <div class="date-item-value">{formattedDeadlineDate}</div>
+                            </div>
+                            <template if:true={isParticipated}>
+                                <div class="date-item">
+                                    <div class="date-item-label">
+                                        <svg class="icon-inline" viewBox="0 0 16 16" aria-hidden="true">
+                                            <circle cx="8" cy="8" r="6.2"></circle>
+                                            <path d="M5 8.2L7 10.2L11 6.2"></path>
+                                        </svg>
+                                        Soumis le
+                                    </div>
+                                    <div class="date-item-value">{formattedSubmissionDate}</div>
+                                </div>
+                            </template>
+                        </div>
+                        <div class="info-tag">
+                            <svg class="icon-inline" viewBox="0 0 16 16" aria-hidden="true">
+                                <path d="M8 2L14 13H2L8 2Z"></path>
+                                <path d="M8 6.1V9.4M8 11.4V11.9"></path>
+                            </svg>
+                            Le dépôt des offres après la date limite ne sera pas accepté
+                        </div>
+                    </div>
+
+                    <!-- CTA Bottom -->
+                    <div class="cta-bottom">
+                        <div class="cta-bottom-text">
+                            <h3>Vous souhaitez participer à cet appel d'offres ?</h3>
+                            <p>Déposez votre soumission avant la date limite de réponse</p>
+                        </div>
+                        <div class="cta-bottom-actions">
+                            <template if:true={showInvitationActions}>
+                                <div class="invitation-actions invitation-actions-bottom">
+                                    <button class="btn-invitation btn-accept" onclick={handleAcceptInvitation}>Accepter l'invitation</button>
+                                    <button class="btn-invitation btn-decline" onclick={handleDeclineInvitation}>Refuser</button>
+                                </div>
+                            </template>
+
+                            <template if:true={invitationDeclined}>
+                                <div class="invitation-blocked-msg">Participation bloquée: invitation refusée.</div>
+                            </template>
+
+                            <template if:true={showParticipateButton}>
+                                <lightning-button
+                                    variant={participateBtnVariant}
+                                    label={participateBtnLabel}
+                                    onclick={handleParticipate}
+                                    class="participate-btn"
+                                    icon-name={participateBtnIcon}>
+                                </lightning-button>
+                            </template>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- ── RIGHT SIDEBAR ── -->
+                <div class="sidebar">
+
+                    <!-- Statut AO -->
+                    <div class="sidebar-card slds-m-bottom_medium">
+                        <div class="sidebar-header">
+                            <div class="sidebar-header-title">Appel d'offres</div>
+                            <div class="sidebar-header-value">{tender.Name}</div>
+                        </div>
+                        <div class="sidebar-rows">
+                            <div class="sidebar-row">
+                                <div class="sidebar-row-label">Statut</div>
+                                <div class="sidebar-row-value">
+                                    <span class="status-pill open">{tender.Status__c}</span>
+                                </div>
+                            </div>
+                            <div class="sidebar-row">
+                                <div class="sidebar-row-label">Date limite</div>
+                                <div class="sidebar-row-value warn">{formattedDeadlineDate}</div>
+                            </div>
+                            <div class="sidebar-row">
+                                <div class="sidebar-row-label">Type</div>
+                                <div class="sidebar-row-value">{badgeLabel}</div>
+                            </div>
+                            <template if:true={tender.Category__c}>
+                                <div class="sidebar-row">
+                                    <div class="sidebar-row-label">Catégorie</div>
+                                    <div class="sidebar-row-value green">{tender.Category__c}</div>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+
+                    <!-- Caution Provisoire -->
+                    <template if:true={tender.Montant_Caution_Provisoire__c}>
+                        <div class="caution-card slds-m-bottom_medium">
+                            <div class="caution-label">
+                                <svg class="icon-inline" viewBox="0 0 16 16" aria-hidden="true">
+                                    <circle cx="8" cy="8" r="6.2"></circle>
+                                    <path d="M8 4.6V11.4M10.2 6.3C10.2 5.5 9.4 4.9 8 4.9C6.6 4.9 5.8 5.5 5.8 6.3C5.8 7.1 6.6 7.6 8 7.6C9.4 7.6 10.2 8.2 10.2 9C10.2 9.8 9.4 10.4 8 10.4C6.6 10.4 5.8 9.8 5.8 9"></path>
+                                </svg>
+                                Caution provisoire
+                            </div>
+                            <div class="caution-amount">
+                                <lightning-formatted-number
+                                    value={tender.Montant_Caution_Provisoire__c}
+                                    format-style="currency"
+                                    currency-code="MAD">
+                                </lightning-formatted-number>
+                            </div>
+                            <div class="caution-note">
+                                À déposer sous forme de chèque certifié ou virement bancaire avant la date limite.
+                            </div>
+                        </div>
+                    </template>
+
+                    <!-- Documents DCE -->
+                    <div class="sidebar-card">
+                        <div class="doc-header">
+                            <span class="doc-header-icon" aria-hidden="true">
+                                <svg class="icon-title" viewBox="0 0 20 20">
+                                    <path d="M2.8 6.2H8L9.5 8H17.2V15.6C17.2 16.3 16.6 16.9 15.9 16.9H4.1C3.4 16.9 2.8 16.3 2.8 15.6V6.2Z"></path>
+                                </svg>
+                            </span>
+                            Documents 
+                        </div>
+
+                        <template if:true={files.length}>
+                            <div class="doc-list">
+                                <template for:each={files} for:item="file">
+                                    <div key={file.ContentDocumentId} class="doc-item">
+                                        <div class="doc-icon-wrap">
+                                            <lightning-icon
+                                                icon-name={file.iconName}
+                                                size="small"
+                                                class="file-icon">
+                                            </lightning-icon>
+                                        </div>
+                                        <div class="doc-meta">
+                                            <div class="doc-name" title={file.Title}>{file.Title}</div>
+                                            <div class="doc-size">{file.FileExtension} · {file.formattedSize}</div>
+                                        </div>
+                                        <div class="doc-actions">
+                                            <button
+                                                class="doc-action-btn"
+                                                title="Visualiser"
+                                                data-id={file.ContentDocumentId}
+                                                onclick={handlePreview}>
+                                                <svg class="icon-btn" viewBox="0 0 16 16" aria-hidden="true">
+                                                    <path d="M1.7 8C2.9 5.8 5.2 4.3 8 4.3C10.8 4.3 13.1 5.8 14.3 8C13.1 10.2 10.8 11.7 8 11.7C5.2 11.7 2.9 10.2 1.7 8Z"></path>
+                                                    <circle cx="8" cy="8" r="2.1"></circle>
+                                                </svg>
+                                            </button>
+                                            <button
+                                                class="doc-action-btn"
+                                                title="Télécharger"
+                                                data-id={file.ContentDocumentId}
+                                                onclick={handleDownload}>
+                                                <svg class="icon-btn" viewBox="0 0 16 16" aria-hidden="true">
+                                                    <path d="M8 2.4V9.3M5.4 6.8L8 9.5L10.6 6.8M2.5 12.4H13.5"></path>
+                                                </svg>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+                        </template>
+
+                        <template if:false={files.length}>
+                            <div class="doc-empty">
+                                Aucun document public disponible pour cet AO.
+                            </div>
+                        </template>
+                    </div>
+
+                </div>
+                <!-- end sidebar -->
+
+            </div>
+            <!-- end main-grid -->
+
+        </template>
+
+        <!-- Erreur -->
+        <template if:true={error}>
+            <div class="error-state">
+                <svg class="icon-inline" viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="M8 2L14 13H2L8 2Z"></path>
+                    <path d="M8 6.1V9.4M8 11.4V11.9"></path>
+                </svg>
+                Une erreur est survenue lors du chargement des détails.
+            </div>
+        </template>
+
+    </div>
+</template>

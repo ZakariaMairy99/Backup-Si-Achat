@@ -1,0 +1,56 @@
+<!--
+  @description       : 
+  @author            : ChangeMeIn@UserSettingsUnder.SFDoc
+  @group             : 
+  @last modified on  : 09-11-2024
+  @last modified by  : ChangeMeIn@UserSettingsUnder.SFDoc
+-->
+<aura:component controller="UploadFileController" implements="force:appHostable,flexipage:availableForAllPageTypes,lightning:availableForFlowScreens,flexipage:availableForRecordHome,force:hasRecordId,forceCommunity:availableForAllPageTypes,force:lightningQuickAction" access="global" >
+
+    <!-- START Attributes-->
+    <aura:attribute name="loading" type="Boolean" default="false"/>
+    <aura:attribute name="recordId" type="String"/>
+    <aura:attribute name="sObjectName" type="String"/>
+    <aura:attribute name="fileLabel" type="String"/>
+      <aura:attribute name="listCDI" type="List"/>
+    <aura:attribute name="parent" type="Aura.Component"/>
+       
+    
+    <aura:attribute name="file" type="WR008_UploadFileWrapper"/>
+
+    <!--START view-->
+    <!--disabled={!v.file.alreadyUploaded}-->
+    <div class="blocs">
+        <div class="cln1">
+            <lightning:fileUpload aura:id="fileId"
+                                 type="file" 
+                                  name="file"
+                                  label="{!v.file.fileLabel}"
+                                  multiple="true"
+                                  disabled="{!v.file.alreadyUploaded}"
+                                  title="{!v.file.fileLabel}"
+                                  recordId="{!v.recordId}" 
+                                  onuploadfinished="{!c.fileUploadFinish}"/>
+        </div>
+        <div class="cln2">
+            <aura:if isTrue="{!v.loading}">
+                <lightning:dynamicIcon type="eq" option="play" alternativeText="chargement en cours"/>
+                <aura:set attribute="else">
+                    <aura:if isTrue="{! and(v.file.alreadyUploaded, not(v.loading) )}">
+                        <lightning:icon size="x-small" iconName="action:approval" alternativeText="Approved" title="Approved" />
+                        <aura:set attribute="else">
+                            <lightning:icon size="x-small" iconName="action:close" alternativeText="Approved" title="Approved" />
+                        </aura:set>
+                    </aura:if>
+                </aura:set>
+            </aura:if>
+        </div>
+        <aura:if isTrue="{!v.file.alreadyUploaded}">
+            <div class="cln3">
+                <a class="fileLink" onclick="{!c.previewFile}"><img src="{!$Resource.previewIcon}" alt="aperçu" title="aperçu"/></a>
+                <!-- <lightning:icon iconName="action:preview" alt="aperçu" title="aperçu" onclick="{!c.previewFile}"/> -->
+            </div>
+        </aura:if>
+    </div> 
+    <!--END view-->
+</aura:component>

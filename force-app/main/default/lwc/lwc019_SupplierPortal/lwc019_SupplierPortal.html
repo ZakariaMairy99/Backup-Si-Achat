@@ -1,0 +1,149 @@
+<template>
+    <div class="portal-container">
+        <template if:false={isLoading}>
+            <!-- HEADER -->
+            <header class="portal-header">
+                <div class="header-content">
+                    <div class="logo-section">
+                        <div class="portal-logo">📋</div>
+                        <div class="header-title">
+                            <h1>Espace Fournisseur</h1>
+                            <p>Gerez vos invitations et telechargez vos devis</p>
+                        </div>
+                    </div>
+                    <template if:true={supplierInfo}>
+                        <div class="supplier-info">
+                            <div class="info-item">
+                                <span class="label">Fournisseur:</span>
+                                <span class="value">{supplierInfo.Name}</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">Email:</span>
+                                <span class="value">{supplierInfo.EmailPrincipale__c}</span>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </header>
+
+            <!-- MAIN CONTENT -->
+            <div class="portal-content">
+                <template if:true={invitations.length}>
+                    <div class="invitations-section">
+                        <h2 class="section-title">Mes Invitations ({invitations.length})</h2>
+                        <div class="invitations-list">
+                            <template for:each={invitations} for:item="inv">
+                                <div key={inv.invitationId} class="invitation-card">
+                                    <div class="card-header">
+                                        <div class="card-header-left">
+                                            <div class="invitation-icon">
+                                                <span>📄</span>
+                                            </div>
+                                            <div class="invitation-info">
+                                                <h3 class="invitation-title">{inv.demandeNumber}</h3>
+                                                <p class="invitation-description">{inv.demandeDescription}</p>
+                                                <div class="invitation-meta">
+                                                    <span class="meta-item">Date: {inv.inviteDate}</span>
+                                                    <span class={inv.statusClass} data-status={inv.status}>
+                                                        Statut: {inv.statusLabel}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <button class={inv.expandBtnClass}
+                                                data-id={inv.invitationId} 
+                                                onclick={handleToggleExpand}
+                                                title="Developpez pour plus de details">
+                                            ▼
+                                        </button>
+                                    </div>
+
+                                    <template if:true={inv.isExpanded}>
+                                        <div class="card-body">
+                                            <!-- DOCUMENTS -->
+                                            <div class="section-documents">
+                                                <h4>Devis Telecharges ({inv.documentCount})</h4>
+                                                <template if:true={inv.hasDocuments}>
+                                                    <ul class="doc-list">
+                                                        <template for:each={inv.uploadedDocuments} for:item="doc">
+                                                            <li key={doc.contentDocumentId} class="doc-item">
+                                                                <span class="doc-icon">📎</span>
+                                                                <a href={doc.downloadUrl} target="_blank" rel="noopener noreferrer" class="doc-link">
+                                                                    {doc.title}
+                                                                </a>
+                                                                <span class="doc-type">{doc.fileType}</span>
+                                                            </li>
+                                                        </template>
+                                                    </ul>
+                                                </template>
+                                                <template if:false={inv.hasDocuments}>
+                                                    <p class="no-docs">Aucun devis telecharge pour cette invitation.</p>
+                                                </template>
+                                            </div>
+
+                                            <!-- UPLOAD SECTION -->
+                                            <div class="section-upload">
+                                                <h4>Telecharger un Devis</h4>
+                                                <div class="upload-area">
+                                                    <input type="file" 
+                                                           class="file-input" 
+                                                           data-id={inv.invitationId}
+                                                           onchange={handleFileChange}
+                                                           accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx"
+                                                           style="display: none;">
+                                                    <button class={inv.uploadBtnClass}
+                                                            data-id={inv.invitationId}
+                                                            onclick={handleUploadClick}
+                                                            disabled={inv.isUploading}>
+                                                        <template if:true={inv.isUploading}>
+                                                            ⏳ Telechargement...
+                                                        </template>
+                                                        <template if:false={inv.isUploading}>
+                                                            📤 Selectionner un fichier
+                                                        </template>
+                                                    </button>
+                                                    <p class="upload-hint">Formats acceptes: PDF, DOC, DOCX, XLS, XLSX, PPT, PPTX</p>
+                                                </div>
+                                            </div>
+
+                                            <!-- ACTIONS -->
+                                            <div class="card-actions">
+                                                <button class="btn btn-accept" 
+                                                        data-id={inv.invitationId}
+                                                        onclick={handleAccept}
+                                                        disabled={inv.acceptDisabled}>
+                                                    ✓ Accepter
+                                                </button>
+                                                <button class="btn btn-refuse" 
+                                                        data-id={inv.invitationId}
+                                                        onclick={handleRefuse}
+                                                        disabled={inv.refuseDisabled}>
+                                                    ✗ Refuser
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </template>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+
+                <template if:false={invitations.length}>
+                    <div class="empty-state">
+                        <div class="empty-icon">📭</div>
+                        <h2>Aucune invitation</h2>
+                        <p>Vous n'avez actuellement aucune invitation.</p>
+                    </div>
+                </template>
+            </div>
+        </template>
+
+        <template if:true={isLoading}>
+            <div class="loading-state">
+                <div class="spinner"></div>
+                <p>Chargement...</p>
+            </div>
+        </template>
+    </div>
+</template>

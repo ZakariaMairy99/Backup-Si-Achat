@@ -1,0 +1,400 @@
+<template>
+    <div class="main-container">
+
+        <!-- ── BACK BUTTON ── -->
+        <div class="navigation-header">
+            <button class="back-button" onclick={handleBack}>
+                <lightning-icon icon-name="utility:chevronleft" size="x-small" class="back-icon"></lightning-icon>
+                Retour à la liste
+            </button>
+        </div>
+
+        <template if:true={isLoading}>
+            <div class="loading-wrap">
+                <lightning-spinner alternative-text="Chargement..." size="medium" variant="brand"></lightning-spinner>
+            </div>
+        </template>
+
+        <template if:true={orderForm}>
+
+            <!-- ── HERO ── -->
+            <div class="hero">
+                <div class="hero-left">
+                    <div class="hero-badge-row">
+                        <div class="hero-bc-badge">BC</div>
+                        <div>
+                            <h1 class="hero-title">{orderForm.Name}</h1>
+                            <p class="hero-subtitle">Bon de Commande — Portail Fournisseur Bel</p>
+                        </div>
+                        <span class={orderForm.statusBadgeClass}>{orderForm.Status__c}</span>
+                    </div>
+                    <div class="hero-meta">
+                        <div class="hero-meta-item">
+                            <span class="hero-meta-label">Date de création</span>
+                            <span class="hero-meta-value">
+                                <c-atlanta-date-display value={orderForm.CreatedDate}></c-atlanta-date-display>
+                            </span>
+                        </div>
+                        <div class="hero-meta-sep"></div>
+                        <div class="hero-meta-item">
+                            <span class="hero-meta-label">Montant TTC</span>
+                            <span class="hero-meta-value">
+                                <lightning-formatted-number value={orderForm.TotalCostTTC__c} format-style="currency" currency-code="MAD"></lightning-formatted-number>
+                            </span>
+                        </div>
+                        <div class="hero-meta-sep"></div>
+                        <div class="hero-meta-item">
+                            <span class="hero-meta-label">Reste à facturer</span>
+                            <span class="hero-meta-value">
+                                <lightning-formatted-number value={orderForm.TotalTTCAmountNotInvoiced__c} format-style="currency" currency-code="MAD"></lightning-formatted-number>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div class="hero-actions">
+                    <button class="btn-hero-pdf" onclick={handleDownloadBCPdf}>
+                        <lightning-icon icon-name="utility:download" size="x-small" alternative-text="PDF" class="btn-icon-dark"></lightning-icon>
+                        Télécharger BC PDF
+                    </button>
+                    <button class="btn-hero-invoice" onclick={handleOpenInvoiceModal}>
+                        <lightning-icon icon-name="utility:add" size="x-small" alternative-text="Facture" class="btn-icon-white"></lightning-icon>
+                        Ajouter une facture
+                    </button>
+                </div>
+            </div>
+
+            <!-- ── FINANCIAL CARDS ── -->
+            <div class="fin-grid">
+                <div class="fin-card">
+                    <div class="fin-label">Montant HT</div>
+                    <div class="fin-value">
+                        <lightning-formatted-number value={orderForm.TotalCostHT__c} format-style="currency" currency-code="MAD"></lightning-formatted-number>
+                    </div>
+                    <div class="fin-sub">Hors Taxe</div>
+                </div>
+                <div class="fin-card">
+                    <div class="fin-label">TVA</div>
+                    <div class="fin-value">
+                        <lightning-formatted-number value={orderForm.TotalCostVAT__c} format-style="currency" currency-code="MAD"></lightning-formatted-number>
+                    </div>
+                    <div class="fin-sub">Taxe sur valeur ajoutée</div>
+                </div>
+                <div class="fin-card fin-accent">
+                    <div class="fin-label">Total TTC</div>
+                    <div class="fin-value">
+                        <lightning-formatted-number value={orderForm.TotalCostTTC__c} format-style="currency" currency-code="MAD"></lightning-formatted-number>
+                    </div>
+                    <div class="fin-sub">Toutes Taxes Comprises</div>
+                </div>
+            </div>
+
+            <!-- ── PROGRESS ── -->
+            <div class="progress-card">
+                <div class="progress-header">
+                    <span class="progress-title">Progression de facturation</span>
+                    <span class="progress-pct">{orderForm.invoicingProgress}%</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" style={orderForm.progressStyle}></div>
+                </div>
+                <div class="progress-legend">
+                    <div class="prog-leg-item">
+                        <div class="prog-dot prog-dot--invoiced"></div>
+                        Facturé :&nbsp;<strong><lightning-formatted-number value={orderForm.TotalTTCAmountInvoiced__c} format-style="currency" currency-code="MAD"></lightning-formatted-number></strong>
+                    </div>
+                    <div class="prog-leg-item">
+                        <div class="prog-dot prog-dot--remaining"></div>
+                        Reste :&nbsp;<strong><lightning-formatted-number value={orderForm.TotalTTCAmountNotInvoiced__c} format-style="currency" currency-code="MAD"></lightning-formatted-number></strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── TABS ── -->
+            <div class="tabs-wrapper">
+                <lightning-tabset class="bel-tabset">
+
+                    <lightning-tab label="📋  Détails" value="details">
+                        <div class="tab-body">
+                            <div class="section-title">Informations générales</div>
+                            <div class="info-grid">
+                                <div class="info-item">
+                                    <span class="info-label">Numéro BC</span>
+                                    <span class="info-value">{orderForm.Name}</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Statut</span>
+                                    <span class="info-value">{orderForm.Status__c}</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Date de création</span>
+                                    <span class="info-value">
+                                        <c-atlanta-date-display value={orderForm.CreatedDate}></c-atlanta-date-display>
+                                    </span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Montant TTC</span>
+                                    <span class="info-value info-value--accent">
+                                        <lightning-formatted-number value={orderForm.TotalCostTTC__c} format-style="currency" currency-code="MAD"></lightning-formatted-number>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="section-title" style="margin-top:22px;">Suivi financier</div>
+                            <div class="tracking-grid">
+                                <div class="tracking-item tracking-item--invoiced">
+                                    <span class="tracking-label">Montant TTC facturé</span>
+                                    <span class="tracking-value tracking-value--green">
+                                        <lightning-formatted-number value={orderForm.TotalTTCAmountInvoiced__c} format-style="currency" currency-code="MAD"></lightning-formatted-number>
+                                    </span>
+                                </div>
+                                <div class="tracking-item tracking-item--remaining">
+                                    <span class="tracking-label">Reste à facturer</span>
+                                    <span class="tracking-value tracking-value--orange">
+                                        <lightning-formatted-number value={orderForm.TotalTTCAmountNotInvoiced__c} format-style="currency" currency-code="MAD"></lightning-formatted-number>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </lightning-tab>
+
+                    <lightning-tab label="📎  Fichiers" value="fichiers">
+                        <div class="tab-body">
+                            <template if:true={hasFiles}>
+                                <div class="section-title">Documents associés</div>
+                                <div class="file-list">
+                                    <template for:each={files} for:item="file">
+                                        <div key={file.ContentDocumentId} class="file-row">
+                                            <div class="file-type-badge">{file.FileExtension}</div>
+                                            <div class="file-info">
+                                                <div class="file-name">{file.Title}</div>
+                                                <div class="file-meta">{file.FileExtension} • {file.formattedSize}</div>
+                                            </div>
+                                            <div class="file-actions">
+                                                <template if:true={file.pdfPreviewUrl}>
+                                                    <button class="btn-file" onclick={handlePreview} data-url={file.pdfPreviewUrl}>
+                                                        <lightning-icon icon-name="utility:preview" size="x-small" alternative-text="Aperçu" data-url={file.pdfPreviewUrl}></lightning-icon>
+                                                        Aperçu
+                                                    </button>
+                                                </template>
+                                                <template if:true={file.pdfDownloadUrl}>
+                                                    <button class="btn-file btn-file--primary" onclick={handleDownload} data-url={file.pdfDownloadUrl}>
+                                                        <lightning-icon icon-name="utility:download" size="x-small" alternative-text="Télécharger" data-url={file.pdfDownloadUrl}></lightning-icon>
+                                                        Télécharger
+                                                    </button>
+                                                </template>
+                                            </div>
+                                        </div>
+                                    </template>
+                                </div>
+                            </template>
+                            <template if:false={hasFiles}>
+                                <div class="empty-state">
+                                    <div class="empty-icon">📎</div>
+                                    <div class="empty-title">Aucun document disponible</div>
+                                    <div class="empty-sub">Les documents apparaîtront ici lorsqu'ils seront partagés par l'équipe Bel.</div>
+                                </div>
+                            </template>
+                        </div>
+                    </lightning-tab>
+
+                </lightning-tabset>
+            </div>
+
+        </template>
+
+        <template if:true={error}>
+            <div class="error-state">
+                <div class="error-icon">⚠️</div>
+                <div class="error-title">Impossible de charger ce bon de commande</div>
+                <div class="error-sub">{error}</div>
+            </div>
+        </template>
+
+    </div>
+
+    <!-- ══════════════════ AI INVOICE MODAL ══════════════════ -->
+    <template if:true={showInvoiceModal}>
+        <div class="modal-overlay">
+            <div class="modal-box">
+
+                <!-- STEP 1 — Upload -->
+                <template if:true={isStepUpload}>
+                    <div class="modal-header">
+                        <div class="modal-header-left">
+                            <div class="ai-badge">✦ IA Bel</div>
+                            <div>
+                                <h2 class="modal-title">Ajouter une facture</h2>
+                                <p class="modal-subtitle">Pour le bon de commande <strong>{orderForm.Name}</strong></p>
+                            </div>
+                        </div>
+                        <button class="modal-close" onclick={handleCloseModal}>✕</button>
+                    </div>
+                    <div class="modal-body">
+                        <template if:true={isLoading}>
+                            <lightning-spinner alternative-text="Chargement..." size="medium" variant="brand"></lightning-spinner>
+                        </template>
+
+                        <div class="upload-zone" onclick={handleUploadClick}>
+                            <div class="upload-icon">📄</div>
+                            <div class="upload-title">Déposez votre facture ici</div>
+                            <div class="upload-sub">PDF, PNG, JPG — Max 4 MB (Recommandé)</div>
+                            <div class="upload-cta">Choisir un fichier</div>
+                        </div>
+                        
+                        <!-- L'input est placé à l'extérieur de la zone cliquable pour éviter le double-déclenchement via `onclick` de la div parente -->
+                        <input type="file" class="hidden-input" onchange={handleFileSelected} accept=".pdf,.png,.jpg,.jpeg" style="display:none;" />
+                        
+                        <template if:true={selectedFileName}>
+                            <div class="file-selected-row slds-m-top_small">
+                                <div class="file-sel-icon">📎</div>
+                                <div class="file-sel-name">{selectedFileName}</div>
+                                <div class="file-sel-check">✓</div>
+                            </div>
+                        </template>
+                        
+                        <div class="ai-info-box slds-m-top_medium">
+                            <span class="ai-spark-inline">✦</span>
+                            Notre IA va analyser votre facture pour pré-remplir les données.
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn-modal-cancel" onclick={handleCloseModal}>Annuler</button>
+                    </div>
+                </template>
+
+                <!-- STEP 1.5 — Verify Scanned Data -->
+                <template if:true={isStepVerify}>
+                    <div class="modal-header">
+                        <div class="modal-header-left">
+                            <div class="ai-badge ai-badge--success">✓ IA Bel</div>
+                            <div>
+                                <h2 class="modal-title">Vérifiez les données</h2>
+                                <p class="modal-subtitle">Pour le bon de commande <strong>{orderForm.Name}</strong></p>
+                            </div>
+                        </div>
+                        <button class="modal-close" onclick={handleCloseModal}>✕</button>
+                    </div>
+                    <div class="modal-body">
+                        <lightning-layout multiple-rows>
+                            <lightning-layout-item size="6" padding="horizontal-small">
+                                <lightning-input label="N° de facture" value={invoiceData.SupplierInvoiceNumber__c} onchange={handleInvoiceFieldChange} data-field="SupplierInvoiceNumber__c"></lightning-input>
+                            </lightning-layout-item>
+                            <lightning-layout-item size="6" padding="horizontal-small">
+                                <lightning-input type="date" label="Date de facture (OCR)" value={invoiceData.InvoiceDate__c} onchange={handleInvoiceFieldChange} data-field="InvoiceDate__c"></lightning-input>
+                            </lightning-layout-item>
+                            <lightning-layout-item size="6" padding="horizontal-small">
+                                <lightning-input type="date" label="Date de dépôt (scan système)" value={invoiceData.DateDepot__c} readonly></lightning-input>
+                            </lightning-layout-item>
+                            
+                            <lightning-layout-item size="6" padding="horizontal-small">
+                                <lightning-input type="number" step="0.01" label="Montant HT" value={invoiceData.TotalAmountHT__c} onchange={handleInvoiceFieldChange} data-field="TotalAmountHT__c"></lightning-input>
+                            </lightning-layout-item>
+                            <lightning-layout-item size="6" padding="horizontal-small">
+                                <lightning-input type="number" step="0.01" label="TVA" value={invoiceData.TotalVATAmount__c} onchange={handleInvoiceFieldChange} data-field="TotalVATAmount__c"></lightning-input>
+                            </lightning-layout-item>
+        
+                            <lightning-layout-item size="12" padding="horizontal-small" class="slds-m-top_small">
+                                <lightning-input type="number" step="0.01" label="Montant TTC (Scanné)" value={invoiceData.TotalAmountTTC__c} onchange={handleInvoiceFieldChange} data-field="TotalAmountTTC__c"></lightning-input>
+                            </lightning-layout-item>
+                        </lightning-layout>
+
+                        <div class="slds-m-top_medium">
+                            <h3 class="slds-text-title_bold slds-m-bottom_x-small">Lignes produits scannées</h3>
+                            <lightning-datatable
+                                key-field="Id"
+                                data={scannedInvoiceLines}
+                                columns={scannedLineColumns}
+                                hide-checkbox-column="true">
+                            </lightning-datatable>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn-modal-cancel" onclick={handleCloseModal}>Annuler</button>
+                        <button class="btn-modal-primary" onclick={handleAnalyzeInvoice}>
+                            Valider et Envoyer
+                        </button>
+                    </div>
+                </template>
+
+                <!-- STEP 2 — Analyzing -->
+                <template if:true={isStepAnalyzing}>
+                    <div class="modal-header">
+                        <div class="modal-header-left">
+                            <div class="ai-badge ai-badge--pulse">✦ IA Bel</div>
+                            <div>
+                                <h2 class="modal-title">Analyse en cours…</h2>
+                                <p class="modal-subtitle">Traitement de votre facture</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-body modal-body--centered">
+                        <div class="thinking-ring-wrap">
+                            <div class="thinking-ring"></div>
+                            <div class="thinking-core">✦</div>
+                        </div>
+                        <div class="thinking-steps">
+                            <div class={step1Class}>📄&nbsp; Lecture du document…</div>
+                            <div class={step2Class}>🔍&nbsp; Extraction des données…</div>
+                            <div class={step3Class}>🔗&nbsp; Association au bon de commande…</div>
+                            <div class={step4Class}>✅&nbsp; Création de la facture dans Salesforce…</div>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- STEP 3 — Success -->
+                <template if:true={isStepSuccess}>
+                    <div class="modal-header">
+                        <div class="modal-header-left">
+                            <div class="ai-badge ai-badge--success">✓ IA Bel</div>
+                            <div>
+                                <h2 class="modal-title">Facture envoyée avec succès !</h2>
+                                <p class="modal-subtitle">Associée au bon de commande <strong>{orderForm.Name}</strong></p>
+                            </div>
+                        </div>
+                        <button class="modal-close" onclick={handleCloseModal}>✕</button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="success-banner">
+                            <div class="success-check-circle">✓</div>
+                            <div class="success-text">
+                                <strong>Votre facture a été créée avec succès</strong>
+                                <span>et associée au bon de commande <strong>{orderForm.Name}</strong>. Elle est maintenant en attente de validation par l'équipe Bel.</span>
+                            </div>
+                        </div>
+                        <div class="ai-summary">
+                            <div class="ai-summary-header">
+                                <span class="ai-spark-inline">✦</span> Récapitulatif généré par l'IA
+                            </div>
+                            <div class="ai-summary-grid">
+                                <div class="ai-sum-item">
+                                    <span class="ai-sum-label">Numéro de facture</span>
+                                    <span class="ai-sum-value">{createdInvoiceName}</span>
+                                </div>
+                                <div class="ai-sum-item">
+                                    <span class="ai-sum-label">Bon de commande lié</span>
+                                    <span class="ai-sum-value">{orderForm.Name}</span>
+                                </div>
+                                <div class="ai-sum-item">
+                                    <span class="ai-sum-label">Fichier traité</span>
+                                    <span class="ai-sum-value">{selectedFileName}</span>
+                                </div>
+                                <div class="ai-sum-item">
+                                    <span class="ai-sum-label">Statut</span>
+                                    <span class="ai-sum-value ai-sum-value--green">En cours de création</span>
+                                </div>
+                                <div class="ai-sum-item ai-sum-item--full">
+                                    <span class="ai-sum-label">Message IA</span>
+                                    <span class="ai-sum-value ai-sum-value--msg">{aiMessage}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn-modal-primary" onclick={handleCloseModal}>Fermer</button>
+                    </div>
+                </template>
+
+            </div>
+        </div>
+    </template>
+
+</template>

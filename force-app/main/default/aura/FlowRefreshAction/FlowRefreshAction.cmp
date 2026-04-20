@@ -1,0 +1,4 @@
+<aura:component implements="lightning:availableForFlowActions">
+    <!-- Define the attribute to accept ID from Flow -->
+    <aura:attribute name="recordId" type="String" />
+</aura:component>

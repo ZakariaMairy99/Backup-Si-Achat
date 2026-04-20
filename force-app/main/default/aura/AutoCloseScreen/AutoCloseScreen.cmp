@@ -1,0 +1,14 @@
+<aura:component implements="lightning:availableForFlowScreens" access="global">
+
+    <!-- Input: The ID of the record created in the Flow -->
+    <aura:attribute name="recordId" type="String" access="global"/>
+
+    <!-- Inputs for Toast -->
+    <aura:attribute name="message" type="String" access="global"/>
+    <aura:attribute name="variant" type="String" access="global" default="success"/>
+
+    <!-- Flow navigation -->
+    <aura:attribute name="navigateFlow" type="Object" access="global"/>
+
+    <aura:handler name="init" value="{!this}" action="{!c.invokeRedirect}"/>
+</aura:component>

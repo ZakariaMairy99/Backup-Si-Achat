@@ -1,0 +1,152 @@
+<template>
+    <article class="panel-shell">
+
+        <template if:true={isLoading}>
+            <lightning-spinner alternative-text="Chargement des fichiers" size="medium"></lightning-spinner>
+        </template>
+
+        <div class="panel-header">
+            <div>
+                <h2 class="panel-title">Documents à joindre</h2>
+                <p class="panel-subtitle">{summaryText}</p>
+            </div>
+            <div class="header-actions">
+                <lightning-button-icon
+                    icon-name="utility:refresh"
+                    alternative-text="Rafraîchir"
+                    title="Rafraîchir"
+                    onclick={handleRefresh}
+                    disabled={isLoading}
+                    variant="border-filled"
+                ></lightning-button-icon>
+                <lightning-button
+                    label="Ajouter un document"
+                    title="Ajouter un document attendu"
+                    onclick={handleAddFileSlot}
+                    disabled={isLoading}
+                    class="ajouter-btn slds-m-left_x-small"
+                    icon-name="utility:add"
+                ></lightning-button>
+            </div>
+        </div>
+
+        <div class="status-cards">
+            <template for:each={statusCards} for:item="card">
+                <button
+                    key={card.value}
+                    class={card.className}
+                    data-filter={card.value}
+                    onclick={handleFilterChange}
+                    title={card.label}
+                >
+                    <lightning-icon icon-name={card.icon} size="small"></lightning-icon>
+                    <div class="status-card__body">
+                        <span class="status-card__label">{card.label}</span>
+                        <span class="status-card__count">{card.count}</span>
+                    </div>
+                </button>
+            </template>
+        </div>
+
+        <div class="toolbar">
+            <div class="toolbar-search">
+                <lightning-input
+                    type="search"
+                    variant="label-hidden"
+                    placeholder="Rechercher un document..."
+                    onchange={handleSearchChange}
+                ></lightning-input>
+            </div>
+            <div class="toolbar-sort">
+                <lightning-combobox
+                    variant="label-hidden"
+                    placeholder="Trier"
+                    options={sortOptions}
+                    value={sortValue}
+                    onchange={handleSortChange}
+                ></lightning-combobox>
+            </div>
+        </div>
+
+        <div class="table-wrapper">
+            <template if:true={hasVisibleFiles}>
+                <table class="doc-table" role="table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Nom du document</th>
+                            <th scope="col">Statut</th>
+                            <th scope="col">Téléchargement</th>
+                            <th scope="col">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <template for:each={visibleFiles} for:item="file">
+                            <tr key={file.key}>
+                                <td>
+                                    <div class="name-cell" title={file.fileLabel}>
+                                        <span class="name-dot"></span>
+                                        <span class="name-value">{file.fileLabel}</span>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <span class={file.statusClass}>{file.statusLabel}</span>
+                                </td>
+
+                                <td>
+                                    <template if:true={file.alreadyUploaded}>
+                                        <span class="uploaded-text">Déjà téléchargé</span>
+                                    </template>
+                                    <template if:false={file.alreadyUploaded}>
+                                        <div class="upload-slot">
+                                            <lightning-file-upload
+                                                name={file.key}
+                                                label="Télécharger"
+                                                record-id={recordId}
+                                                title={file.fileLabel}
+                                                disabled={isLoading}
+                                                onuploadfinished={handleUploadFinished}
+                                            ></lightning-file-upload>
+                                        </div>
+                                    </template>
+                                </td>
+
+                                <td>
+                                    <div class="actions-cell">
+                                        <lightning-button-icon
+                                            icon-name="utility:preview"
+                                            alternative-text="Aperçu"
+                                            title="Aperçu"
+                                            data-id={file.contentDocumentId}
+                                            onclick={handlePreview}
+                                            disabled={isLoading}
+                                            variant="border"
+                                        ></lightning-button-icon>
+
+                                        <lightning-button-icon
+                                            icon-name="utility:delete"
+                                            alternative-text="Supprimer"
+                                            title="Supprimer"
+                                            data-id={file.contentDocumentId}
+                                            data-key={file.key}
+                                            onclick={handleDelete}
+                                            disabled={isLoading}
+                                            variant="border"
+                                        ></lightning-button-icon>
+                                    </div>
+                                </td>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+            </template>
+
+            <template if:false={hasVisibleFiles}>
+                <div class="empty-state">
+                    <lightning-icon icon-name="utility:file" size="small"></lightning-icon>
+                    <p>Aucun document ne correspond à votre filtre.</p>
+                </div>
+            </template>
+        </div>
+    </article>
+</template>

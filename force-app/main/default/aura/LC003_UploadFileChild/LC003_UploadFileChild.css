@@ -1,0 +1,66 @@
+.THIS .fileLink{
+    text-decoration: underline;
+    font-style: italic;
+}
+
+.THIS .cln1{
+    width: calc(100% - 120px);
+    float: left;
+    overflow: hidden;
+}
+/*
+@media only screen and (max-width: 1448px) {
+  .THIS .cln1{
+        width: calc(100% - 170px);
+  }
+}
+@media only screen and (max-width: 1388px) {
+  .THIS .cln1{
+        width: calc(100% - 150px);
+  }
+}
+@media only screen and (max-width: 1388px) {
+  .THIS .cln1{
+        width: calc(100% - 150px);
+  }
+}
+@media only screen and (max-width: 1328px) {
+  .THIS .cln1{
+        width: calc(100% - 120px);
+  }
+}
+@media only screen and (max-width: 1024px) {
+  .THIS .cln1{
+        width: calc(100% - 150px);
+  }
+}
+*/
+.THIS .cln2 , .THIS .cln3{
+    float: left;
+    width: 60px;
+    text-align: center;
+    height: 100%;
+    
+}
+.THIS .cln3 a{
+    display: block;
+    width: 32px;
+    height: 32px;
+    border-radius: 100%;
+    background: rgb(0,109,204,1);
+    text-align: center;
+    cursor: pointer;
+}
+.THIS .cln3 img{
+    width: 14px;
+    
+}
+@media only screen and (max-width: 767px) {
+  .THIS .cln1{
+    width: calc(100% - 80px);
+  }
+  .THIS .cln2 , .THIS .cln3{
+    width: 40px;
+    padding-top: 41px;
+  }
+}

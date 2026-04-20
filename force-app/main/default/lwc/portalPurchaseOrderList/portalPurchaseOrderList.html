@@ -1,0 +1,192 @@
+<template>
+    <div class="main-container">
+
+        <!-- ── PAGE HEADER ── -->
+        <div class="page-header">
+            <div class="page-title-area">
+                <h1 class="page-title">Mes Bons de Commande</h1>
+                <p class="page-subtitle">Suivez et gérez l'ensemble de vos bons de commande</p>
+            </div>
+        </div>
+
+        <!-- ── KPI CARDS ── -->
+        <div class="kpi-grid">
+            <div class="kpi-card kpi-dark">
+                <div class="kpi-icon">BC</div>
+                <div class="kpi-label">Total</div>
+                <div class="kpi-value">{totalCount}</div>
+                <div class="kpi-sub">Bons de commande</div>
+            </div>
+            <div class="kpi-card kpi-envoye">
+                <div class="kpi-icon">→</div>
+                <div class="kpi-label">Envoyés</div>
+                <div class="kpi-value">{pendingCount}</div>
+                <div class="kpi-sub">En attente de réception</div>
+            </div>
+            <div class="kpi-card kpi-partiel">
+                <div class="kpi-icon">~</div>
+                <div class="kpi-label">Partiellement réceptionnés</div>
+                <div class="kpi-value">{inProgressCount}</div>
+                <div class="kpi-sub">Réception en cours</div>
+            </div>
+            <div class="kpi-card kpi-payes">
+                <div class="kpi-icon">✓</div>
+                <div class="kpi-label">Payés</div>
+                <div class="kpi-value">{invoicedCount}</div>
+                <div class="kpi-sub">Réglés</div>
+            </div>
+        </div>
+
+        <!-- ── FILTER BAR ── -->
+        <div class="filter-bar">
+            <div class="search-box">
+                <lightning-icon
+                    icon-name="utility:search"
+                    size="x-small"
+                    alternative-text="Rechercher"
+                    class="search-icon">
+                </lightning-icon>
+                <input
+                    type="text"
+                    class="search-input"
+                    placeholder="Rechercher par numéro de BC..."
+                    onkeyup={handleSearch}
+                />
+            </div>
+
+            <div class="filter-actions">
+                <select class="filter-select" onchange={handleStatusFilter}>
+                    <template for:each={statusOptions} for:item="opt">
+                        <option key={opt.value} value={opt.value} selected={opt.selected}>{opt.label}</option>
+                    </template>
+                </select>
+
+                <input
+                    class="date-input"
+                    type="date"
+                    aria-label="Filtrer depuis la date"
+                    value={selectedDate}
+                    onchange={handleDateFilter}
+                />
+
+                <button class="btn-filter-reset" onclick={handleClearFilters}>Réinitialiser</button>
+            </div>
+
+            <div class="filter-divider"></div>
+            <div class="results-count">
+                <strong>{filteredCount}</strong> résultats
+            </div>
+        </div>
+
+        <!-- ── PO GRID ── -->
+        <div class="po-grid">
+            <template if:true={hasResults}>
+                <template for:each={paginatedPurchaseOrders} for:item="po">
+                    <div key={po.Id} class="po-card">
+
+                        <!-- Card Header -->
+                        <div class="po-card-header">
+                            <div class="po-ref">
+                                <div class="po-badge-icon">BC</div>
+                                <div>
+                                    <div class="po-number">{po.Name}</div>
+                                </div>
+                            </div>
+                            <span class={po.statusBadgeClass}>{po.Status__c}</span>
+                        </div>
+
+                        <!-- Card Body -->
+                        <div class="po-card-body">
+                            <div class="po-info-row">
+                                <div class="po-info-item">
+                                    <span class="po-info-label">Montant total</span>
+                                    <span class="po-info-value amount">
+                                        <lightning-formatted-number
+                                            value={po.TotalCostTTC__c}
+                                            format-style="currency"
+                                            currency-code="MAD">
+                                        </lightning-formatted-number>
+                                    </span>
+                                </div>
+                                <div class="po-info-item align-right">
+                                    <span class="po-info-label">Reste à facturer</span>
+                                    <span class="po-info-value reste">
+                                        <lightning-formatted-number
+                                            value={po.TotalTTCAmountNotInvoiced__c}
+                                            format-style="currency"
+                                            currency-code="MAD">
+                                        </lightning-formatted-number>
+                                    </span>
+                                </div>
+                            </div>
+
+                            <hr class="divider-h" />
+
+                            <div class="progress-bar-wrap">
+                                <div class="progress-label">
+                                    <span>Progression de facturation</span>
+                                    <span class="progress-pct">{po.invoicingProgress}%</span>
+                                </div>
+                                <div class="progress-bar-bg">
+                                    <div class="progress-bar-fill" style={po.progressStyle}></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card Footer -->
+                        <div class="po-card-footer">
+                            <div class="po-date">
+                                <lightning-icon icon-name="utility:event" size="x-small" alternative-text="Date"></lightning-icon>
+                                <c-atlanta-date-display value={po.CreatedDate}></c-atlanta-date-display>
+                            </div>
+                            <div class="po-actions">
+                                <button
+                                    class="btn-detail"
+                                    onclick={handleViewDetails}
+                                    data-id={po.Id}>
+                                    Voir détails →
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+                </template>
+            </template>
+
+            <!-- Empty State -->
+            <template if:false={hasResults}>
+                <template if:false={error}>
+                    <div class="empty-state">
+                        <div class="empty-icon">BC</div>
+                        <div class="empty-title">Aucun bon de commande disponible</div>
+                        <div class="empty-sub">Vos commandes apparaîtront ici lorsqu'elles seront créées.</div>
+                    </div>
+                </template>
+            </template>
+
+            <!-- Error State -->
+            <template if:true={error}>
+                <div class="error-state">
+                    <div class="error-icon">!</div>
+                    <div class="error-title">Une erreur est survenue</div>
+                    <div class="error-sub">Impossible de charger les bons de commande. Veuillez réessayer.</div>
+                </div>
+            </template>
+        </div>
+
+        <!-- ── PAGINATION ── -->
+        <template if:true={hasResults}>
+            <div class="pagination-bar">
+                <div class="pagination-info">
+                    Affichage <strong>{startItem}</strong>–<strong>{endItem}</strong> sur <strong>{filteredCount}</strong>
+                </div>
+                <div class="pagination-actions">
+                    <button class="btn-page" onclick={handlePreviousPage} disabled={isPrevDisabled}>← Précédent</button>
+                    <span class="page-indicator">Page {currentPage} / {totalPages}</span>
+                    <button class="btn-page" onclick={handleNextPage} disabled={isNextDisabled}>Suivant →</button>
+                </div>
+            </div>
+        </template>
+
+    </div>
+</template>

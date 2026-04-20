@@ -1,0 +1,49 @@
+<template>
+    <div class="pdf-viewer-container">
+        <!-- File Info Row -->
+        <template if:true={pdfUrl}>
+            <div class="file-info-row">
+                <div class="file-info-left">
+                    <lightning-icon icon-name="doctype:pdf" size="small" class="file-icon"></lightning-icon>
+                    <span class="file-name">{fileName}</span>
+                    <span class="separator">•</span>
+                    <span class="file-date">{lastModified}</span>
+                    <span class="separator">•</span>
+                    <span class="file-size">{fileSize}</span>
+                </div>
+                <div class="file-actions">
+                    <lightning-button 
+                        class="action-btn view-btn" 
+                        onclick={handleViewFile}
+                        icon-name="utility:preview"
+                        size="small"
+                        title="Visualiser le fichier">
+                    </lightning-button>
+                    <lightning-button 
+                        class="action-btn download-btn" 
+                        onclick={handleDownloadFile}
+                        icon-name="utility:download"
+                        size="small"
+                        title="Télécharger le fichier">
+                    </lightning-button>
+                </div>
+            </div>
+        </template>
+
+        <!-- No File State -->
+        <template if:false={pdfUrl}>
+            <div class="empty-state">
+                <lightning-icon icon-name="doctype:pdf" size="large" class="empty-icon"></lightning-icon>
+                <h3 class="empty-state-title">Aucun document disponible</h3>
+                <p class="empty-state-message">Aucun BLI n'a été généré pour le moment.</p>
+            </div>
+        </template>
+
+        <!-- Loading Spinner -->
+        <template if:true={isLoading}>
+            <div class="spinner-overlay">
+                <lightning-spinner alternative-text="Chargement..."></lightning-spinner>
+            </div>
+        </template>
+    </div>
+</template>

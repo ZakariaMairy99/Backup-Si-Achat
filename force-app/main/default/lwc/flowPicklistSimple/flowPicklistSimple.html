@@ -1,0 +1,14 @@
+<template>
+    <div class="slds-p-around_small">
+        <lightning-combobox
+            name={name}
+            label={label}
+            placeholder={placeholder}
+            options={optionsComputed}
+            value={value}
+            onchange={handleChange}
+            message-when-value-missing={requiredMessage}
+            required={isRequired}
+        ></lightning-combobox>
+    </div>
+</template>

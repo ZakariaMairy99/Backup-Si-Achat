@@ -1,0 +1,90 @@
+<aura:component controller="UploadFileController">
+
+    <!-- Attributes -->
+    <aura:attribute name="loading" type="Boolean" default="false"/>
+    <aura:attribute name="recordId" type="String"/>
+    <aura:attribute name="sObjectName" type="String"/>
+    <aura:attribute name="file" type="WR008_UploadFileWrapper"/>
+
+    <!-- VIEW -->
+    <div class="tile-wrapper">
+        
+        <!-- HEADER ROW: Label + Icons -->
+        <div class="header-row">
+            
+            <label class="upload-label" title="{!v.file.fileLabel}">
+                {!v.file.fileLabel}
+            </label>
+            
+            <!-- ICONS CONTAINER -->
+            <div class="icons-container">
+                
+                <!-- 1. Loading / Status Icon -->
+                <aura:if isTrue="{!v.loading}">
+                    <div class="icon-loading">
+                        <lightning:dynamicIcon type="eq" option="play" alternativeText="chargement..."/>
+                    </div>
+                    <aura:set attribute="else">
+                        <aura:if isTrue="{! and(v.file.alreadyUploaded, not(v.loading) )}">
+                            <!-- Success Check -->
+                            <div class="icon-circle success" title="Uploaded">
+                                <lightning:icon size="x-small" iconName="action:approval" class="white-icon"/>
+                            </div>
+                            <aura:set attribute="else">
+                                <!-- Error / Not Uploaded X -->
+                                <div class="icon-circle error" title="Not Uploaded">
+                                    <lightning:icon size="x-small" iconName="action:close" class="white-icon"/>
+                                </div>
+                            </aura:set>
+                        </aura:if>
+                    </aura:set>
+                </aura:if>
+
+                <!-- 2. Action Icons (Preview & Delete) - Only if Uploaded -->
+                <aura:if isTrue="{!v.file.alreadyUploaded}">
+                    
+                    <!-- Preview (Blue Eye) -->
+                    <div class="icon-circle preview" onclick="{!c.previewFile}" title="Aperçu">
+                        <lightning:icon iconName="action:preview" size="x-small" class="white-icon"/>
+                    </div>
+
+                    <!-- NEW: Delete (Red Trash) -->
+                    <div class="icon-circle delete" onclick="{!c.deleteFile}" title="Supprimer">
+                        <lightning:icon iconName="action:delete" size="x-small" class="white-icon"/>
+                    </div>
+
+                </aura:if>
+                
+            </div>
+        </div>
+
+        <!-- UPLOAD BOX ROW -->
+        <div class="upload-container">
+            <!-- Case: Not Uploaded -->
+            <aura:if isTrue="{! not(v.file.alreadyUploaded)}">
+                <div class="file-input-container">
+                    <div class="file-input-button">Télécharger</div>
+                    <div class="file-input-text">Faites glisser et déposer votre fichier ici</div>
+                    
+                    <lightning:fileUpload 
+                                          name="fileUploader"
+                                          label=""
+                                          multiple="false"
+                                          class="file-upload-overlay"
+                                          title="{!v.file.fileLabel}"
+                                          recordId="{!v.recordId}" 
+                                          onuploadfinished="{!c.fileUploadFinish}"/>
+                </div>
+            </aura:if>
+
+            <!-- Case: Already Uploaded -->
+            <aura:if isTrue="{!v.file.alreadyUploaded}">
+                <div class="file-input-container" onclick="{!c.seefile}">
+                    <div class="file-input-button-disabled">Télécharger</div>
+                    <div class="file-input-text">Clique ici pour voir le fichier</div>
+                </div>
+            </aura:if>
+        </div>
+        
+    </div> 
+</aura:component>

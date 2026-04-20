@@ -1,0 +1,66 @@
+﻿<template>
+    <div class="tracking-root">
+
+        <!-- ── LOADING ── -->
+        <template lwc:if={isLoading}>
+            <div class="loader-wrap">
+                <lightning-spinner alternative-text="Chargement du suivi..." size="medium" variant="brand"></lightning-spinner>
+            </div>
+        </template>
+
+        <template lwc:else>
+
+            <!-- ── DATA ── -->
+            <template lwc:if={trackingData}>
+
+                <!-- Progress Rail -->
+                <div class="progress-rail">
+                    <div class="rail-bg"></div>
+                    <div class="rail-fill" style={progressStyle}></div>
+
+                    <template for:each={stepList} for:item="item">
+                        <div key={item.label} class={item.itemClass}>
+                            <div class="step-circle">
+                                <!--
+                                  LWC does not allow dynamic SVG per state easily,
+                                  so we use CSS ::before to render the inner icon shape.
+                                  itemClass drives the visual state: step done / step active / step pending
+                                -->
+                            </div>
+                            <div class="step-label">{item.label}</div>
+                            <div class="step-date">{item.stepDate}</div>
+                            <div class={item.badgeClass}>{item.statusText}</div>
+                        </div>
+                    </template>
+                </div>
+
+                <!-- Current step callout -->
+                <div class="current-callout">
+                    <div class="callout-ico">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 16 16">
+                            <circle cx="8" cy="8" r="5.5"/>
+                            <path d="M8 5.5V8.5l2 2"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="callout-lbl">Étape en cours</div>
+                        <div class="callout-val">{currentStepLabel}</div>
+                    </div>
+                </div>
+
+            </template>
+
+            <!-- ── ERROR ── -->
+            <template lwc:if={error}>
+                <div class="error-state">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 20 20">
+                        <circle cx="10" cy="10" r="8"/>
+                        <path d="M10 6v5M10 13.5v.5"/>
+                    </svg>
+                    Erreur lors de la récupération du suivi.
+                </div>
+            </template>
+
+        </template>
+    </div>
+</template>

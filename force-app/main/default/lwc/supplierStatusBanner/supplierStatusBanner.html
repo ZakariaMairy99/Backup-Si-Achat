@@ -1,0 +1,18 @@
+<template>
+    <div if:true={shouldRender}>
+        <div class={bannerClass}>
+            <lightning-icon 
+                icon-name={iconName} 
+                variant={iconVariant} 
+                size="small">
+            </lightning-icon>
+            <span class="status-text">{statusMessage}</span>
+        </div>
+    </div>
+    
+    <template if:true={account.error}>
+        <div class="slds-p-around_medium slds-text-color_error">
+            Error loading supplier status.
+        </div>
+    </template>
+</template>

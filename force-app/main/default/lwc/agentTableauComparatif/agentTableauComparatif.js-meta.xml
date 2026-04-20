@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>66.0</apiVersion>
+     <isExposed>true</isExposed>
+    <targets>
+        <target>lightning__AgentforceOutput</target>
+        <target>lightning__FlowScreen</target>
+    </targets>
+    <targetConfigs>
+       <!--
+        <targetConfig targets="lightning__AgentforceOutput">
+            <sourceType name="lightning__customType"/>
+            <property name="displayData" type="lightning__textType"/>
+            <property name="recordId" type="lightning__textType"/>
+        </targetConfig>
+       
+       --> 
+
+        <targetConfig targets="lightning__AgentforceOutput">
+            <sourceType name="lightning__listType" itemTypeName="c__Tableau_comparatif_des_prix"/>
+        </targetConfig>
+        <targetConfig targets="lightning__FlowScreen">
+            <property name="fournisseurs" type="String" label="Liste des Fournisseurs"/>
+            <property name="recommandationIA" type="String" label="Recommandation de l'IA"/>
+            <property name="aiResponse" type="String" label="Réponse IA"/>
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>

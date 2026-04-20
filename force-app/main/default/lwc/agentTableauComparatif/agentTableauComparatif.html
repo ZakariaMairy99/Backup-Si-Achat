@@ -1,0 +1,206 @@
+<template>
+    <div class="comparison-shell">
+        <div class="hero-copy">
+            <div class="eyebrow">Tableau comparatif</div>
+            <h2 class="hero-title">Comparatif des offres financières</h2>
+        </div>
+
+        <template if:true={hasFournisseurs}>
+            <!-- Résumé visible au démarrage -->
+            <template if:true={topWinner}>
+                <div class="winner-panel-summary">
+                    <div class="winner-content">
+                        <div class="winner-label">🏆 Top gagnant</div>
+                        <div class="winner-name">{topWinner.supplierLabel}</div>
+                        <div class="winner-amount">
+                            <lightning-formatted-number
+                                value={topWinner.totalTTC}
+                                format-style="currency"
+                                currency-code="MAD">
+                            </lightning-formatted-number>
+                        </div>
+                        <div class="winner-status">Score {topWinner.decisionScore}/100</div>
+                    </div>
+                    <button class="view-details-button" onclick={openModal} title="Voir le comparatif complet">
+                        📊 Voir en détail
+                    </button>
+                </div>
+            </template>
+
+            <template if:true={isModalOpen}>
+                <div class="modal-overlay" onclick={closeModal}></div>
+                <section class="modal-panel" role="dialog" aria-modal="true" aria-label="Comparatif détaillé des offres">
+                    <div class="modal-header">
+                        <h2 class="modal-title">Comparatif détaillé des offres</h2>
+                        <button class="modal-close-btn" onclick={closeModal} title="Fermer">
+                            ✕
+                        </button>
+                    </div>
+
+                    <div class="modal-content">
+                    <template if:true={showPagination}>
+                        <div class="pagination-toolbar">
+                            <div class="pagination-summary">{paginationLabel}</div>
+                            <div class="pagination-actions">
+                                <label class="page-size-label" for="pageSizeSelect">Lignes</label>
+                                <select
+                                    id="pageSizeSelect"
+                                    class="page-size-select"
+                                    onchange={handlePageSizeChange}>
+                                    <template for:each={pageSizeOptions} for:item="option">
+                                        <option key={option.key} value={option.value} selected={option.selected}>{option.label}</option>
+                                    </template>
+                                </select>
+                                <button
+                                    class="pagination-btn"
+                                    onclick={handlePreviousPage}
+                                    disabled={isPreviousDisabled}
+                                    title="Page précédente">
+                                    Précédent
+                                </button>
+                                <span class="page-indicator">{pageIndicatorLabel}</span>
+                                <button
+                                    class="pagination-btn"
+                                    onclick={handleNextPage}
+                                    disabled={isNextDisabled}
+                                    title="Page suivante">
+                                    Suivant
+                                </button>
+                            </div>
+                        </div>
+                    </template>
+
+                    <div class="section-card">
+                        <h3 class="section-title">1. Informations générales</h3>
+                        <table class="comparison-table" role="table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Réf AO</th>
+                                    <th scope="col">Projet</th>
+                                    <th scope="col">Date ouverture</th>
+                                    <th scope="col">Devise</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>{generalInfo.aoRef}</td>
+                                    <td>{generalInfo.project}</td>
+                                    <td>{generalInfo.openingDate}</td>
+                                    <td>{generalInfo.currency}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="section-card">
+                        <h3 class="section-title">2. Synthèse financière</h3>
+                        <table class="comparison-table" role="table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Fournisseur</th>
+                                    <th scope="col">Total HT</th>
+                                    <th scope="col">TVA</th>
+                                    <th scope="col">Total TTC</th>
+                                    <th scope="col">Classement</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template for:each={financialSummaryRows} for:item="row">
+                                    <tr key={row.key} class={row.rowClass}>
+                                        <td>{row.fournisseur}</td>
+                                        <td>{row.totalHT}</td>
+                                        <td>{row.totalTVA}</td>
+                                        <td>{row.totalTTC}</td>
+                                        <td>{row.rankLabel}</td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="section-card">
+                        <h3 class="section-title">3. Analyse qualitative</h3>
+                        <table class="comparison-table" role="table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Fournisseur</th>
+                                    <th scope="col">Délai livraison</th>
+                                    <th scope="col">Paiement</th>
+                                    <th scope="col">Conformité</th>
+                                    <th scope="col">Validité</th>
+                                    <th scope="col">Commentaire</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template for:each={qualitativeRows} for:item="row">
+                                    <tr key={row.key} class={row.rowClass}>
+                                        <td>{row.fournisseur}</td>
+                                        <td>{row.delai}</td>
+                                        <td>{row.paiement}</td>
+                                        <td>{row.conformite}</td>
+                                        <td>{row.validite}</td>
+                                        <td>{row.commentaire}</td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="section-card">
+                        <h3 class="section-title">4. Score global</h3>
+                        <table class="comparison-table" role="table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Fournisseur</th>
+                                    <th scope="col">Prix (50%)</th>
+                                    <th scope="col">Délai (20%)</th>
+                                    <th scope="col">Qualité (30%)</th>
+                                    <th scope="col">Score final</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template for:each={scoreRows} for:item="row">
+                                    <tr key={row.key} class={row.rowClass}>
+                                        <td>{row.fournisseur}</td>
+                                        <td>{row.prix}</td>
+                                        <td>{row.delai}</td>
+                                        <td>{row.qualite}</td>
+                                        <td>{row.totalLabel}</td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="recommendation-box">
+                        <div class="recommendation-title">💡 Fournisseur Idéal</div>
+                        <p class="recommendation-text">{recommendationText}</p>
+                        <template if:true={recommendationLines}>
+                            <div class="recommendation-details">
+                                <template for:each={recommendationLines} for:item="line">
+                                    <p key={line} class="recommendation-line">{line}</p>
+                                </template>
+                            </div>
+                        </template>
+                    </div>
+
+                    <div class="modal-actions">
+                        <button class="export-button" onclick={handleExportCSV} title="Télécharger le comparatif en CSV">
+                            📥 Exporter en CSV
+                        </button>
+                        <button class="close-bottom-button" onclick={closeModal} title="Fermer la fenêtre">
+                            Fermer
+                        </button>
+                    </div>
+                </div>
+                </section>
+            </template>
+        </template>
+
+        <template if:false={hasFournisseurs}>
+            <div class="recommendation-box">
+                <p class="recommendation-text">Aucune offre analysable n’a été trouvée pour cet appel d’offres.</p>
+            </div>
+        </template>
+    </div>
+</template>

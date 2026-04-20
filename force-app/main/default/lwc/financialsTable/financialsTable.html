@@ -1,0 +1,48 @@
+<template>
+     <div class="slds-table_edit_container slds-is-relative">
+        <table class="slds-table slds-table_cell-buffer slds-table_bordered slds-table_col-bordered">
+            <thead>
+                <tr class="slds-line-height_reset">
+                    <template for:each={headers} for:item="header">
+                        <th key={header} class="" scope="col">
+                            <div class="slds-truncate" title={header}>{header}</div>
+                        </th>
+                    </template>
+                </tr>
+            </thead>
+            <tbody>
+                <template for:each={processedData} for:item="item">
+                    <tr class="slds-hint-parent" key={item.id}>
+                        <th data-label="ID" scope="row">
+                            <div class="slds-truncate" title={item.id}>{item.id}</div>
+                        </th>
+                         <template lwc:if={isPO}>
+                            <td data-label="Date">
+                                <div class="slds-truncate" title={item.date}>{item.date}</div>
+                            </td>
+                            <td data-label="Description">
+                                <div class="slds-truncate" title={item.description}>{item.description}</div>
+                            </td>
+                        </template>
+                         <template lwc:else>
+                            <td data-label="PO ID">
+                                <div class="slds-truncate" title={item.poId}>{item.poId}</div>
+                            </td>
+                            <td data-label="Due Date">
+                                <div class="slds-truncate" title={item.dueDate}>{item.dueDate}</div>
+                            </td>
+                        </template>
+                        <td data-label="Montant">
+                             <div class="slds-truncate" title={item.amount}>
+                                <lightning-formatted-number value={item.amount} format-style="currency" currency-code="USD"></lightning-formatted-number>
+                            </div>
+                        </td>
+                        <td data-label="Statut">
+                            <span class={item.statusClass}>{item.status}</span>
+                        </td>
+                    </tr>
+                </template>
+            </tbody>
+        </table>
+    </div>
+</template>

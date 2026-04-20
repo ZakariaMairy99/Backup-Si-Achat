@@ -1,0 +1,50 @@
+<aura:component controller="UploadFileController" implements="flexipage:availableForRecordHome,force:hasRecordId,force:hasSObjectName" access="global" >
+    
+    <!-- START Attributes-->
+    <aura:attribute name="spinner" type="String"/>
+    <aura:attribute name="recordId" type="String" />
+    <aura:attribute name="sObjectName" type="String" />
+    <aura:attribute name="componentReady" type="Boolean" default="false" />
+    <aura:attribute name="files" type="List"/>
+    <!-- END Attributes-->
+    
+    <!-- START Handlers-->
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}"/>
+    <!-- END Handlers-->
+    
+    <!--START view-->
+    <!-- Change 1: Card now wraps everything for a cleaner look -->
+    <lightning:card variant="Narrow" title="Charger les documents" iconName="standard:account">
+        
+        <!-- Change 2: Spinner is inside the card now (relative position) -->
+        <lightning:spinner alternativeText="Chargement..." aura:id="spinner" size="medium" class="{!v.spinner}"/>
+        
+        <aura:if isTrue="{!v.componentReady}">
+            
+            <!-- Change 3: REMOVED the <div class="slds-p-left_xx-large"> wrapper -->
+            <!-- Added horizontalAlign="start" to ensure items start from the left naturally -->
+            <div class="slds-p-around_medium">
+                <lightning:layout multipleRows="true" horizontalAlign="start">
+                    
+                    <aura:iteration items="{!v.files}" var="file">
+                        <!-- Change 4: Adjusted size logic slightly for better fit -->
+                        <lightning:layoutItem padding="around-small" 
+                                              size="12" 
+                                              smallDeviceSize="12" 
+                                              mediumDeviceSize="6" 
+                                              largeDeviceSize="4">
+                            
+                            <c:LTNG025_UploadFileTile recordId="{!v.recordId}" 
+                                                      sObjectName="{!v.sObjectName}" 
+                                                      file="{!file}" />
+                        </lightning:layoutItem>
+                    </aura:iteration>
+                    
+                </lightning:layout>
+            </div>
+            
+        </aura:if>
+    </lightning:card>
+    <!--END view-->
+    
+</aura:component>

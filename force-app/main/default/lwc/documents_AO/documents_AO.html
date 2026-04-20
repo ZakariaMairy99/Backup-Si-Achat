@@ -1,0 +1,237 @@
+<template>
+    <div class="luxury-container">
+        
+        <!-- HEADER DYNAMIQUE -->
+        <header class="actions-header">
+            <div class="header-title">
+                <div class="slds-grid slds-grid_vertical-align-center">
+                    <h1>
+                        📁 Gestion des documents d'appel d'offre
+                    </h1>
+                </div>
+                <p>Configurez et organisez les documents requis pour vos dossiers AO</p>
+            </div>
+            
+            <div class="header-controls slds-grid slds-grid_vertical-align-center">
+                <div class="search-wrapper">
+                    <lightning-icon icon-name="utility:search" size="x-small" variant="inverse" class="slds-m-right_x-small search-icon-slds"></lightning-icon>
+                    <input type="text" placeholder="Rechercher un dossier..." oninput={handleSearch} class="search-input" value={searchTerm}>
+                </div>
+                
+                <button class="btn-primary-luxury slds-m-left_medium" onclick={handleOpenCreateModal}>
+                
+                    📁 Nouveau Dossier
+                </button>
+            </div>
+        </header>
+
+        <!-- GRILLE DE DOSSIERS -->
+        <div class="explorer-grid">
+            <template for:each={pagedSections} for:item="section">
+                <div key={section.name} class="modern-folder-card" onclick={handleOpenEditModal} data-section={section.name}>
+                    
+                    <!-- Actions flottantes -->
+                    <div class="folder-top-actions">
+                        <button class="btn-del-card" title="Supprimer" onclick={handleDeleteFolder} data-section={section.name}>
+                            <lightning-icon icon-name="utility:delete" size="xx-small" class="red-icon"></lightning-icon>
+                        </button>
+                    </div>
+
+                    <div class="icon-wrapper">
+                        <lightning-icon icon-name="doctype:folder" size="large"></lightning-icon>
+                    </div>
+                    
+                    <p class="folder-name">{section.name}</p>
+                    <div class="folder-stats slds-m-top_xx-small">
+                        <span class="slds-text-body_small slds-text-color_weak">{section.lines.length} Document(s)</span>
+                    </div>
+                </div>
+            </template>
+
+            <!-- EMPTY STATE -->
+            <template if:false={hasResults}>
+                <div class="slds-align_absolute-center slds-p-around_xx-large" style="grid-column: 1/-1; width: 100%;">
+                    <div class="slds-text-align_center">
+                        <lightning-icon icon-name="utility:search" size="large" variant="error" class="slds-m-bottom_medium"></lightning-icon>
+                        <p class="slds-m-top_medium slds-text-color_weak">Aucun dossier trouvé pour "{searchTerm}"</p>
+                    </div>
+                </div>
+            </template>
+        </div>
+
+        <!-- PAGINATION CONTROLS -->
+        <template if:true={hasResults}>
+            <div class="pagination-bar slds-p-vertical_medium slds-m-horizontal_large slds-grid slds-grid_vertical-align-center slds-grid_align-spread slds-border_top">
+                <div class="slds-text-color_weak slds-text-body_small">
+                    Affichage de {pagedSections.length} sur {filteredSections.length} dossier(s)
+                </div>
+                <div class="slds-grid slds-grid_vertical-align-center">
+                    <button class="btn-pagination" onclick={handlePreviousPage} disabled={isFirstPage}>
+                        <lightning-icon icon-name="utility:chevronleft" size="xx-small"></lightning-icon>
+                    </button>
+                    <span class="slds-m-horizontal_medium page-info">Page <strong>{currentPage}</strong> sur {totalPages}</span>
+                    <button class="btn-pagination" onclick={handleNextPage} disabled={isLastPage}>
+                        <lightning-icon icon-name="utility:chevronright" size="xx-small"></lightning-icon>
+                    </button>
+                </div>
+            </div>
+        </template>
+
+        <!-- MODAL : CRÉATION DOSSIER -->
+        <template if:true={isCreateModalOpen}>
+            <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open slds-modal_medium">
+                <div class="slds-modal__container">
+                    <header class="slds-modal__header">
+                        <div class="header-modal-flex">
+                            <h2 class="modal-title slds-grid slds-grid_vertical-align-center">
+                                <lightning-icon icon-name="standard:folder" size="medium" class="slds-m-right_small blue-icon"></lightning-icon>
+                                Création d'un nouveau dossier
+                            </h2>
+                            <button class="btn-outline-luxury" onclick={handleAddLineInCreate}>
+                                
+                                📁 Ajouter un Paramètre
+                            </button>
+                        </div>
+                    </header>
+
+                    <div class="slds-modal__content slds-p-around_medium">
+                        <div class="slds-p-horizontal_medium">
+                            <h3 class="slds-text-heading_small slds-m-bottom_x-small">Informations Générales</h3>
+                            <p class="modal-subtitle">Définissez le nom du dossier et les paramètres de documents associés ci-dessous.</p>
+                            
+                            <lightning-input label="Nom du Dossier" 
+                                            placeholder="Ex: Dossier Administratif, Technique..."
+                                            onchange={handleNameChange}
+                                            class="luxury-input slds-m-bottom_large"
+                                            required></lightning-input>
+                        </div>
+
+                        <div class="luxury-table-container">
+                            <h3 class="slds-text-heading_small slds-m-horizontal_medium slds-m-bottom_small">Configuration des Paramètres</h3>
+                            <template for:each={tempLines} for:item="line">
+                                <div key={line.id} class="luxury-row-card">
+                                    <div>
+                                        <lightning-input label="Paramètre" 
+                                                        placeholder="Nom du document"
+                                                        value={line.parametre}
+                                                        data-id={line.id}
+                                                        onchange={handleTempParamChange}
+                                                        class="luxury-input"></lightning-input>
+                                    </div>
+                                    <div>
+                                        <lightning-input label="Description" 
+                                                        placeholder="Observations ou instructions"
+                                                        value={line.description}
+                                                        data-id={line.id}
+                                                        onchange={handleTempDescChange}
+                                                        class="luxury-input"></lightning-input>
+                                    </div>
+                                    <div>
+                                        <lightning-input type="file" 
+                                                        label="Fichier" 
+                                                        onchange={handleFileChange} 
+                                                        data-id={line.id}
+                                                        class="slim-upload"></lightning-input>
+                                    </div>
+                                    <div class="slds-text-align_right slds-p-top_large">
+                                        <button class="btn-danger-luxury" onclick={handleDeleteTempLine} data-id={line.id}>
+                                            <lightning-icon icon-name="utility:delete" size="xx-small"></lightning-icon>
+                                        </button>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+
+                    <footer class="slds-modal__footer">
+                        <div class="slds-grid slds-grid_align-end">
+                            <button class="btn-outline-luxury slds-m-right_small" onclick={handleCloseCreateModal}>
+                                Annuler
+                            </button>
+                            <button class="btn-primary-luxury" onclick={handleConfirmCreateFolder}>
+                                <lightning-icon icon-name="utility:save" size="xx-small" variant="inverse" class="slds-m-right_xx-small"></lightning-icon>
+                                Enregistrer le Dossier
+                            </button>
+                        </div>
+                    </footer>
+                </div>
+            </section>
+            <div class="slds-backdrop slds-backdrop_open"></div>
+        </template>
+
+        <!-- MODAL : ÉDITION DOSSIER -->
+        <template if:true={isEditModalOpen}>
+            <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open slds-modal_medium">
+                <div class="slds-modal__container">
+                    <header class="slds-modal__header">
+                        <div class="header-modal-flex">
+                            <h2 class="modal-title slds-grid slds-grid_vertical-align-center">
+                                <lightning-icon icon-name="standard:folder" size="small" class="slds-m-right_small blue-icon"></lightning-icon>
+                                <span class="slds-truncate">Personnalisation des documents : {selectedSection.name}</span>
+                            </h2>
+                            <button class="btn-outline-luxury" onclick={handleAddLineInEdit}>
+                        
+                                📁 Ajouter un Paramètre
+                            </button>
+                        </div>
+                    </header>
+
+                    <div class="slds-modal__content slds-p-around_medium">
+                        <div class="slds-p-horizontal_medium slds-m-bottom_small">
+                            <p class="modal-subtitle">Modifiez les paramètres du dossier ou ajoutez de nouveaux documents requis.</p>
+                        </div>
+                        <div class="luxury-table-container">
+                            <template for:each={selectedSection.lines} for:item="line">
+                                <div key={line.id} class="luxury-row-card">
+                                    <div>
+                                        <lightning-input label="Paramètre" 
+                                                        value={line.parametre}
+                                                        data-id={line.id}
+                                                        data-field="parametre"
+                                                        onchange={handleEditInputChange}
+                                                        disabled={line.isStandard}
+                                                        class="luxury-input"></lightning-input>
+                                    </div>
+                                    <div>
+                                        <lightning-input label="Description" 
+                                                        value={line.description}
+                                                        data-id={line.id}
+                                                        data-field="description"
+                                                        onchange={handleEditInputChange}
+                                                        class="luxury-input"></lightning-input>
+                                    </div>
+                                    <div>
+                                        <lightning-input type="file" 
+                                                        label="Fichier" 
+                                                        onchange={handleFileChange} 
+                                                        data-id={line.id}
+                                                        class="slim-upload"></lightning-input>
+                                    </div>
+                                    <div class="slds-text-align_right slds-p-top_large">
+                                        <template if:false={line.isStandard}>
+                                            <button class="btn-danger-luxury" onclick={handleDeleteLine} data-id={line.id}>
+                                                <lightning-icon icon-name="utility:delete" size="xx-small"></lightning-icon>
+                                            </button>
+                                        </template>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+
+                    <footer class="slds-modal__footer">
+                        <div class="slds-grid slds-grid_align-end">
+                            <button class="btn-outline-luxury slds-m-right_small" onclick={handleCloseEditModal}>Annuler</button>
+                            <button class="btn-primary-luxury" onclick={handleSaveEdit}>
+                                <lightning-icon icon-name="utility:save" size="xx-small" variant="inverse" class="slds-m-right_xx-small"></lightning-icon>
+                                Enregistrer les modifications
+                            </button>
+                        </div>
+                    </footer>
+                </div>
+            </section>
+            <div class="slds-backdrop slds-backdrop_open"></div>
+        </template>
+
+    </div>
+</template>

@@ -1,0 +1,262 @@
+<template>
+    <div class="grille-container">
+
+        <!-- ── HEADER ── -->
+        <div class="grille-header">
+            <div class="header-left">
+                <span class="header-icon">
+                    <lightning-icon icon-name="standard:survey" size="medium"></lightning-icon>
+                </span>
+                <div class="header-titles">
+                    <h1 class="header-title">Notation des Fournisseurs</h1>
+                    <p class="header-subtitle" if:true={appelOffresNom}>{appelOffresNom}</p>
+                </div>
+            </div>
+            <div class="view-tabs">
+                <button class={tabCardsClass} onclick={switchToCards}>
+                    <lightning-icon icon-name="utility:apps" size="x-small"></lightning-icon>
+                    Cartes
+                </button>
+                <button class={tabResumeClass} onclick={switchToResume}>
+                    <lightning-icon icon-name="utility:summary_detail" size="x-small"></lightning-icon>
+                    Résumé
+                </button>
+            </div>
+        </div>
+
+        <!-- ── LOADING ── -->
+        <template if:true={isLoading}>
+            <div class="loading-overlay">
+                <lightning-spinner alternative-text="Chargement..." size="medium" variant="brand"></lightning-spinner>
+                <p class="loading-text">Chargement de la grille...</p>
+            </div>
+        </template>
+
+        <!-- ── ERREUR ── -->
+        <template if:true={hasError}>
+            <div class="error-banner">
+                <lightning-icon icon-name="utility:error" size="small" variant="error"></lightning-icon>
+                <span>{errorMessage}</span>
+            </div>
+        </template>
+
+
+        <!-- ══════════════════════════════════════════════════════
+             VUE CARTES
+        ══════════════════════════════════════════════════════ -->
+        <template if:false={isLoading}>
+            <template if:true={isCardsView}>
+                <div class="view-cards">
+
+                    <!-- Grille de cartes -->
+                    <div class="cards-grid">
+                        <template for:each={fournisseurs} for:item="f">
+                            <div key={f.soumissionId} class="supplier-card" onclick={openGrilleForSupplier} data-supplier-id={f.soumissionId}>
+                                <div class="card-icon">
+                                    <lightning-icon icon-name="standard:account" size="small"></lightning-icon>
+                                </div>
+                                <div class="card-title">{f.nomFournisseur}</div>
+                                <div class="card-meta">{f.progress} <span class="meta-label">notés</span></div>
+                            </div>
+                        </template>
+                    </div>
+
+                </div>
+            </template>
+
+            <!-- ══════════════════════════════════════════════════════
+                 VUE RÉSUMÉ
+            ══════════════════════════════════════════════════════ -->
+            <template if:true={isResumeView}>
+                <div class="view-resume">
+
+                    <!-- Tableau résumé classé par note décroissante -->
+                    <div class="table-wrapper">
+                        <table class="grille-table resume-table">
+                            <thead>
+                                <tr>
+                                    <th class="col-resume-rank">#</th>
+                                    <th class="col-resume-supplier">Fournisseur</th>
+                                    <th class="col-resume-score">Note globale</th>
+                                    <th class="col-resume-status">Statut</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template for:each={resumeFournisseurs} for:item="rf">
+                                    <tr key={rf.soumissionId}>
+                                        <td class="col-resume-rank">
+                                            <span class="rank-badge">{rf.rang}</span>
+                                        </td>
+                                        <td class="col-resume-supplier">
+                                            <div class="supplier-info">
+                                                <lightning-icon icon-name="standard:account" size="x-small" class="supplier-icon"></lightning-icon>
+                                                <span>{rf.nomFournisseur}</span>
+                                            </div>
+                                        </td>
+                                        <td class="col-resume-score">
+                                            <span class={rf.scoreClass}>{rf.moyenne}</span>
+                                        </td>
+                                        <td class="col-resume-status">
+                                            <span class={rf.verdict}>{rf.verdictLabel}</span>
+                                        </td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="actions-bar">
+                        <div class="actions-left"></div>
+                        <div class="actions-right">
+                            <lightning-button
+                                label="Retour aux cartes"
+                                variant="neutral"
+                                onclick={switchToCards}
+                            ></lightning-button>
+                        </div>
+                    </div>
+
+                </div>
+            </template>
+        </template>
+
+    </div>
+
+    <!-- ── MODAL GRILLE DE NOTATION ── -->
+    <template if:true={isGrilleModalOpen}>
+        <section role="dialog" class="modal-backdrop" onclick={closeGrilleModal}>
+            <div class="modal-grille" onclick={stopPropagation}>
+                <div class="modal-grille-header">
+                    <h2 class="modal-title">
+                        <lightning-icon icon-name="standard:account" size="medium"></lightning-icon>
+                        Notation — {selectedSupplierName}
+                    </h2>
+                    <button class="modal-close" onclick={closeGrilleModal}>
+                        <lightning-icon icon-name="utility:close" size="small"></lightning-icon>
+                    </button>
+                </div>
+                <div class="modal-grille-body">
+                    <table class="grille-table modal-table">
+                        <thead>
+                            <tr>
+                                <th class="col-doc">Document</th>
+                                <th class="col-max">Note max.</th>
+                                <th class="col-elim">Seuil élim.</th>
+                                <th class="col-note-input">Note</th>
+                                <th class="col-statut">Statut</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template for:each={currentSupplierDocuments} for:item="doc">
+                                <tr key={doc.nom} class={doc.rowClass}>
+                                    <td class="col-doc">
+                                        <span class="doc-nom">{doc.nom}</span>
+                                    </td>
+                                    <td class="col-max">
+                                        <span class="badge badge-max">{doc.noteMaximale}</span>
+                                    </td>
+                                    <td class="col-elim">
+                                        <template if:true={doc.noteEliminatoire}>
+                                            <span class="badge badge-elim">{doc.noteEliminatoire}</span>
+                                        </template>
+                                        <template if:false={doc.noteEliminatoire}>
+                                            <span class="text-muted">—</span>
+                                        </template>
+                                    </td>
+                                    <td class="col-note-input">
+                                        <div class="input-cell-wrapper">
+                                            <input
+                                                type="number"
+                                                class={doc.cellule.inputClass}
+                                                data-cellkey={doc.cellule.cellKey}
+                                                value={doc.cellule.valeur}
+                                                min="0"
+                                                max={doc.noteMaximale}
+                                                step="0.5"
+                                                placeholder="—"
+                                                onchange={handleNoteChange}
+                                            />
+                                            <span class="input-max">/{doc.noteMaximale}</span>
+                                        </div>
+                                        <template if:true={doc.cellule.hasError}>
+                                            <p class="input-error">{doc.cellule.errorMsg}</p>
+                                        </template>
+                                    </td>
+                                    <td class="col-statut">
+                                        <template if:true={doc.cellule.isEliminatoire}>
+                                            <span class="badge badge-elim">Éliminatoire</span>
+                                        </template>
+                                        <template if:false={doc.cellule.isEliminatoire}>
+                                            <template if:true={doc.cellule.isValid}>
+                                                <span class="badge badge-ok">Validé</span>
+                                            </template>
+                                            <template if:false={doc.cellule.isValid}>
+                                                <span class="text-muted">—</span>
+                                            </template>
+                                        </template>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="modal-grille-footer">
+                    <div class="footer-info">
+                        <span>{modalProgressText}</span>
+                    </div>
+                    <div class="footer-actions">
+                        <lightning-button label="Fermer" variant="neutral" onclick={closeGrilleModal}></lightning-button>
+                        <lightning-button label="Enregistrer" variant="brand" onclick={saveModalNotes} disabled={isLoading}></lightning-button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </template>
+
+    <!-- ── MODAL RÈGLES ── -->
+    <template if:true={isReglesModalOpen}>
+        <section role="dialog" class="modal-backdrop" onclick={closeReglesModal}>
+            <div class="modal-dialog" onclick={stopPropagation}>
+                <div class="modal-header">
+                    <h2 class="modal-title">
+                        <lightning-icon icon-name="utility:info" size="small"></lightning-icon>
+                        Règles — {selectedDocNom}
+                    </h2>
+                    <button class="modal-close" onclick={closeReglesModal}>
+                        <lightning-icon icon-name="utility:close" size="small"></lightning-icon>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="modal-regles-content">
+                        <p>{selectedDocRegles}</p>
+                    </div>
+                    <div class="modal-meta">
+                        <div class="modal-meta-item">
+                            <span class="modal-meta-label">Note maximale</span>
+                            <span class="badge badge-max">{selectedDocMax}</span>
+                        </div>
+                        <template if:true={selectedDocElim}>
+                            <div class="modal-meta-item">
+                                <span class="modal-meta-label">Seuil éliminatoire</span>
+                                <span class="badge badge-elim">{selectedDocElim}</span>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <lightning-button label="Fermer" variant="brand" onclick={closeReglesModal}></lightning-button>
+                </div>
+            </div>
+        </section>
+    </template>
+
+    <!-- ── TOAST ── -->
+    <template if:true={toastVisible}>
+        <div class={toastClass}>
+            <lightning-icon icon-name={toastIcon} size="small"></lightning-icon>
+            <span class="toast-message">{toastMessage}</span>
+        </div>
+    </template>
+
+</template>

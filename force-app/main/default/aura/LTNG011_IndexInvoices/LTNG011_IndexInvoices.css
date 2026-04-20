@@ -1,0 +1,26 @@
+.THIS {
+}
+.THIS .slds-theme_shade {
+    background-color: #0a3362;
+    font-weight: bold;
+    font-size: small;
+    color: white;
+}
+.THIS .slds-button_neutral {
+    background-color: #0a3362;
+    color: white;
+    transition: background-color 0.3s ease;
+}
+
+.THIS .slds-button_neutral:hover {
+    background-color: #124a8f;
+}
+
+.THIS .slds-button_neutral:active {
+    background-color: #124a8f;
+    box-shadow: 0 2px #0a3362;
+    transform: translateY(1px);
+}
+.THIS .slds-form-element__label{
+    font-weight: bold;
+}

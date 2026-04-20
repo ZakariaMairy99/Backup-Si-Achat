@@ -1,0 +1,64 @@
+<template>
+    <div class="dashboard-container">
+        
+        <!-- HEADER -->
+        <div class="header slds-m-bottom_medium">
+            <h1 class="title">Tableau de Bord Stock</h1>
+            <p class="subtitle">Suivi des demandes de fournitures</p>
+        </div>
+
+        <lightning-layout multiple-rows="true" horizontal-align="stretch">
+            
+            <!-- 1. GRAPHIQUE DONUT (Custom CSS) -->
+            <lightning-layout-item size="12" medium-device-size="4" padding="around-small">
+                <div class="card chart-card">
+                    <h2 class="card-title">Répartition par Statut</h2>
+                    
+                    <template if:true={hasData}>
+                        <div class="chart-container">
+                            <!-- Le Donut CSS est généré dynamiquement ici -->
+                            <div class="donut" style={donutStyle}>
+                                <div class="hole">
+                                    <span class="total-label">{totalRequests}</span>
+                                    <span class="total-text">Demandes</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Légende -->
+                        <div class="legend">
+                            <template for:each={chartData} for:item="item">
+                                <div key={item.status} class="legend-item">
+                                    <span class="dot" style={item.colorStyle}></span>
+                                    <span class="label">{item.status}</span>
+                                    <span class="value">{item.count} ({item.percentage}%)</span>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+
+                    <template if:false={hasData}>
+                        <div class="empty-state">Aucune donnée disponible</div>
+                    </template>
+                </div>
+            </lightning-layout-item>
+
+            <!-- 2. TABLEAU LISTE DES DEMANDES -->
+            <lightning-layout-item size="12" medium-device-size="8" padding="around-small">
+                <div class="card table-card">
+                    <h2 class="card-title">Dernières Demandes</h2>
+                    <div class="table-container">
+                        <lightning-datatable
+                            key-field="Id"
+                            data={tableData}
+                            columns={columns}
+                            hide-checkbox-column
+                            resize-column-disabled>
+                        </lightning-datatable>
+                    </div>
+                </div>
+            </lightning-layout-item>
+
+        </lightning-layout>
+    </div>
+</template>

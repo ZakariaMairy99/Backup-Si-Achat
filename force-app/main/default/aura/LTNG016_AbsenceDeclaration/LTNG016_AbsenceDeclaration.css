@@ -1,0 +1,123 @@
+.THIS .my-container {
+    margin-top: 20px;
+}
+.THIS .form-facture {
+    /* max-width: 600px; */
+    margin: 0 auto;
+    /* margin: 20px !important; */
+    background: #fff;
+    padding: 10px;
+    /* border-radius: 8px; */
+    /* box-shadow: 0 0 10px rgba(0, 0, 0, 0.1); */
+}
+
+
+.THIS .form-fieldset {
+    border: 2px solid #143861;
+    border-radius: 5px;
+    margin-bottom: 20px;
+    padding: 10px 20px;
+}
+
+.THIS .form-legend {
+    background-color: #143861;
+    color: white;
+    padding: 5px 10px;
+    border-radius: 5px;
+    font-weight: bold;
+}
+
+.THIS .label-title {
+    display: block;
+    margin: 10px 0 5px;
+}
+.THIS .card {
+    width: 300px;
+    height: 220px;
+    background-color: rgb(255, 255, 255);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 30px;
+    gap: 13px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 2px 2px 20px rgba(0, 0, 0, 0.062);
+    margin: 0 auto;
+  }
+  
+  .THIS  #cookieSvg {
+    width: 50px;
+  }
+  
+  .THIS  #cookieSvg g path {
+    fill: rgb(97, 81, 81);
+  }
+  
+  .THIS  .cookieHeading {
+    font-size: 1.2em;
+    font-weight: 800;
+    color: rgb(26, 26, 26);
+  }
+  
+  .THIS  .cookieDescription {
+    text-align: center;
+    font-size: 0.7em;
+    font-weight: 600;
+    color: rgb(99, 99, 99);
+  }
+  
+  .THIS  .buttonContainer {
+    display: flex;
+    gap: 20px;
+    flex-direction: row;
+  }
+  
+  .THIS  .acceptButton {
+    width: 80px;
+    height: 30px;
+    background-color: #375B83;
+    transition-duration: .2s;
+    border: none;
+    color: rgb(241, 241, 241);
+    cursor: pointer;
+    font-weight: 600;
+    border-radius: 20px;
+  }
+  
+  .THIS  .declineButton {
+    width: 80px;
+    height: 30px;
+    background-color: rgb(218, 218, 218);
+    transition-duration: .2s;
+    color: rgb(46, 46, 46);
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+    border-radius: 20px;
+  }
+  
+  .THIS  .declineButton:hover {
+    background-color: #ebebeb;
+    transition-duration: .2s;
+  }
+  
+  .THIS  .acceptButton:hover {
+    background-color: #375B83;
+    transition-duration: .2s;
+  }
+  .THIS .slds-modal__container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+  }
+  
+  .THIS .custom-modal-content {
+    width: auto;
+    max-width: 100%;
+  }
+  .THIS .slds-modal {
+    align-items: center;
+  }

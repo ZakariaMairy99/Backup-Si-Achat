@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>62.0</apiVersion>
+    <isExposed>true</isExposed>
+    <masterLabel>Import Criteria Selector</masterLabel>
+    <description>Select entity, department, cost center, and family code for CSV import</description>
+    <targets>
+        <target>lightning__FlowScreen</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightning__FlowScreen">
+            <property name="configJson" type="String" label="Configuration JSON" description="Array or object describing criteria and options (JSON string)" />
+            <property name="configItemsJson" type="String" label="Configuration Items JSON" description="Mapping of criterion ids to config objects (JSON string)" />
+            <property name="criteriaCount" type="Integer" label="Number of Criteria" description="Number of empty criteria to render when no configuration JSON is supplied" />
+
+            <!-- Allow binding Flow RecordChoiceSet or PicklistChoiceSet resources here (pass as resource) -->
+            <property name="entityRecordChoice" type="String" label="Entity Record Choice Set" description="Bind a Record Choice Set resource for Entity options" />
+            <property name="entityPicklistChoice" type="String" label="Entity Picklist Choice Set" description="Bind a Picklist Choice Set resource for Entity options" />
+
+            <property name="departmentRecordChoice" type="String" label="Department Record Choice Set" description="Bind a Record Choice Set resource for Department options" />
+            <property name="departmentPicklistChoice" type="String" label="Department Picklist Choice Set" description="Bind a Picklist Choice Set resource for Department options" />
+
+            <property name="costCenterRecordChoice" type="String" label="Cost Center Record Choice Set" description="Bind a Record Choice Set resource for Cost Center options" />
+            <property name="costCenterPicklistChoice" type="String" label="Cost Center Picklist Choice Set" description="Bind a Picklist Choice Set resource for Cost Center options" />
+
+            <property name="familyCodeRecordChoice" type="String" label="Family Code Record Choice Set" description="Bind a Record Choice Set resource for Family Code options" />
+            <property name="familyCodePicklistChoice" type="String" label="Family Code Picklist Choice Set" description="Bind a Picklist Choice Set resource for Family Code options" />
+
+            <!-- Outputs exposed to Flow as strings (JSON) -->
+            <property name="selectedValuesJson" type="String" label="Selected Values JSON" description="JSON of selected API names and values" role="outputOnly" />
+            <property name="excludedApiNamesJson" type="String" label="Excluded API Names JSON" description="JSON array of excluded API names" role="outputOnly" />
+            
+            <!-- Output: Selected fields -->
+            <property name="selectedFields" type="String" label="Selected Fields" description="Map of selected field API names to their values" role="outputOnly" />
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>

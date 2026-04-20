@@ -1,0 +1,79 @@
+<template>
+    <lightning-quick-action-panel header="Création de Facture par IA" class="panel-theme">
+        
+        <template if:true={isLoading}>
+            <lightning-spinner alternative-text="Chargement" size="medium"></lightning-spinner>
+        </template>
+
+        <!-- SECTION 1 : File Upload -->
+        <template if:false={isUploadFinished}>
+            <div class="section-card slds-m-around_medium slds-text-align_center">
+                <lightning-file-upload
+                    label="Joindre la facture PDF"
+                    name="invoicePdf"
+                    accept={acceptedFormats}
+                    record-id={recordId}
+                    onuploadfinished={handleUploadFinished}>
+                </lightning-file-upload>
+            </div>
+        </template>
+
+        <!-- SECION 2 : Header Data (After Upload) -->
+        <template if:true={isUploadFinished}>
+            <div class="section-card slds-m-around_medium">
+                <h3 class="section-title slds-m-bottom_small">Données de l'en-tête extraites</h3>
+                <template if:true={hasTtcMismatch}>
+                    <div class="slds-notify slds-notify_alert slds-m-bottom_small warning-banner" role="alert">
+                        <span class="slds-assistive-text">warning</span>
+                        <h2>{ttcComparisonMessage}</h2>
+                    </div>
+                </template>
+                <lightning-layout multiple-rows>
+                    <lightning-layout-item size="6" padding="horizontal-small">
+                        <lightning-input label="N° de facture fournisseur" value={invoiceData.SupplierInvoiceNumber__c} onchange={handleHeaderChange} data-field="SupplierInvoiceNumber__c"></lightning-input>
+                    </lightning-layout-item>
+                    <lightning-layout-item size="6" padding="horizontal-small">
+                        <lightning-input type="date" label="Date de dépôt" value={invoiceData.DateDepot__c} onchange={handleHeaderChange} data-field="DateDepot__c"></lightning-input>
+                    </lightning-layout-item>
+                    
+                    <lightning-layout-item size="6" padding="horizontal-small">
+                        <lightning-input type="number" step="0.01" label="Montant Total HT" value={invoiceData.TotalAmountHT__c} onchange={handleHeaderChange} data-field="TotalAmountHT__c"></lightning-input>
+                    </lightning-layout-item>
+                    <lightning-layout-item size="6" padding="horizontal-small">
+                        <lightning-input type="number" step="0.01" label="Montant Totale TVA" value={invoiceData.TotalVATAmount__c} onchange={handleHeaderChange} data-field="TotalVATAmount__c"></lightning-input>
+                    </lightning-layout-item>
+
+                    <lightning-layout-item size="6" padding="horizontal-small">
+                        <lightning-input type="number" step="0.01" label="Montant Total TTC (Scanné)" value={invoiceData.TotalAmountTTC__c} onchange={handleHeaderChange} data-field="TotalAmountTTC__c"></lightning-input>
+                    </lightning-layout-item>
+                    <lightning-layout-item size="6" padding="horizontal-small">
+                        <lightning-input type="number" step="0.01" label="Montant Total TTC du BC" value={invoiceData.OrderFormTotalCostTTC__c} readonly></lightning-input>
+                    </lightning-layout-item>
+                </lightning-layout>
+            </div>
+
+            <!-- SECTION 3 : BC Lines -->
+            <div class="section-card slds-m-around_medium">
+                <h3 class="section-title slds-m-bottom_small">Lignes du Bon de Commande</h3>
+                <div class="table-wrap" style="height: 200px;">
+                    <lightning-datatable
+                        key-field="Id"
+                        data={purchasingLines}
+                        columns={columns}
+                        draft-values={draftValues}
+                        onsave={handleSaveLines}
+                        hide-checkbox-column="true">
+                    </lightning-datatable>
+                </div>
+            </div>
+        </template>
+
+        <!-- FOOTER : Buttons -->
+        <div slot="footer" class="footer-bar">
+            <lightning-button label="Annuler" onclick={handleCancel} class="slds-m-right_x-small cancel-btn"></lightning-button>
+            <template if:true={isUploadFinished}>
+                <lightning-button variant="brand" label="Valider et Créer la Facture" onclick={handleCreate} disabled={isCreating} class="brand-btn"></lightning-button>
+            </template>
+        </div>
+    </lightning-quick-action-panel>
+</template>

@@ -1,0 +1,133 @@
+<template>
+    <div class="app-container">
+        <div class="main-card">
+            <!-- Brand Accent Bar (Gradient Blue) -->
+            <div class="brand-accent-bar"></div>
+
+            <header class="header-section">
+                <div class="header-titles">
+                    <h1 class="title-primary">Charger des Budgets</h1>
+                    <p class="title-secondary">
+                        Importez vos données via fichier ou copier-coller. 
+                        <span class="format-tag">CSV UTF-8 uniquement</span>
+                    </p>
+                </div>
+                <div class="header-actions">
+                    <div class="status-badge">
+                        <span class="pulse-dot"></span> Étape 2 sur 3
+                    </div>
+                    <button class="action-secondary" onclick={handleDownloadTemplate}>
+                        <lightning-icon icon-name="utility:download" size="xx-small" class="blue-icon"></lightning-icon>
+                        <span>Modèle CSV</span>
+                    </button>
+                </div>
+            </header>
+
+            <div class="grid-container">
+                <!-- Method 1: File Upload -->
+                <div class="segment-tile">
+                    <div class="tile-header">
+                        <div class="tile-label-group">
+                            <span class="index-tag">A</span>
+                            <label class="tile-label">Fichier Local</label>
+                        </div>
+                    </div>
+                    
+                    <div class="drop-zone">
+                        <input id="localFile" type="file" accept=".csv" onchange={handleLocalFileChange} disabled={isUploadDisabled} class="hidden-input" />
+                        <label for="localFile" class="upload-trigger">
+                            <template if:false={uploadedFileSelected}>
+                                <div class="plus-icon">+</div>
+                                <span>Choisir un fichier</span>
+                            </template>
+                            <template if:true={uploadedFileSelected}>
+                                <div class="file-success">
+                                    <div class="check-mark">✓</div>
+                                    <span class="file-name">{fileName}</span>
+                                </div>
+                            </template>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Method 2: Paste Area -->
+                <div class="segment-tile">
+                    <div class="tile-header">
+                        <div class="tile-label-group">
+                            <span class="index-tag">B</span>
+                            <label class="tile-label">Copier-Coller</label>
+                        </div>
+                    </div>
+
+                    <div class="textarea-wrapper">
+                        <lightning-textarea 
+                            value={pasteText} 
+                            onchange={handlePasteChange} 
+                            placeholder="Collez vos colonnes ici..." 
+                            disabled={isPasteDisabled}
+                            variant="label-hidden"
+                            class="custom-textarea">
+                        </lightning-textarea>
+                        
+                        <div class="method-actions">
+                            <button class="action-clear" onclick={handleClearPaste} disabled={clearDisabledComputed}>
+                                Effacer
+                            </button>
+                            <button class="btn-validate" onclick={handleCreateAndUploadFromPaste} disabled={validateDisabled}>
+                                Valider les données
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Table Preview Section (Full Width) -->
+                <div class="preview-container">
+                    <div class="preview-header">
+                        <h3 class="preview-title">Aperçu des données</h3>
+                        <template if:true={previewRows.length}>
+                            <span class="count-badge">{previewRows.length} lignes détectées</span>
+                        </template>
+                    </div>
+
+                    <div class="table-wrapper">
+                        <template if:true={hasPreview}>
+                            <table class="modern-table">
+                                <thead>
+                                    <tr>
+                                        <template for:each={headerFields} for:item="h">
+                                            <th key={h}>{h}</th>
+                                        </template>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <template for:each={previewRows} for:item="r">
+                                        <tr key={r.id}>
+                                            <template for:each={r.cells} for:item="c">
+                                                <td key={c.id}>{c.value}</td>
+                                            </template>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </template>
+                        <template if:false={hasPreview}>
+                            <div class="empty-state">
+                                <p>Aucune donnée chargée</p>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </div>
+
+            <footer class="footer-section">
+                <button class="btn-ghost" onclick={handlePrevClick}>Précédent</button>
+                <button class="btn-continue" onclick={handleNextClick} disabled={nextDisabled}>
+                    <span>Continuer</span>
+                    <div class="btn-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </div>
+                </button>
+            </footer>
+        </div>
+    </div>
+</template>

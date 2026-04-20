@@ -1,0 +1,39 @@
+<template>
+    <div class="chat-container">
+        <!-- Message Body (inline, full-width chat) -->
+        <div class="message-body">
+            <div class="message-list">
+                <template for:each={messages} for:item="m">
+                    <div key={m.Id} class={m.className}>
+                        <div class="meta">
+                            <span class="sender-name">{m.senderName}</span>
+                            <span class="time">{m.formattedDate}</span>
+                        </div>
+                        
+                        <div class="bubble-content">
+                            <template if:true={m.cleanMessage}>
+                                <div class="text">{m.cleanMessage}</div>
+                            </template>
+
+                            <template if:true={m.hasFiles}>
+                                <div class="attachments">
+                                    <template for:each={m.files} for:item="f">
+                                        <a key={f.downloadUrl} class="file-card" href={f.downloadUrl} target="_blank">
+                                            <div class="file-icon">
+                                                <lightning-icon icon-name="utility:link" size="xx-small" variant="inverse"></lightning-icon>
+                                            </div>
+                                            <div class="file-info">
+                                                <span class="file-title">{f.title}</span>
+                                                <span class="file-subtitle">Cliquer pour ouvrir</span>
+                                            </div>
+                                        </a>
+                                    </template>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </div>
+</template>

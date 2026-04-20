@@ -1,0 +1,50 @@
+<template>
+    <div class="lookup-container">
+        <div>
+            <div class="slds-form-element">
+                <div class="slds-form-element__control">
+                    <template if:true={readOnly}>
+                        <div class="disabled-overlay"></div>
+                    </template>
+                    <template if:true={isValue}>
+                        <div class="pillSize">
+                            <!-- toDo: Dynamique width -->
+                            <lightning-pill class="slds-text-link" label={label} name={label}
+                                onremove={handleRemovePill} onclick={redirectTo}>
+                                <lightning-icon icon-name={iconName} alternative-text="acc">
+                                </lightning-icon>
+                            </lightning-pill>
+                        </div>
+                    </template>
+                    <template if:false={isValue}>
+                        <div class="slds-p-top_none">
+                            <lightning-input class={inputClass} onblur={handleLoseFocus} type="search" id="input" data-id="focusId"
+                                value={searchTerm} onclick={handleClick} onchange={onChange} variant="label-hidden"
+                                autocomplete="off" placeholder={placeholder}>
+                            </lightning-input>
+                        </div>
+                    </template>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <template if:true={options}>
+        <ul class={cssDropDown}>
+            <!-- ttt -->
+            <lightning-input type="checkbox" onchange={handleCheckBox} label="Mettre à jour les éléments sélectionnés" checked={applyForAll} ></lightning-input>
+
+            <template for:each={options} for:item="item">
+                <li key={item.Id} onclick={onSelect} data-id={item.Id} role="presentation">
+                    <span class="slds-lookup__item-action slds-lookup__item-action--label" role="option">
+                        <lightning-icon class="slds-icon slds-icon--small slds-icon-text-default" icon-name={iconName}
+                            alternative-text={objName} size="small">
+                        </lightning-icon>
+                        <span class="slds-truncate">{item.label}</span>
+                    </span>
+                </li>
+            </template>
+        </ul>
+    </template>
+</template>

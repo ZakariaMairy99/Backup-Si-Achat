@@ -1,0 +1,7 @@
+<aura:event type="COMPONENT">
+    <aura:attribute name="selectedStep" type="String"/>
+    <aura:attribute name="lastAction" type="String"/><!-- INDEXED | REFUSED -->
+    <aura:attribute name="invoice" type="Object"/>
+    <aura:attribute name="userOrGroupStatus" type="String"/>
+    <aura:attribute name="userOrGroupName" type="String"/>
+</aura:event>

@@ -1,0 +1,278 @@
+/* Reset and base styles */
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+    body {
+        font-family: Arial, sans-serif;
+        line-height: 1.6;
+        font-size: 18px;
+        color: #333;
+        background-color: #f4f4f4;
+    }
+    /* Header styles */
+    .c-header-metabar {
+        background-color: #fff;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .c-header-metabar__content {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+    .c-header__logo img {
+        width: 150px;
+        height: 80px;
+    }
+    .c-header-metabar__elements {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+    .c-header-metabar__service-link,
+    .c-header-metabar__language,
+    .c-header-metabar__user {
+        margin-left: 1rem;
+    }
+    .c-link {
+        text-decoration: none;
+        color: #003781;
+        display: flex;
+        align-items: center;
+    }
+    .c-link__icon {
+        margin-right: 0.5rem;
+    }
+    .c-header-language-switch {
+        position: relative;
+    }
+    .c-language-switch__container {
+        display: none;
+        position: absolute;
+        background-color: #fff;
+        border: 1px solid #ddd;
+        padding: 0.5rem;
+        list-style-type: none;
+        z-index: 1000;
+    }
+    .c-language-switch__item {
+        padding: 0.25rem 0;
+    }
+    .c-language-switch__item--active {
+        font-weight: bold;
+    }
+    .c-header__login-button {
+        background-color: #003781;
+        color: #fff;
+        padding: 0.5rem 1rem;
+        border-radius: 4px;
+    }
+    /* Icon placeholders */
+    .c-icon {
+        display: inline-block;
+        width: 1em;
+        height: 1em;
+        background-color: #003781;
+        margin-right: 0.5rem;
+    }
+    /* Main content styles */
+    .main-content {
+        max-width: 1200px;
+        margin: 2rem auto;
+        padding: 2rem;
+        background-color: #fff;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .form-title {
+        font-size: 2rem;
+        color: #003781;
+        margin-bottom: 1.5rem;
+        text-align: center;
+    }
+    .form-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2rem;
+    }
+    .form-column-text {
+        flex: 1 1 400px;
+    }
+    .form-column-upload {
+        flex: 1 1 200px;
+    }
+    .form-group {
+        margin-bottom: 1rem;
+    }
+    .form-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: bold;
+    }
+    .form-group input,
+    .form-group textarea {
+        width: 100%;
+        padding: 0.5rem;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 0.5rem;
+    }
+    .form-group textarea {
+        height: 100px;
+        resize: vertical;
+    }
+    .file-upload {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 1rem;
+        border: 2px dashed #ddd;
+        border-radius: 4px;
+        text-align: center;
+        cursor: pointer;
+        transition: border-color 0.3s ease;
+    }
+    .file-upload:hover {
+        border-color: #003781;
+    }
+    .file-upload input[type="file"] {
+        display: none;
+    }
+    .file-upload-icon {
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+    }
+    .button-div{
+      width:100%;
+      display: flex;
+      justify-content: center;
+      text-align: center;
+    }
+    .submit-button {
+        display: block;
+        width: 20%;
+        padding: 0.5rem;
+        background-color: #003781;
+        color: #fff;
+        border: none;
+        border-radius: 4px;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+    }
+    .submit-button:hover {
+        background-color: #002655;
+    }
+    /* Footer styles */
+    .footer {
+        background-color: #003781;
+        color: #fff;
+        padding: 0.5rem 0.5rem;
+    }
+    .footer-bottom {
+        text-align: center;
+        margin-top: 0.5rem;
+        padding-top: 0.5rem;
+    }
+
+    /**beyond styling***/
+    span.red-star{
+        color:red;
+    }
+    .file-name {
+        font-size: 12px; /* Adjust the font size */
+        color: #3185ce; /* Salesforce Blue color for text */
+        font-weight: bold; /* Make the text bold */
+        margin-top: 8px; /* Add some space above the paragraph */
+        background-color: #f3f6f9; /* Light background color */
+        padding: 4px; /* Add some padding around the text */
+        border-radius: 4px; /* Rounded corners for the background */
+        border: 1px solid #d8dde6; /* Light border color */
+    }
+    .remove-file {
+        background: none;
+        border: none;
+        font-weight: bold;
+        color: #e12f29; /* Red color to indicate remove action */
+        cursor: pointer;
+        margin-left: 10px;
+    }
+    .hidden {
+        display: none;
+    }
+    .error-message {
+        background-color: #f8d7da; /* Light red background for visibility */
+        color: #721c24; /* Dark red text color */
+        border: 1px solid #f5c6cb; /* Light red border */
+        padding: 20px; /* Increased padding for better readability */
+        margin: 20px 0; /* Increased margin for spacing */
+        border-radius: 8px; /* Rounded corners */
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Subtle shadow for emphasis */
+        font-size: 16px; /* Larger font size */
+        font-weight: bold; /* Bold text for emphasis */
+        text-align: center; /* Center-aligned text */
+    }
+    .success-message {
+        background-color: #d4edda; /* Light green background for success */
+        color: #155724; /* Dark green text color */
+        border: 1px solid #c3e6cb; /* Light green border */
+        padding: 20px; /* Padding for better readability */
+        margin: 20px 0; /* Margin for spacing */
+        border-radius: 8px; /* Rounded corners */
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Subtle shadow for emphasis */
+        font-size: 18px; /* Larger font size */
+        font-weight: bold; /* Bold text for emphasis */
+        text-align: center; /* Center-aligned text */
+    }
+    
+    .success-message h1 {
+        margin: 0 0 10px; /* Margin below the heading */
+    }
+    
+    .success-message lightning-button {
+        margin-top: 15px; /* Margin above the button */
+    }
+    .button-div {
+        text-align: center; /* Center align the button */
+        margin-top: 20px; /* Add space above the button */
+    }
+    
+    .custom-button {
+        background-color: #0070d2; /* Change background color */
+        border-radius: 4px; /* Round the corners */
+        padding: 10px 18px; /* Adjust padding */
+        font-size: 18px; /* Adjust font size */
+        color: #ffffff; /* Text color */
+        border: none; /* Remove border */
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Add shadow */
+    }
+
+    /* Responsive styles */
+    @media (max-width: 768px) {
+        .c-header-metabar__content {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        .c-header-metabar__elements {
+            margin-top: 1rem;
+            width: 100%;
+            justify-content: space-between;
+        }
+        .c-header-metabar__service-link,
+        .c-header-metabar__language,
+        .c-header-metabar__user {
+            margin-left: 0;
+            margin-top: 0.5rem;
+        }
+        .form-column {
+            flex-basis: 100%;
+        }
+        .footer-section {
+            flex-basis: 100%;
+        }
+    }

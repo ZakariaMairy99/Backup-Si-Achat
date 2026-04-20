@@ -1,0 +1,55 @@
+<template>
+    <lightning-card title="Répartition par Statut" icon-name="standard:dashboard">
+        <div class="container">
+            
+            <template if:true={isLoading}>
+                <lightning-spinner alternative-text="Chargement" size="medium"></lightning-spinner>
+            </template>
+
+            <template if:true={processedData}>
+                <div class="slds-grid slds-wrap slds-gutters_small slds-grid_vertical-align-center">
+                    
+                    <!-- GRAPH (GAUCHE) -->
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                        <div class="chart-wrapper">
+                            <canvas lwc:dom="manual" class="pieChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- LEGENDE (DROITE) -->
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 legend-container">
+                        <template for:each={processedData} for:item="item">
+                            <div key={item.label} class="legend-item">
+                                <div class="legend-color-box" style={item.styleColor}></div>
+                                <div class="legend-label">{item.label}</div>
+                                <div class="legend-stats">
+                                    <!-- Le % est aussi ici pour lisibilité -->
+                                    <span class="legend-percent" style={item.styleTextColor}>{item.percentageDisplay}</span>
+                                    <span class="legend-value">
+                                        <lightning-formatted-number 
+                                            value={item.value} 
+                                            format-style="currency" 
+                                            currency-code="MAD" 
+                                            notation="compact" 
+                                            maximum-fraction-digits="1">
+                                        </lightning-formatted-number>
+                                    </span>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+
+                <div class="footer-text">
+                    Données temps réel issues des budgets.
+                </div>
+            </template>
+
+            <template if:true={isEmpty}>
+                <div class="slds-text-align_center slds-text-color_weak slds-p-around_medium">
+                    Aucune donnée budgétaire.
+                </div>
+            </template>
+        </div>
+    </lightning-card>
+</template>

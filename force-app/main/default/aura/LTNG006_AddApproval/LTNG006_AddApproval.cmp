@@ -1,0 +1,120 @@
+<aura:component controller="ApprovalProcessActionsController" implements="force:lightningQuickActionWithoutHeader,force:hasRecordId,force:hasSObjectName">
+    
+    <!-- START style -->
+    <aura:html tag="style">
+        .slds-notify--toast { z-index: 999 !important; }
+        .slds-modal__container {
+            transform: none !important;
+            width: 90% !important;
+            max-width: 100% !important;
+        }
+        /* Ensure the flow component has space to show its selection checkboxes */
+        .flow-container {
+            min-height: 200px;
+            border-bottom: 1px solid #dddbda;
+            margin-bottom: 10px;
+        }
+    </aura:html>
+    
+    <aura:attribute name="showEdit" type="Boolean"  default="true"/>
+    <aura:attribute name="selectedLookUpRecord" type="sObject" default="{}"/>
+    <aura:attribute name="emailInput" type="String" default=""/>
+    <aura:attribute name="selectedObjectName" type="String" default="User"/>
+    <aura:attribute name="selectedIcon" type="String" default="standard:avatar"/>
+    <aura:attribute name="lookupLabel" type="String" default="Utilisateur"/>
+    
+    <aura:attribute name="beforeAfter" type="List" default="[
+        {'label': 'Ajouter avant l\'étape sélectionnée', 'value': 'Before'},
+        {'label': 'Ajouter après l\'étape sélectionnée', 'value': 'After'}
+    ]"/>
+    <aura:attribute name="where" type="String" default="Before"/>
+    <aura:attribute name="radioPositionDisabled" type="Boolean" default="false"/>
+    
+    <aura:attribute name="approvalType" type="List" default="[
+        {'label': 'Approbateur', 'value': 'Approbateur'},
+        {'label': 'Observateur', 'value': 'Observateur'}
+    ]"/>
+    <aura:attribute name="appType" type="String" default="Approbateur"/>
+    
+    <aura:attribute name="comment" type="String" default=""/>
+    <aura:attribute name="country" type="String" default=""/>
+    <aura:attribute name="selectedStep" type="String" />
+    <aura:attribute name="selectedStepStatus" type="String"/>
+    <aura:attribute name="groupOrUserNameSelected" type="String"/>
+    
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}"/>
+    <aura:handler name="change" value="{!v.selectedObjectName}" action="{!c.lookupObjectChanged}"/>
+    <aura:handler name="change" value="{!v.selectedStepStatus}" action="{!c.selectedStepStatusChanged}"/>
+    
+    <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open slds-modal_large">
+        <div class="slds-modal__container">
+            <header class="slds-modal__header">
+                <lightning:buttonIcon aura:id="exit" size="large" iconName="utility:close" variant="bare" onclick="{! c.closeQuickAction }" alternativeText="Fermer" class="slds-modal__close slds-button_icon-inverse"/>
+                <h2 class="slds-text-heading_medium">{!$Label.c.LTNG006_AddApprover}</h2>
+            </header>
+            
+            <lightning:spinner alternativeText="Chargement..." aura:id="spinner" size="medium" class="slds-hide"/>
+            
+            <div class="slds-modal__content slds-p-around_medium" id="modal-content-id-1">
+                <aura:if isTrue="{!not(v.showEdit)}">
+                    <c:LTNG015_LocalToast message="{!$Label.c.LTNG006_CantAddApprover}" variant="warning"/>
+                </aura:if>
+
+                <!-- Container to prevent the flow list from disappearing -->
+                <div class="flow-container">
+                    <c:LTNG001_ApprovalsFlow recordId="{!v.recordId}" mode="EDIT" showEdit="{!v.showEdit}" selectedStep="{!v.selectedStep}" selectedStepStatus="{!v.selectedStepStatus}" groupOrUserNameSelected="{!v.groupOrUserNameSelected}"/>
+                </div>
+
+                <aura:if isTrue="{!v.showEdit}">
+                    <lightning:layout verticalAlign="stretch" multipleRows="true">
+                        <lightning:layoutItem size="4" padding="around-small">
+                            <lightning:select label="{!$Label.c.LTNG006_ApproverType}" value="{!v.selectedObjectName}">
+                                <option text="Utilisateur" value="User"/>
+                                <option text="Groupe" value="Group"/>
+                                <option text="Email" value="Email"/>
+                            </lightning:select>
+                        </lightning:layoutItem>
+                        
+                        <lightning:layoutItem size="8" padding="around-small">
+                            <aura:if isTrue="{!v.selectedObjectName == 'Email'}">
+                                <lightning:input type="email" label="Adresse Email" value="{!v.emailInput}" placeholder="exemple@domaine.com" required="true"/>
+                                <aura:set attribute="else">
+                                    <c:LTNG004_CustomLookup aura:id="customLookup" objectAPIName="{!v.selectedObjectName}" IconName="{!v.selectedIcon}" selectedRecord="{!v.selectedLookUpRecord}" label="{!v.lookupLabel}"
+                                                            soqlFilter="{! v.selectedObjectName == 'User' ? 'IsActive = true and Profile.UserLicense.Name = \'Salesforce\' and Country__c = \''+v.country+'\'' : '' }"/>
+                                </aura:set>
+                            </aura:if>
+                        </lightning:layoutItem>
+
+                        <lightning:layoutItem size="6" padding="around-small">
+                            <lightning:radioGroup
+                                label="{! (v.selectedObjectName == 'Email' ? 'Ajouter cet Email' : (not(empty(v.selectedLookUpRecord.Name)) ? 'Ajouter ' + v.selectedLookUpRecord.Name : 'Sélectionnez un destinataire')) + ' en tant que :' }"
+                                options="{! v.approvalType }"
+                                value="{! v.appType }"
+                                type="radio"/>
+                        </lightning:layoutItem>
+
+                        <lightning:layoutItem size="6" padding="around-small">
+                            <lightning:radioGroup 
+                                disabled="{!v.radioPositionDisabled}"
+                                label="Positionnement"
+                                options="{! v.beforeAfter }"
+                                value="{! v.where }"
+                                type="radio"/>
+                        </lightning:layoutItem>
+                        
+                        <lightning:layoutItem size="12" padding="around-small">
+                            <lightning:textarea value="{!v.comment}" label="Commentaire" />
+                        </lightning:layoutItem>
+                    </lightning:layout>
+                </aura:if>
+            </div>
+            
+            <aura:if isTrue="{!v.showEdit}">
+                <footer class="slds-modal__footer">
+                    <lightning:button label="Enregistrer" variant="brand" onclick="{!c.submitAction}" />
+                    <lightning:button label="Annuler" onclick="{!c.closeQuickAction}" />
+                </footer>
+            </aura:if>
+        </div>
+    </section>
+</aura:component>

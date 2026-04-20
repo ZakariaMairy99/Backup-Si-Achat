@@ -1,0 +1,101 @@
+<template>
+    <lightning-card icon-name="utility:approval" class="approval-card">
+        <h1 slot="title" class="slds-text-heading_small slds-truncate">Process D'approbation</h1>
+        
+        <div class="slds-p-horizontal_medium slds-p-bottom_medium">
+            
+            <!-- 1. RESPONSIVE PATH (Scrollable on Mobile) -->
+            <template if:true={hasSteps}>
+                <div class="slds-path slds-p-bottom_medium">
+                    <div class="slds-grid slds-path__track">
+                        <div class="slds-grid slds-path__scroller-container">
+                            <div class="slds-path__scroller">
+                                <div class="slds-path__scroller-inner">
+                                    <ul class="slds-path__nav" role="listbox" aria-orientation="horizontal">
+                                        <template for:each={steps} for:item="step">
+                                            <li key={step.stepId} class={step.pathClass} role="presentation" onclick={handleStepClick} data-id={step.stepId}>
+                                                <a aria-selected={step.isSelected} class="slds-path__link" href="javascript:void(0);" role="option" tabindex="0">
+                                                    <span class="slds-path__stage">
+                                                        <template if:true={step.isCompleted}>
+                                                            <lightning-icon icon-name="utility:check" size="x-small" variant="inverse"></lightning-icon>
+                                                        </template>
+                                                        <template if:false={step.isCompleted}>
+                                                            <template if:true={step.isDummy}>
+                                                                <lightning-icon icon-name="utility:info" size="x-small" variant="inverse"></lightning-icon>
+                                                            </template>
+                                                        </template>
+                                                    </span>
+                                                    <span class="slds-path__title">{step.stepName}</span>
+                                                </a>
+                                            </li>
+                                        </template>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </template>
+
+            <!-- 2. DETAILS CARD -->
+            <template if:true={selectedStep}>
+                <div class="fade-in-panel slds-box slds-theme_default slds-p-around_none">
+                    
+                    <!-- Not Submitted Placeholder -->
+                    <template if:true={selectedStep.isDummy}>
+                        <div class="slds-p-around_large slds-text-align_center slds-text-color_weak bg-light">
+                            <lightning-icon icon-name="utility:info_alt" size="medium" class="slds-m-bottom_small"></lightning-icon>
+                            <h2 class="slds-text-heading_medium">Pas approbation en cours</h2>
+                            <p>Ce dossier n'a pas encore été soumis pour approbation.</p>
+                        </div>
+                    </template>
+
+                    <!-- Active Step Details -->
+                    <template if:false={selectedStep.isDummy}>
+                        <div class="slds-grid slds-wrap">
+                            
+                            <!-- LEFT COLUMN: INFO & CONTEXT -->
+                            <div class="slds-col slds-size_1-of-1 slds-medium-size_2-of-3 slds-p-around_medium border-right-desktop">
+                                <div class="slds-grid slds-grid_vertical-align-center">
+                                    <div class="slds-m-right_small">
+                                        <div class="slds-avatar slds-avatar_circle slds-avatar_medium slds-theme_inverse">
+                                            <lightning-icon icon-name="standard:user" size="small"></lightning-icon>
+                                        </div>
+                                    </div>
+                                    <div class="slds-col">
+                                        <div class="slds-text-heading_small">
+                                            <strong>{selectedStep.stepName}</strong>
+                                            <span class={badgeClass}>{selectedStep.status}</span>
+                                        </div>
+                                        <div class="slds-text-body_small slds-text-color_weak slds-m-top_xx-small">
+                                            Assigné à: <strong>{selectedStep.actorName}</strong>
+                                            <div class="slds-m-top_xxx-small">
+                                                <lightning-formatted-date-time value={selectedStep.createdDate} year="numeric" month="short" day="2-digit" hour="2-digit" minute="2-digit"></lightning-formatted-date-time>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- RIGHT COLUMN: STATUS ICON ONLY -->
+                            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3 bg-light action-column">
+                                <div class="slds-p-around_medium h-100 flex-column-center">
+                                    <div class="slds-grid slds-grid_vertical slds-grid_align-center">
+                                        <lightning-icon 
+                                            icon-name={statusIconName} 
+                                            size="large" 
+                                            variant={statusVariant} 
+                                            class="slds-m-bottom_small">
+                                        </lightning-icon>
+                                        <div class="status-text-large">{selectedStep.status}</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </template>
+                </div>
+            </template>
+        </div>
+    </lightning-card>
+</template>

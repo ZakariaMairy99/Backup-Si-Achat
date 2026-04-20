@@ -1,0 +1,64 @@
+<template>
+    <div class="kpi-container">
+        <div class="kpi-grid">
+
+            <!-- Card 1 : Demandes d'Achat -->
+            <div class="kpi-card">
+                <div class="kpi-shine-overlay"></div>
+                <div class="kpi-content">
+                    <div class="kpi-icon">📋</div>
+                    <div class="kpi-info">
+                        <div class="kpi-label">Demandes d'Achat</div>
+                        <div class="kpi-value-row">
+                            <span class="kpi-value" style="color: #2377F5">{kpis.nbrDa}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 2 : Bons de Commande -->
+            <div class="kpi-card">
+                <div class="kpi-shine-overlay"></div>
+                <div class="kpi-content">
+                    <div class="kpi-icon">📦</div>
+                    <div class="kpi-info">
+                        <div class="kpi-label">Bons de Commande</div>
+                        <div class="kpi-value-row">
+                            <span class="kpi-value" style="color: #2377F5">{kpis.nbrBc}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 3 : Factures -->
+            <div class="kpi-card">
+                <div class="kpi-shine-overlay"></div>
+                <div class="kpi-content">
+                    <div class="kpi-icon">🧾</div>
+                    <div class="kpi-info">
+                        <div class="kpi-label">Factures</div>
+                        <div class="kpi-value-row">
+                            <span class="kpi-value" style="color: #2377F5">{kpis.nbrFactures}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 4 : Chiffre d'Affaires -->
+            <div class="kpi-card">
+                <div class="kpi-shine-overlay"></div>
+                <div class="kpi-content">
+                    <div class="kpi-icon">💰</div>
+                    <div class="kpi-info">
+                        <div class="kpi-label">Chiffre d'Affaires</div>
+                        <div class="kpi-value-row">
+                            <span class="kpi-value" style="color: #008744">{kpis.chiffreAffairesFormatted}</span>
+                            <span class="kpi-unit-inline">MAD</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</template>

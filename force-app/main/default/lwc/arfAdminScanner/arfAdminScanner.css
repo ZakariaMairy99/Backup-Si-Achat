@@ -1,0 +1,14 @@
+:host {
+    --slds-c-quick-action-panel-body-color-background: #fff;
+}
+
+iframe {
+    border: 1px solid #d8dde6;
+    border-radius: 4px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.pdf-container {
+    background-color: #f3f3f3;
+    border-radius: 4px;
+}

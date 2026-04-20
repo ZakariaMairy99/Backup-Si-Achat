@@ -1,0 +1,78 @@
+<aura:component controller="ApprovalProcessActionsController" implements="force:lightningQuickActionWithoutHeader,force:hasRecordId,force:hasSObjectName">
+    
+    <!-- START style -->
+    <aura:html tag="style">
+        .slds-notify--toast {
+        z-index: 999 !important;
+        }
+        .slds-theme--success .slds-notify--toast .slds-notify .slds-notify--toast .forceToastMessage{
+        z-index: 999 !important;
+        }
+        .slds-modal__container {
+        transform: none !important;
+        width: 90% !important;
+        max-width: 90% !important;
+        
+        }
+    </aura:html>
+    <!-- END style -->
+    
+    <!--START attributes-->
+    <aura:attribute name="comment" type="String" default=""/>
+    <aura:attribute name="showDelete" type="Boolean" default="true"/>
+    
+    <aura:attribute name="selectedStep" type="String" />
+    <aura:attribute name="selectedStepStatus" type="String"/>
+    <aura:attribute name="groupOrUserNameSelected" type="String"/>
+    <!--END attributes-->
+    
+    <!--START handlers-->    
+    <!--END handlers-->
+    
+    <!--Modal-->
+    <section role="dialog" tabindex="-1" aria-labelledby="modal-heading-01" aria-modal="true" aria-describedby="modal-content-id-1" class="slds-modal slds-fade-in-open slds-modal_large">
+        <div class="slds-modal__container">
+            <!--START Modal Header-->  
+            <header class="slds-modal__header">
+                <lightning:buttonIcon aura:id="exit" size="large" iconName="utility:close" variant="bare" onclick="{! c.closeQuickAction }" alternativeText="Fermer la fenêtre." class="slds-modal__close slds-button_icon-inverse"/>
+                <h2 id="modal-heading-01" class="slds-text-heading_medium slds-hyphenate">
+                    <span>
+                        <h4 class="title slds-text-heading--medium">{!$Label.c.LTNG007_DeleteApprover}</h4>
+                    </span>
+                </h2>
+            </header>
+            <!-- END Modal Header-->
+            
+            <!-- START Modal Body-->
+            <div class="slds-modal__content slds-p-around_medium slds-p-top_x-small" id="modal-content-id-1">
+                <lightning:spinner alternativeText="Chargement..." aura:id="spinner" size="medium" class="slds-hide"/>
+                <aura:if isTrue="{!not(v.showDelete)}">
+                    <lightning:layout verticalAlign="stretch">
+                        <lightning:layoutItem flexibility="auto" size="12" padding="horizontal-small">
+                            <c:LTNG015_LocalToast message="{!$Label.c.LTNG007_CantDeleteApprover}" variant="warning"/>
+                        </lightning:layoutItem>
+                    </lightning:layout>
+                </aura:if>
+                <c:LTNG001_ApprovalsFlow recordId="{!v.recordId}" mode="DELETE" showDelete="{!v.showDelete}" selectedStep="{!v.selectedStep}" groupOrUserNameSelected="{!v.groupOrUserNameSelected}" selectedStepStatus="{!v.selectedStepStatus}"/>
+                <aura:if isTrue="{!v.showDelete}">
+                    <lightning:layout verticalAlign="stretch">
+                        <lightning:layoutItem flexibility="auto" size="12" padding="around-small">
+                            <lightning:textarea value="{!v.comment}" label="Commentaire" />
+                        </lightning:layoutItem>
+                    </lightning:layout>
+                </aura:if>
+            </div>
+            <!-- END Modal Body-->
+            
+            <!-- START Modal Footer-->
+            <aura:if isTrue="{!v.showDelete}">
+                <footer class="slds-modal__footer">
+                    <lightning:button label="Supprimer" class="slds-button slds-button_neutral" variant="destructive" onclick="{!c.submitAction}" />
+                    <lightning:button label="Annuler" class="slds-button slds-button_neutral"  onclick="{!c.closeQuickAction}" />
+                </footer>
+            </aura:if>
+            <!-- END Modal Footer-->
+        </div>
+    </section>
+    
+</aura:component>

@@ -1,0 +1,107 @@
+<template>
+    <div class="profile-management-container">
+        <!-- Tabs Navigation -->
+        <div class="tabs-container">
+            <ul class="tabs">
+                <li data-tab="info" onclick={handleTabChange} class={infoTabClass}>
+                    <lightning-icon icon-name="utility:user" alternative-text="Utilisateur"></lightning-icon>
+                    Informations
+                </li>
+                <li data-tab="company" onclick={handleTabChange} class={companyTabClass}>
+                    <lightning-icon icon-name="utility:building" alternative-text="Entreprise"></lightning-icon>
+                    Entreprise
+                </li>
+                <li data-tab="security" onclick={handleTabChange} class={securityTabClass}>
+                    <lightning-icon icon-name="utility:shield" alternative-text="Sécurité"></lightning-icon>
+                    Sécurité
+                </li>
+            </ul>
+        </div>
+
+        <!-- Dynamic Content -->
+        <div class="content-container">
+        <!-- ONGLET INFORMATIONS -->
+        <template if:true={isInfoTabActive}>
+            <div class="card fade-in">
+                <div class="card-header">
+                    <lightning-icon icon-name="utility:user" size="small" class="slds-m-right_small"></lightning-icon>
+                    <h2 class="card-title">Informations Personnelles</h2>
+                </div>
+                
+                <div class="grid-layout">
+                    <div class="input-group">
+                        <lightning-input label="Prénom" value="Zakaria" variant="label-stacked"></lightning-input>
+                    </div>
+                    <div class="input-group">
+                        <lightning-input label="Nom" value="D&A Partner" variant="label-stacked"></lightning-input>
+                    </div>
+                    <div class="input-group">
+                        <lightning-input label="Email Professionnel" value="zakaria@gmail.com" type="email" variant="label-stacked"></lightning-input>
+                    </div>
+                    <div class="input-group">
+                        <lightning-input label="Téléphone" value="0697987380" type="tel" variant="label-stacked"></lightning-input>
+                    </div>
+                    <div class="input-group">
+                        <lightning-input label="Titre / Fonction" value="Portail Partner" variant="label-stacked"></lightning-input>
+                    </div>
+                    <div class="input-group">
+                        <lightning-input label="Département" value="Marketing" variant="label-stacked"></lightning-input>
+                    </div>
+                </div>
+
+                <div class="address-section slds-m-top_large">
+                    <div class="section-divider"><span>ADRESSE POSTALE</span></div>
+                    <div class="grid-layout slds-m-top_small">
+                        <div class="input-group full-width">
+                            <lightning-input label="Rue" value="LOT SIDI ABDERRAHMAN RUE 26 N20" variant="label-stacked"></lightning-input>
+                        </div>
+                        <div class="input-group">
+                            <lightning-input label="Ville" value="Casablanca" variant="label-stacked"></lightning-input>
+                        </div>
+                        <div class="input-group">
+                            <lightning-input label="Pays" value="Maroc" variant="label-stacked"></lightning-input>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </template>
+
+        <!-- ONGLET ENTREPRISE -->
+        <template if:true={isCompanyTabActive}>
+            <div class="card fade-in">
+                <div class="card-header">
+                    <lightning-icon icon-name="utility:building" size="small" class="slds-m-right_small"></lightning-icon>
+                    <h2 class="card-title">Mon Entreprise</h2>
+                </div>
+                <div class="info-box-modern">
+                    <lightning-icon icon-name="utility:info" size="x-small" variant="info"></lightning-icon>
+                    <p>Pour modifier les informations légales, veuillez contacter le service Achats.</p>
+                </div>
+                <div class="grid-layout readonly-mode">
+                    <div class="data-field">
+                        <label>Raison Sociale</label>
+                        <span>Atlas Maroc SA</span>
+                    </div>
+                    <div class="data-field">
+                        <label>Identifiant Commun (ICE)</label>
+                        <span>001524368000095</span>
+                    </div>
+                    <div class="data-field">
+                        <label>Téléphone Siège</label>
+                        <span>05 22 00 00 00</span>
+                    </div>
+                    <div class="data-field">
+                        <label>Site Web</label>
+                        <span class="link">www.atlasmaroc.ma</span>
+                    </div>
+                </div>
+            </div>
+        </template>
+    </div>
+
+        <!-- Save Button -->
+        <div class="button-container">
+            <button class="save-button" onclick={handleSave}>Enregistrer</button>
+        </div>
+    </div>
+</template>

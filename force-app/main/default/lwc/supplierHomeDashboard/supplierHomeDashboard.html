@@ -1,0 +1,224 @@
+<template>
+    <div class="dashboard-container">
+        <!-- Hero Banner Section -->
+        <div class="dashboard-hero-container slds-m-bottom_large">
+            <div class="grid-pattern"></div>
+            
+            <!-- Decorative Shapes -->
+            <div class="shape shape-1"></div>
+            <div class="shape shape-2"></div>
+            <div class="shape shape-3"></div>
+            <div class="shape shape-4"></div>
+            <div class="shape shape-5"></div>
+
+            <div class="content-wrapper">
+                <div class="text-section">
+                    <h1 class="hero-title">Bienvenue sur votre Espace Fournisseur</h1>
+                    <p class="hero-subtitle">Simplifiez vos échanges et gérez vos offres efficacement avec La Belle.</p>
+                    <div class="slds-m-top_large">
+                        <button class="btn-glass">
+                            Voir les nouveautés
+                        </button>
+                    </div>
+                </div>
+                <!-- Right Decoration could be added here if needed -->
+            </div>
+        </div>
+
+        <div class="content-container">
+            <lightning-layout multiple-rows="true">
+                <!-- Main Content Column -->
+                <lightning-layout-item size="12" medium-device-size="8" padding="around-small">
+                    
+                    <!-- Widget 1: Avis d'Appels d'Offres Ouverts -->
+                    <lightning-card title="Avis d'Appels d'Offres Ouverts" icon-name="standard:opportunity" class="widget-card">
+                        <div class="slds-p-horizontal_small">
+                            
+                            <!-- Loading State -->
+                            <template if:true={isLoading}>
+                                <div class="slds-p-around_medium slds-text-align_center">
+                                    <lightning-spinner alternative-text="Chargement..." size="small"></lightning-spinner>
+                                </div>
+                            </template>
+
+                            <!-- Error State -->
+                            <template if:true={error}>
+                                <div class="slds-notify slds-notify_alert slds-theme_error slds-m-bottom_small" role="alert">
+                                    Une erreur est survenue lors du chargement des données.
+                                </div>
+                            </template>
+
+                            <!-- Data Table -->
+                            <template if:false={isLoading}>
+                                <template if:true={tenders.length}>
+                                    <div class="slds-scrollable_x">
+                                        <table class="slds-table slds-table_cell-buffer slds-table_bordered slds-table_fixed-layout">
+                                            <thead>
+                                                <tr class="slds-line-height_reset">
+                                                    <th class="slds-text-title_caps" scope="col">
+                                                        <div class="slds-truncate" title="Référence">Référence</div>
+                                                    </th>
+                                                    <th class="slds-text-title_caps" scope="col">
+                                                        <div class="slds-truncate" title="Date Clôture">Date Clôture</div>
+                                                    </th>
+                                                    <th class="slds-text-title_caps" scope="col">
+                                                        <div class="slds-truncate" title="Catégorie">Catégorie</div>
+                                                    </th>
+                                                    <th class="slds-text-title_caps" scope="col">
+                                                        <div class="slds-truncate" title="Action">Action</div>
+                                                    </th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <template for:each={tenders} for:item="ao">
+                                                    <tr key={ao.tenderRecord.Id} class="slds-hint-parent">
+                                                        <th scope="row">
+                                                            <div class="slds-truncate" title={ao.tenderRecord.Name}>{ao.tenderRecord.Name}</div>
+                                                        </th>
+                                                        <td>
+                                                            <div class="slds-truncate">
+                                                                <lightning-formatted-date-time value={ao.tenderRecord.Date_Limite_Reponse__c} year="numeric" month="short" day="2-digit"></lightning-formatted-date-time>
+                                                            </div>
+                                                        </td>
+                                                        <td>
+                                                            <div class="slds-truncate">
+                                                                <span class="slds-badge slds-badge_lightest statut-badge">{ao.tenderRecord.Category__c}</span>
+                                                            </div>
+                                                        </td>
+                                                        <td>
+                                                            <lightning-button 
+                                                                label="Voir détail" 
+                                                                variant="brand" 
+                                                                size="x-small"
+                                                                data-id={ao.tenderRecord.Id} 
+                                                                onclick={handleNavigateToAO}>
+                                                            </lightning-button>
+                                                        </td>
+                                                    </tr>
+                                                </template>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </template>
+
+                                <!-- No Data State -->
+                                <template if:false={tenders.length}>
+                                    <template if:false={error}>
+                                        <div class="slds-p-around_medium slds-text-align_center no-records">
+                                            Aucun appel d'offre ouvert pour le moment.
+                                        </div>
+                                    </template>
+                                </template>
+                            </template>
+                        </div>
+                    </lightning-card>
+
+                    <!-- Widget 2: Mes Soumissions Récentes -->
+                    <lightning-card title="Mes Soumissions Récentes" icon-name="standard:file" class="widget-card">
+                        <div class="slds-p-horizontal_small">
+                            <template if:true={recentSubmissions.length}>
+                                <div class="slds-scrollable_x">
+                                    <table class="slds-table slds-table_cell-buffer slds-table_bordered slds-table_fixed-layout">
+                                        <thead>
+                                            <tr class="slds-line-height_reset">
+                                                <th class="slds-text-title_caps" scope="col">
+                                                    <div class="slds-truncate" title="Référence AO">Référence AO</div>
+                                                </th>
+                                                <th class="slds-text-title_caps" scope="col">
+                                                    <div class="slds-truncate" title="Date de soumission">Date de soumission</div>
+                                                </th>
+                                                <th class="slds-text-title_caps" scope="col">
+                                                    <div class="slds-truncate" title="Catégorie">Catégorie</div>
+                                                </th>
+                                                <th class="slds-text-title_caps" scope="col">
+                                                    <div class="slds-truncate" title="Action">Action</div>
+                                                </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <template for:each={recentSubmissions} for:item="sub">
+                                                <tr key={sub.Id} class="slds-hint-parent">
+                                                    <th scope="row">
+                                                        <div class="slds-truncate" title={sub.Appel_Offres__r.Name}>{sub.Appel_Offres__r.Name}</div>
+                                                    </th>
+                                                    <td>
+                                                        <div class="slds-truncate">
+                                                            <lightning-formatted-date-time value={sub.Date_Soumission__c} year="numeric" month="short" day="2-digit"></lightning-formatted-date-time>
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <div class="slds-truncate">
+                                                            <span class="slds-badge slds-badge_lightest statut-badge">{sub.Appel_Offres__r.Category__c}</span>
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <lightning-button 
+                                                            label="Voir détail" 
+                                                            variant="brand" 
+                                                            size="x-small"
+                                                            data-id={sub.Id} 
+                                                            onclick={handleNavigateToSubmission}>
+                                                        </lightning-button>
+                                                    </td>
+                                                </tr>
+                                            </template>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </template>
+                            <template if:false={recentSubmissions.length}>
+                                <div class="slds-notify slds-notify_alert slds-theme_gray alert-box">
+                                    <lightning-icon icon-name="utility:info" size="x-small" variant="info" class="slds-m-right_x-small"></lightning-icon>
+                                    <span>Aucune soumission récente.</span>
+                                </div>
+                            </template>
+                        </div>
+                    </lightning-card>
+
+                    <!-- Widget 3: Mes Actions -->
+                    <lightning-card title="Mes Actions" icon-name="standard:task" class="widget-card">
+                        <div class="slds-p-horizontal_small">
+                            <div class="slds-notify slds-notify_alert slds-theme_gray alert-box">
+                                <lightning-icon icon-name="utility:event" size="x-small" variant="info" class="slds-m-right_x-small"></lightning-icon>
+                                <span>Aucune action requise pour le moment.</span>
+                            </div>
+                        </div>
+                    </lightning-card>
+
+                </lightning-layout-item>
+
+                <!-- Sidebar Column -->
+                <lightning-layout-item size="12" medium-device-size="4" padding="around-small">
+                    
+                    <!-- Widget 4: Nouveaux Messages -->
+                    <lightning-card title="Nouveaux Messages" icon-name="standard:email" class="widget-card">
+                        <div class="slds-p-horizontal_small">
+                            <div class="slds-notify slds-notify_alert slds-theme_gray alert-box">
+                                <lightning-icon icon-name="utility:announcement" size="x-small" variant="info" class="slds-m-right_x-small"></lightning-icon>
+                                <span>Aucun nouveau message.</span>
+                            </div>
+                        </div>
+                    </lightning-card>
+
+                    <!-- Widget 5: Liens Directs -->
+                    <lightning-card title="Liens Directs" icon-name="standard:link" class="widget-card">
+                        <div class="slds-p-horizontal_small">
+                            <ul class="slds-list_vertical slds-has-dividers_bottom">
+                                <li class="slds-item">
+                                    <a href="javascript:void(0);" class="direct-link">Liste d'enchères</a>
+                                </li>
+                                <li class="slds-item">
+                                    <a href="javascript:void(0);" class="direct-link">Mes Dossiers</a>
+                                </li>
+                                <li class="slds-item">
+                                    <a href="javascript:void(0);" class="direct-link">Profil Fournisseur</a>
+                                </li>
+                            </ul>
+                        </div>
+                    </lightning-card>
+
+                </lightning-layout-item>
+            </lightning-layout>
+        </div>
+    </div>
+</template>

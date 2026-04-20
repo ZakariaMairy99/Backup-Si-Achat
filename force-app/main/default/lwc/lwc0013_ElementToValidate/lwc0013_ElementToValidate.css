@@ -1,0 +1,20 @@
+.navBarEnregistrement{
+    max-width:226px;
+    height:32px;
+    overflow:hidden;
+    margin-left: 4px;
+    margin-right: 4px;
+}
+.navBarEnregistrement li{
+    float:left;
+}
+@media screen and (max-width: 1340px) {
+    .navBarEnregistrement{
+        width:181px;
+    }
+  }
+@media screen and (max-width: 1200px) {
+    .navBarEnregistrement{
+        width:136px;
+    } 
+}

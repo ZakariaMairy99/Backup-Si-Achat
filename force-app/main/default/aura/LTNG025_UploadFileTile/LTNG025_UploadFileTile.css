@@ -1,0 +1,176 @@
+/* --- LAYOUT STRUCTURE --- */
+
+.THIS .tile-wrapper {
+    display: flex;
+    flex-direction: column;    /* Stack Header on top of Box */
+    width: 100%;
+    margin-bottom: 10px;       /* Spacing between tiles */
+}
+
+/* Header: Label Left, Icons Right */
+.THIS .header-row {
+    display: flex;
+    justify-content: space-between; /* Push label left, icons right */
+    align-items: center;            /* Vertically align them */
+    width: 100%;
+    margin-bottom: 0.5rem;          /* Space between header and box */
+}
+
+/* The Label */
+.THIS .upload-label {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #143861;
+    margin-right: 10px;             /* Space between text and icons */
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex-grow: 1;                   /* Allow label to take available space */
+}
+
+/* The Icons Container */
+.THIS .icons-container {
+    display: flex;
+    flex-shrink: 0;                 /* Don't let icons shrink */
+    gap: 8px;                       /* Space between icons */
+    align-items: center;
+}
+
+/* --- ICON STYLING --- */
+
+.THIS .icon-circle {
+    width: 24px;       /* Made slightly smaller to fit header line nicely */
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: opacity 0.2s;
+    flex-shrink: 0;
+}
+
+.THIS .icon-circle:hover {
+    opacity: 0.8;
+}
+
+/* Colors */
+.THIS .icon-circle.success {
+    background-color: #04844b; /* Green */
+}
+
+.THIS .icon-circle.error {
+    background-color: #c23934; /* Red */
+}
+
+.THIS .icon-circle.preview {
+    background-color: #0070d2; /* Blue */
+}
+
+.THIS .icon-circle.delete {
+    background-color: #c23934; /* Red for delete */
+}
+
+/* White Icon Fill */
+.THIS .white-icon {
+    --slds-c-icon-color-foreground-default: white; 
+}
+.THIS .white-icon svg {
+    fill: white !important;
+}
+
+/* Loading Icon Adjustment */
+.THIS .icon-loading {
+    display: flex;
+    height: 24px;
+    width: 24px;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+/* --- UPLOAD BOX STYLING (Standardized) --- */
+
+.THIS .upload-container {
+    background-color: #ffffff;
+    border-radius: 6px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    width: 100%;
+}
+
+.THIS .file-input-container {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0.5rem;
+    border: 2px dashed #cbd5e0;
+    border-radius: 6px;
+    transition: all 0.3s ease;
+    min-height: 100px;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.THIS .file-input-container:hover {
+    border-color: #143861;
+}
+
+.THIS .file-input-container:hover .file-input-button,
+.THIS .file-input-container:hover .file-input-button-disabled {
+    transform: scale(1.05);
+}
+
+.THIS .file-input-button {
+    background-color: #143861;
+    color: #ffffff;
+    padding: 0.4rem 1rem;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin-bottom: 0.5rem;
+    position: relative;
+    z-index: 5;
+    transition: transform 0.2s ease;
+    white-space: nowrap;
+}
+
+.THIS .file-input-button-disabled {
+    background-color: #cbd5e0;
+    color: #080606;
+    padding: 0.4rem 1rem;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin-bottom: 0.5rem;
+    position: relative;
+    z-index: 5;
+    transition: transform 0.2s ease;
+    white-space: nowrap;
+}
+
+.THIS .file-input-text {
+    color: #718096;
+    text-align: center;
+    font-size: 0.8rem;
+    position: relative;
+    z-index: 5;
+}
+
+/* INVISIBLE OVERLAY (Covers entire clickable area via scaling) */
+.THIS .file-upload-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 50;
+    opacity: 0;
+    cursor: pointer;
+    pointer-events: auto;
+    /* Ensure the uploader covers the full tile without using large transforms */
+    display: block !important;
+}

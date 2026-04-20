@@ -1,0 +1,40 @@
+<template>
+
+    <section  aria-labelledby="modal-heading-01"  class="slds-modal slds-fade-in-open" >
+        <div class="slds-modal__container">
+            <header class="slds-modal__header">
+                <h2 id="modal-heading-01" class="slds-text-heading_medium slds-hyphenate">Créer une nouvelle version </h2>
+            </header>
+ 
+            <div class="slds-modal__content slds-p-around_medium" id="modal-content-id-1">
+                <p class = "slds-float_left"><b> Êtes-vous sûr de vouloir créer une nouvelle version ? 
+                </b></p>
+
+            </div>
+            <footer class="slds-modal__footer">
+                <div dir="rtl" class = "slds-float_left">
+                    <div class="slds-form-element">
+                      <label class="slds-checkbox_toggle slds-grid">
+                        <span class="slds-form-element__label slds-m-bottom_none">
+                        ? Fermer le contrat pour ne plus indexer des factures  sur cette version </span>
+
+                        <input type="checkbox" name="fermerContractToggle" checked={fermerContract} onclick={toggleChanged} aria-describedby="checkbox-toggle-18" />
+                        <span id="checkbox-toggle-18" class="slds-checkbox_faux_container" aria-live="assertive">
+                          <span class="slds-checkbox_faux"></span>
+                          <span class="slds-checkbox_on">Activé</span>
+                          <span class="slds-checkbox_off">Désactivé</span>
+                        </span>
+                      </label>
+                    </div>
+                  </div>
+
+                <button class="slds-button slds-button_neutral" onclick={closeAuraModal} title="Annuler">Annuler</button>
+
+                <button class="slds-button slds-button_brand" onclick={handleClick} title="Confirmer">Confirmer</button>
+
+            </footer>
+        </div>
+    </section>
+ 
+
+</template>

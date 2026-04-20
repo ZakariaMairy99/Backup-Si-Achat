@@ -1,0 +1,273 @@
+<template>
+    <header class="main-header">
+
+        <!-- ── Logo (depuis Static Resource) ── -->
+        <div class="logo-container">
+            <div class="logo-badge">
+                <img src={logoUrl} alt="BEL" class="logo-img" />
+            </div>
+            <div class="logo-text-wrap">
+                <span class="logo-tagline">Portail Fournisseur</span>
+            </div>
+        </div>
+
+        <button class="mobile-menu-btn" title="Menu" onclick={toggleMobileMenu}>
+            <template if:true={isMobileMenuOpen}>
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <path d="M5 5l10 10M15 5L5 15"/>
+                </svg>
+            </template>
+            <template if:false={isMobileMenuOpen}>
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <path d="M3 5h14M3 10h14M3 15h14"/>
+                </svg>
+            </template>
+        </button>
+
+        <!-- ── Navigation ── -->
+        <nav class={navContainerClass}>
+
+            <!-- Accueil -->
+            <span
+                role="link"
+                tabindex="0"
+                data-name="Accueil"
+                onclick={handleNavigate}
+                class="nav-btn home-btn">
+                <svg class="nav-icon-svg" viewBox="0 0 16 16" fill="none"
+                     stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <path d="M2 6.5L8 2l6 4.5V14H10v-4H6v4H2z"/>
+                </svg>
+                Accueil
+            </span>
+
+            <!-- Dropdown : Consultations (JS-driven) -->
+            <div class="dropdown"
+                 onmouseenter={openConsultations}
+                 onmouseleave={closeConsultations}
+                 data-dropdown="consultations">
+
+                <button class="nav-btn dropdown-trigger" 
+                        onclick={toggleConsultationsMenu}
+                        aria-expanded={isConsultationsOpen}
+                        aria-haspopup="true">
+                    Consultations
+                    <svg class="btn-chevron" viewBox="0 0 12 12" fill="none"
+                         stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <path d="M2 4l4 4 4-4"/>
+                    </svg>
+                </button>
+
+                <template if:true={isConsultationsOpen}>
+                    <div class="dropdown-content" onclick={stopPropagation}>
+
+                        <div class="drop-section-label">Appels d'offres</div>
+
+                        <!-- Parent item togglable -->
+                        <div class="parent-item" data-parent="avis-ao" onclick={toggleSubMenu}>
+                            <svg class="drop-icon" viewBox="0 0 16 16" fill="none"
+                                 stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                                <circle cx="8" cy="8" r="6"/>
+                                <path d="M5 8a3 3 0 0 1 6 0"/>
+                            </svg>
+                            <span>Avis d'Appels d'Offres</span>
+                            <svg class="submenu-arrow" viewBox="0 0 12 12" fill="none"
+                                 stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                                <path d="M4 2l4 4-4 4"/>
+                            </svg>
+                        </div>
+
+                        <!-- Submenu Avis AO -->
+                        <template if:true={isAvisAOOpen}>
+                            <div class="submenu">
+                                <a href="javascript:void(0);" class="submenu-link"
+                                   data-name="Avis_AO__c" onclick={handleDropdownClick}>
+                                    <svg class="drop-icon" viewBox="0 0 16 16" fill="none"
+                                         stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                                        <circle cx="8" cy="8" r="6"/>
+                                        <path d="M5 8a3 3 0 0 1 6 0"/>
+                                    </svg>
+                                    Avis Publics
+                                    <span class="drop-badge">12</span>
+                                </a>
+                                <a href="javascript:void(0);" class="submenu-link"
+                                   data-name="AO_Restreints__c" onclick={handleDropdownClick}>
+                                    <svg class="drop-icon" viewBox="0 0 16 16" fill="none"
+                                         stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                                        <rect x="3" y="7" width="10" height="7" rx="1"/>
+                                        <path d="M5 7V5a3 3 0 0 1 6 0v2"/>
+                                    </svg>
+                                    Avis Restreints
+                                    <span class="drop-badge">4</span>
+                                </a>
+                            </div>
+                        </template>
+
+                        <div class="dropdown-divider"></div>
+
+                        <div class="drop-section-label">Consultations</div>
+
+                        <div class="parent-item" data-parent="consultations-rfq" onclick={toggleSubMenu}>
+                            <svg class="drop-icon" viewBox="0 0 16 16" fill="none"
+                                 stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                                <rect x="2.5" y="3" width="11" height="10" rx="1.6"/>
+                                <path d="M5.2 6.5h5.6M5.2 9.1h3.8"/>
+                            </svg>
+                            <span>Consultations</span>
+                            <svg class="submenu-arrow" viewBox="0 0 12 12" fill="none"
+                                 stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                                <path d="M4 2l4 4-4 4"/>
+                            </svg>
+                        </div>
+
+                        <template if:true={isConsultationsRFQOpen}>
+                            <div class="submenu">
+                                <a href="javascript:void(0);" class="submenu-link"
+                                   data-name="RFQ_Consultations__c" onclick={handleDropdownClick}>
+                                    <svg class="drop-icon" viewBox="0 0 16 16" fill="none"
+                                         stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                                        <rect x="3" y="4" width="10" height="8" rx="1.4"/>
+                                        <path d="M5.2 6.6h5.6M5.2 9h4"/>
+                                    </svg>
+                                    RFQ (Consultations restreintes)
+                                </a>
+                            </div>
+                        </template>
+
+                        <div class="dropdown-divider"></div>
+                        <div class="drop-section-label">Mes Soumissions</div>
+
+                        <a href="javascript:void(0);" class="drop-link"
+                           data-name="Mes_Soumissions__c" onclick={handleDropdownClick}>
+                            <svg class="drop-icon" viewBox="0 0 16 16" fill="none"
+                                 stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                                <path d="M2 8h10M9 5l3 3-3 3"/>
+                            </svg>
+                            Mes Soumissions
+                        </a>
+
+                    </div>
+                </template>
+            </div>
+
+            <!-- Dropdown : Espace Fournisseur (JS-driven) -->
+            <div class="dropdown"
+                 onmouseenter={openEspaceFournisseur}
+                 onmouseleave={closeEspaceFournisseur}
+                 data-dropdown="espace">
+
+                <button class="nav-btn dropdown-trigger" 
+                        onclick={toggleEspaceFournisseurMenu}
+                        aria-expanded={isEspaceFournisseurOpen}
+                        aria-haspopup="true">
+                    Espace Fournisseur
+                    <svg class="btn-chevron" viewBox="0 0 12 12" fill="none"
+                         stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <path d="M2 4l4 4 4-4"/>
+                    </svg>
+                </button>
+
+                <template if:true={isEspaceFournisseurOpen}>
+                    <div class="dropdown-content" onclick={stopPropagation}>
+
+                        <div class="drop-section-label">Mon espace</div>
+
+                        <a href="javascript:void(0);" class="drop-link"
+                           data-name="Mes_Discussions__c" onclick={handleDropdownClick}>
+                            <svg class="drop-icon" viewBox="0 0 16 16" fill="none"
+                                 stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                                <path d="M3 5h10M3 8h7M3 11h5"/>
+                            </svg>
+                            Mes Discussions
+                        </a>
+
+                        <a href="javascript:void(0);" class="drop-link"
+                           data-name="Mes_Contrats__c" onclick={handleDropdownClick}>
+                            <svg class="drop-icon" viewBox="0 0 16 16" fill="none"
+                                 stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/>
+                                <path d="M5 6h6M5 8.5h6M5 11h4"/>
+                            </svg>
+                            Mes contrats
+                        </a>
+
+                        <a href="javascript:void(0);" class="drop-link"
+                           data-name="Mes_Bons_De_Commande" onclick={handleDropdownClick}>
+                            <svg class="drop-icon" viewBox="0 0 16 16" fill="none"
+                                 stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                                <rect x="2" y="3" width="12" height="10" rx="1.5"/>
+                                <path d="M5 7h6M5 10h4"/>
+                            </svg>
+                            Mes Bons de Commande
+                        </a>
+
+                        <a href="javascript:void(0);" class="drop-link"
+                           data-name="Mes_Factures" onclick={handleDropdownClick}>
+                            <svg class="drop-icon" viewBox="0 0 16 16" fill="none"
+                                 stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                                <path d="M4 2h8l2 3v9H2V5z"/>
+                                <path d="M2 5h12M6 9h4"/>
+                            </svg>
+                            Mes Factures
+                        </a>
+
+                    </div>
+                </template>
+            </div>
+
+        </nav>
+
+        <!-- ── Right section ── -->
+        <div class="right-section">
+            <c-notification-center></c-notification-center>
+
+            <!-- User pill -->
+            <div class="user-profile-container" onclick={toggleUserMenu}>
+
+                <!-- Avatar : photo si dispo, sinon initiales -->
+                <template if:true={hasPhoto}>
+                    <img src={userPhoto} alt="Avatar" class="user-avatar" />
+                </template>
+                <template if:false={hasPhoto}>
+                    <div class="user-avatar-initials">{userInitials}</div>
+                </template>
+
+                <span class="user-name">{userName}</span>
+
+                <svg class="pill-chevron" viewBox="0 0 12 12" fill="none"
+                     stroke-width="2" stroke-linecap="round">
+                    <path d="M2 4l4 4 4-4"/>
+                </svg>
+
+                <template if:true={isMenuOpen}>
+                    <div class="dropdown-menu" onclick={stopPropagation}>
+                        <div class="user-drop-header">
+                            <div class="ud-name">{userName}</div>
+                            <div class="ud-role">Portail Fournisseur</div>
+                        </div>
+                        <ul class="dropdown-list">
+                            <li class="dropdown-item" onclick={handleProfileNavigate}>
+                                <svg class="ud-icon" viewBox="0 0 16 16" fill="none"
+                                     stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                                    <circle cx="8" cy="5" r="3"/>
+                                    <path d="M2 14c0-3.3 2.7-6 6-6s6 2.7 6 6"/>
+                                </svg>
+                                Mon Profil
+                            </li>
+                            <li class="dropdown-item logout-item" onclick={handleLogout}>
+                                <svg class="ud-icon" viewBox="0 0 16 16" fill="none"
+                                     stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                                    <path d="M6 2H3a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>
+                                    <path d="M11 11l3-3-3-3M14 8H6"/>
+                                </svg>
+                                Se Déconnecter
+                            </li>
+                        </ul>
+                    </div>
+                </template>
+
+            </div>
+        </div>
+
+    </header>
+</template>

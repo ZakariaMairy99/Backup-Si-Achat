@@ -1,0 +1,739 @@
+<template>
+    <div class="luxury-container">
+        <template if:false={isLoaded}>
+            <lightning-spinner alternative-text="Chargement..."></lightning-spinner>
+        </template>
+
+        <!-- HEADER COMPACT -->
+        <header class="header">
+            <div class="brand">
+                <div class="avatar">AO</div>
+                <div class="title-group">
+                    <h1>Paramétrage des modalités de réponse</h1>
+                    <p>Définissez les pièces à fournir par les soumissionnaires</p>
+                </div>
+            </div>
+            <div class="actions" if:true={isDraft}>
+                <div class="header-btn-group">
+                    <button class="btn-config-toggle" onclick={toggleMode}>
+                        <template if:true={isConfigMode}>Annuler</template>
+                        <template if:false={isConfigMode}>⚙️ Configurer</template>
+                    </button>
+                    <button if:true={isConfigMode} class="btn-save" onclick={handleSave}>Enregistrer</button>
+                </div>
+            </div>
+        </header>
+
+        <div class="top-progress-strip" if:true={isConfigMode}>
+            <template for:each={topSteps} for:item="step">
+                <div key={step.name} class={step.className}>
+                    <span>{step.index}</span> {step.shortLabel}
+                </div>
+            </template>
+        </div>
+
+        <!-- ZONE DE TRAVAIL - SPLIT VIEW -->
+        <div class="main-layout" if:true={isConfigMode}>
+
+            <!-- SIDEBAR NAV (GAUCHE) -->
+            <div class="config-sidebar" onclick={handleDeselectFolder}>
+                <div class="sidebar-header">
+                    <h3>Catégories</h3>
+                    <span class="sidebar-collapse-hint">Survolez pour étendre</span>
+                </div>
+                <template for:each={folderCategories} for:item="cat">
+                    <div key={cat.name} class={cat.cardClassName} onclick={handleFolderSelect} data-id={cat.name}>
+                        <div class="folder-header-main">
+                            <div class="f-icon-container">
+                                <div class="f-icon-circle">
+                                    <lightning-icon icon-name="doctype:folder" size="small"></lightning-icon>
+                                </div>
+                            </div>
+                            <div class="f-content">
+                                <div class="f-title">{cat.displayName}</div>
+                                <div class="f-meta">{cat.progressText}</div>
+                            </div>
+                            <span class={cat.statusDotClass}></span>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+            <!-- CONTENU (CENTRE) -->
+            <div if:true={activeFolder} class="grid-content">
+
+                <!-- INTRO BAR -->
+                <div class="config-intro-modern">
+                    <div class="intro-icon-box">
+                        <lightning-icon icon-name="utility:settings" size="small" class="settings-icon-svg"></lightning-icon>
+                    </div>
+                    <div class="intro-content">
+                        <h3>Configuration • <span class="active-folder-name">{activeFolder}</span></h3>
+                        <p>Personnalisez la liste des documents requis pour cette catégorie.</p>
+                        <p class="context-bar-meta">{activeFolderConfiguredCount} configuré(s) • {activeFolderTotalCount} au total</p>
+                    </div>
+                    <button class="btn-add-section" onclick={handleAddSection}>
+                        <span class="btn-section-icon">▤</span> Ajouter une section
+                    </button>
+                </div>
+
+                <div class="quick-filter-bar">
+                    <lightning-icon icon-name="utility:search" size="x-small"></lightning-icon>
+                    <input type="text" class="quick-filter-input" placeholder="Rechercher un paramètre dans la catégorie..." value={searchTerm} oninput={handleSearchInput} />
+                </div>
+
+                <!-- ===== VUE PLATE AVEC SECTIONS (flatRows) ===== -->
+                <!-- GROUPE "SANS SECTION" (non-classés) -->
+                <div class="section-block no-section-block" data-sectionid="no-section"
+                     ondragover={handleSectionDragOver}
+                     ondrop={handleSectionDrop}>
+                    <template if:true={hasSections}>
+                        <div class="no-section-label">
+                            <span>Paramètres non classés</span>
+                            <button class="section-inline-add" data-sectionid="no-section" onclick={handleAddNewInline}>+ Ajouter</button>
+                        </div>
+                    </template>
+                    <div class="doc-grid">
+                        <template for:each={noSectionItems} for:item="item">
+                            <div key={item.rowKey}
+                                 class={item.cardClass}
+                                 onclick={handleToggleDoc}
+                                 data-name={item.name}
+                                 data-sectionid="no-section"
+                                 draggable="true"
+                                 ondragstart={handleDragStart}
+                                 ondragend={handleDragEnd}
+                                 ondragover={handleDragOver}
+                                 ondrop={handleDrop}>
+                                <button if:true={item.isSelected}
+                                        class="doc-unselect-btn"
+                                        type="button"
+                                        title="Désélectionner"
+                                        data-name={item.name}
+                                        onclick={handleUnselectDoc}>✕</button>
+                                <div if:true={item.displayOrder} class="doc-badge">{item.displayOrder}</div>
+                                <div class="doc-icon-clean">
+                                    <lightning-icon icon-name={item.documentIcon} size="medium"></lightning-icon>
+                                </div>
+                                <div class="doc-name">{item.name}</div>
+                            </div>
+                        </template>
+                        <template if:true={noSectionEmpty}>
+                            <div class="empty-section-drop"
+                                 data-sectionid="no-section"
+                                 ondragover={handleDragOver}
+                                 ondrop={handleDrop}>
+                                <span>Glissez des paramètres ici</span>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+
+                <!-- SECTIONS NOMMÉES -->
+                <template for:each={sectionBlocks} for:item="sect">
+                    <div key={sect.sectionId} class={sect.sectionDragClass}
+                         data-sectionid={sect.sectionId}
+                         ondragover={handleSectionDragOver}
+                         ondrop={handleSectionDrop}>
+
+                        <!-- EN-TÊTE DE SECTION -->
+                        <div class="section-header-row"
+                             draggable="true"
+                             data-sectionid={sect.sectionId}
+                             ondragstart={handleSectionDragStart}
+                             ondragend={handleSectionDragEnd}
+                             ondragover={handleSectionDragOver}
+                             ondrop={handleSectionDrop}>
+                            <div class="section-drag-handle" title="Glisser pour réordonner">⠿</div>
+                            <div class="section-num-badge">{sect.sectionDisplayNum}</div>
+                            <div class="section-title-text">{sect.sectionName}</div>
+                            <div class="section-count">{sect.sectionItemCount} paramètre(s)</div>
+                            <button class="section-inline-add" data-sectionid={sect.sectionId} onclick={handleAddNewInline}>+ Ajouter</button>
+                            <button class="section-delete-btn"
+                                    onclick={handleDeleteSection}
+                                    data-sectionid={sect.sectionId}
+                                    title="Supprimer cette section">✕</button>
+                        </div>
+
+                        <!-- ITEMS DE LA SECTION -->
+                        <div class="doc-grid">
+                            <template for:each={sect.items} for:item="item">
+                                <div key={item.rowKey}
+                                     class={item.cardClass}
+                                     onclick={handleToggleDoc}
+                                     data-name={item.name}
+                                     data-sectionid={sect.sectionId}
+                                     draggable="true"
+                                     ondragstart={handleDragStart}
+                                     ondragend={handleDragEnd}
+                                     ondragover={handleDragOver}
+                                     ondrop={handleDrop}>
+                                    <button if:true={item.isSelected}
+                                            class="doc-unselect-btn"
+                                            type="button"
+                                            title="Désélectionner"
+                                            data-name={item.name}
+                                            onclick={handleUnselectDoc}>✕</button>
+                                    <div if:true={item.displayOrder} class="doc-badge">{item.displayOrder}</div>
+                                    <div class="doc-icon-clean">
+                                        <lightning-icon icon-name={item.documentIcon} size="medium"></lightning-icon>
+                                    </div>
+                                    <div class="doc-name">{item.name}</div>
+                                </div>
+                            </template>
+                            <template if:true={sect.isEmpty}>
+                                <div class="empty-section-drop"
+                                     data-sectionid={sect.sectionId}
+                                     ondragover={handleDragOver}
+                                     ondrop={handleDrop}>
+                                    <span>Glissez des paramètres ici</span>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- BOUTON AJOUTER UN PARAMETRE -->
+                <div class="add-card-container" onclick={handleAddNewClick} title="Ajouter un nouveau type de document">
+                    <div class="add-card-inner">
+                        <div class="plus-icon-wrapper">
+                            <div class="plus-line vertical"></div>
+                            <div class="plus-line horizontal"></div>
+                        </div>
+                        <span class="add-text">Ajouter un paramètre</span>
+                    </div>
+                    <div class="add-card-overlay"></div>
+                </div>
+            </div>
+
+            <!-- NO SELECTION -->
+            <div if:false={activeFolder} class="no-selection-state">
+                <div class="empty-msg">
+                    <lightning-icon icon-name="utility:topic" size="large"></lightning-icon>
+                    <h3>Aucun dossier sélectionné</h3>
+                    <p>Sélectionnez un dossier à gauche pour commencer la configuration</p>
+                </div>
+            </div>
+
+            <!-- SIDEBAR DETAILS -->
+            <aside class="sidebar" if:true={selectedDocForDetail}>
+                <div class="side-head">
+                    <h3 if:true={selectedDocForDetail.isNew}>Nouveau paramètre</h3>
+                    <h3 if:false={selectedDocForDetail.isNew}>Paramètres détaillés</h3>
+                    <button class="close-sidebar-btn" onclick={closeSidebar} title="Fermer les détails">✕</button>
+                </div>
+                <div class="side-body">
+                    <div class="mini-preview">
+                        <div class="mini-icon-box">
+                            <lightning-icon icon-name={selectedDocForDetail.documentIcon} size="small"></lightning-icon>
+                        </div>
+                        <div class="mini-preview-info" if:false={selectedDocForDetail.isNew}>
+                            <h4 class="mini-title">{selectedDocForDetail.name}</h4>
+                            <div class="mini-preview-badges">
+                                    <span if:true={selectedDocForDetail.isRequired} class="mini-pill required">Obligatoire</span>
+                                    <span if:false={selectedDocForDetail.isRequired} class="mini-pill optional">Facultatif</span>
+                                <span if:true={selectedDocForDetail.isStandard} class="mini-pill standard">Standard</span>
+                                <span class="mini-pill type">{selectedDocForDetail.typeLabel}</span>
+                            </div>
+                        </div>
+                        <input if:true={selectedDocForDetail.isNew}
+                               type="text"
+                               class="add-input-modern"
+                               placeholder="Nom du paramètre"
+                               value={selectedDocForDetail.name}
+                               oninput={handleNameChange}>
+                    </div>
+
+                    <div class="form">
+                        <!-- DESCRIPTION -->
+                        <div class="form-group">
+                            <label class="form-label">Description / Instructions</label>
+                            <div if:true={selectedDocForDetail.isStandard} class="read-only-box">
+                                <div class="read-only-tag">
+                                    <lightning-icon icon-name="utility:lock" size="xx-small"></lightning-icon>
+                                    <span>Standard (non modifiable)</span>
+                                </div>
+                                <div class="read-only-value description-text">{selectedDocForDetail.description}</div>
+                            </div>
+                            <textarea if:false={selectedDocForDetail.isStandard}
+                                class="add-input-modern textarea-modern"
+                                placeholder="Instructions pour le fournisseur..."
+                                oninput={handleDescriptionChange}
+                            >{selectedDocForDetail.description}</textarea>
+                        </div>
+
+                        <!-- TYPE DE RÉPONSE -->
+                        <div class="form-group">
+                            <label class="form-label">Type de réponse</label>
+                            <div if:true={selectedDocForDetail.isStandard} class="read-only-box">
+                                <div class="read-only-tag">
+                                    <lightning-icon icon-name="utility:lock" size="xx-small"></lightning-icon>
+                                    <span>Standard (non modifiable)</span>
+                                </div>
+                                <div class="read-only-value">{selectedDocForDetail.typeLabel}</div>
+                            </div>
+                            <div if:false={selectedDocForDetail.isStandard} class="option-list">
+                                <template for:each={enrichedInputOptions} for:item="opt">
+                                    <div key={opt.value} class={opt.computedClassName} onclick={handlePropertyChange} data-field="inputType" data-value={opt.value}>
+                                        <div class="option-icon">
+                                            <lightning-icon icon-name={opt.icon} size="small"></lightning-icon>
+                                        </div>
+                                        <div class="option-content">
+                                            <span class="option-label">{opt.label}</span>
+                                        </div>
+                                        <div if:true={opt.isSelected} class="option-checkmark">✓</div>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Caractère du paramètre</label>
+                            <div class="option-list">
+                                <template for:each={requiredOptions} for:item="opt">
+                                    <div key={opt.key} class={opt.computedClassName} onclick={handleRequiredToggle} data-value={opt.value}>
+                                        <div class="option-content">
+                                            <span class="option-label">{opt.label}</span>
+                                        </div>
+                                        <div if:true={opt.isSelected} class="option-checkmark">✓</div>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+
+                        <!-- SOUS-CHAMPS (visible uniquement si inputType === String et non standard) -->
+                        <div if:true={isDetailStringType} class="form-group subfields-section">
+                            <label class="form-label">Structure des champs</label>
+                            <p class="subfields-hint">Définissez les champs que le soumissionnaire devra remplir.</p>
+
+                            <!-- LISTE DES SOUS-CHAMPS EXISTANTS -->
+                            <template if:true={hasSubFields}>
+                                <div class="subfields-list">
+                                    <template for:each={currentSubFields} for:item="sf">
+                                        <div key={sf.rowKey} class="subfield-row">
+                                            <div class="sf-icon" style={sf.iconStyle}>
+                                                <lightning-icon icon-name={sf.icon} size="xx-small"></lightning-icon>
+                                            </div>
+                                            <div class="sf-info">
+                                                <span class="sf-label">{sf.label}</span>
+                                                <span class="sf-type-badge">{sf.typeLabel}</span>
+                                            </div>
+                                            <div class="sf-actions">
+                                                <button class="sf-move-btn" onclick={handleMoveSubFieldUp} data-sfid={sf.id} title="Monter">↑</button>
+                                                <button class="sf-move-btn" onclick={handleMoveSubFieldDown} data-sfid={sf.id} title="Descendre">↓</button>
+                                                <button class="sf-remove-btn" onclick={handleRemoveSubField} data-sfid={sf.id} title="Supprimer">✕</button>
+                                            </div>
+                                        </div>
+                                    </template>
+                                </div>
+                            </template>
+
+                            <!-- BUILDER : ajouter un sous-champ -->
+                            <div class="sf-builder">
+                                <div class="sf-builder-label">Ajouter un champ</div>
+
+                                <!-- CHOIX DU TYPE (grille de pills) -->
+                                <div class="sf-type-grid">
+                                    <template for:each={enrichedSubFieldTypes} for:item="t">
+                                        <div key={t.value} class={t.computedClassName}
+                                             onclick={handleNewSubFieldTypeSelect}
+                                             data-value={t.value}>
+                                            <lightning-icon icon-name={t.icon} size="xx-small"></lightning-icon>
+                                            <span>{t.label}</span>
+                                        </div>
+                                    </template>
+                                </div>
+
+                                <!-- NOM DU CHAMP + BOUTON -->
+                                <div class="sf-input-row">
+                                    <input type="text"
+                                           class="sf-label-input"
+                                           placeholder="Libellé du champ (ex: Prix unitaire)"
+                                           value={newSubFieldLabel}
+                                           oninput={handleNewSubFieldLabelChange} />
+                                    <button class="sf-add-btn" onclick={handleAddSubField}>+</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- EXTENSION -->
+                        <div if:true={isDetailFileType} class="form-group">
+                            <label class="form-label">Extension autorisée</label>
+                            <div if:true={selectedDocForDetail.isStandard} class="read-only-box">
+                                <div class="read-only-tag">
+                                    <lightning-icon icon-name="utility:lock" size="xx-small"></lightning-icon>
+                                    <span>Standard (non modifiable)</span>
+                                </div>
+                                <div class="read-only-value extension-text">{selectedDocForDetail.extensionLabel}</div>
+                            </div>
+                            <div if:false={selectedDocForDetail.isStandard} class="option-list">
+                                <template for:each={enrichedFileExtensionOptions} for:item="opt">
+                                    <div key={opt.value} class={opt.computedClassName} onclick={handlePropertyChange} data-field="fileType" data-value={opt.value}>
+                                        <div class="option-icon">
+                                            <lightning-icon icon-name={opt.icon} size="small"></lightning-icon>
+                                        </div>
+                                        <div class="option-content">
+                                            <span class="option-label">{opt.label}</span>
+                                        </div>
+                                        <div if:true={opt.isSelected} class="option-checkmark">✓</div>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+
+                        <!-- MODÈLE -->
+                        <div if:true={isDetailFileType} class="form-group template-section">
+                            <label class="form-label">Modèle de document</label>
+                            <template if:false={selectedDocForDetail.templateId}>
+                                <div class="upload-zone">
+                                    <lightning-file-upload
+                                        label="Charger un modèle"
+                                        name="fileUploader"
+                                        accept={selectedDocForDetail.fileType}
+                                        record-id={recordId}
+                                        onuploadfinished={handleUploadFinished}
+                                        class="minimal-uploader">
+                                    </lightning-file-upload>
+                                    <p class="upload-hint">Format {selectedDocForDetail.fileType} recommandé</p>
+                                </div>
+                            </template>
+                            <template if:true={selectedDocForDetail.templateId}>
+                                <div class="template-card">
+                                    <div class="template-icon">
+                                        <lightning-icon icon-name="doctype:attachment" size="small"></lightning-icon>
+                                    </div>
+                                    <div class="template-details">
+                                        <span class="template-name" title={selectedDocForDetail.templateName}>{selectedDocForDetail.templateName}</span>
+                                        <div class="template-actions">
+                                            <button class="action-link" onclick={handlePreviewTemplate}>Voir</button>
+                                            <button class="action-link delete" onclick={handleRemoveTemplate}>Supprimer</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+
+                        <!-- NOTATION -->
+                        <div class="form-group rating-section">
+                            <div class="rating-section-head">
+                                <div>
+                                    <label class="form-label">Notation du paramètre</label>
+                                    <p class="rating-hint">Définissez la note éliminatoire, la note maximale et les règles de notation.</p>
+                                </div>
+                                <button class="rating-config-btn" onclick={openRatingModal}>Configurer la notation</button>
+                            </div>
+                            <template if:true={selectedDocForDetail.ratingSummary}>
+                                <div class="rating-summary">
+                                    <div class="rating-summary-main">{selectedDocForDetail.ratingSummary}</div>
+                                    <button class="rating-summary-edit" onclick={openRatingModal}>Modifier</button>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+                <div class="side-foot">
+                    <button if:false={selectedDocForDetail.isNew} class="btn-delete" onclick={handleRemove}>Supprimer de l'AO</button>
+                    <button if:true={selectedDocForDetail.isNew} class="btn-add-confirm" onclick={addCustomParam}>Ajouter à l'appel d'offres</button>
+                </div>
+            </aside>
+        </div>
+
+        <!-- MODE VISUALISATION -->
+        <div class="preview-mode" if:false={isConfigMode}>
+            <template if:true={filteredFolders.length}>
+                <div class="preview-controls">
+                    <div class="control-left">
+                        <h2>Parcourir les dossiers</h2>
+                    </div>
+                </div>
+                <div class="folder-grid-modern">
+                    <template for:each={filteredFolders} for:item="cat">
+                        <div key={cat.name} class="folder-modern-card" onclick={openFolderModal} data-id={cat.name}>
+                            <div class="f-icon-container">
+                                <div class="f-icon-circle">
+                                    <lightning-icon icon-name="doctype:folder" size="small"></lightning-icon>
+                                </div>
+                            </div>
+                            <div class="f-content">
+                                <div class="f-title">{cat.displayName}</div>
+                                <div class="f-meta">{cat.count} paramètre(s) • configuré(s)</div>
+                            </div>
+                            <div class="f-action"></div>
+                        </div>
+                    </template>
+                </div>
+            </template>
+            <template if:false={filteredFolders.length}>
+                <div class="no-selection-state">
+                    <div class="empty-msg">
+                        <lightning-icon icon-name="utility:info_alt" size="small"></lightning-icon>
+                        <h3>Aucun document configuré</h3>
+                        <p>Veuillez passer en mode configuration pour organiser cet appel d'offres.</p>
+                    </div>
+                </div>
+            </template>
+        </div>
+
+        <!-- MODAL APERÇU PARAMÈTRES -->
+        <template if:true={isModalOpen}>
+            <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open slds-modal_medium">
+                <div class="slds-modal__container custom-modal">
+                    <header class="slds-modal__header modal-head">
+                        <h2 class="slds-text-heading_medium">{modalTitle}</h2>
+                        <button class="close-modal-btn" onclick={closeFolderModal}>✕</button>
+                    </header>
+                    <div class="slds-modal__content modal-body-premium">
+                        <template if:true={hasModalParams}>
+                            <div class="modal-table-header">
+                                <div class="col-name">Nom du document</div>
+                                <div class="col-type">Type document</div>
+                            </div>
+                            <div class="modal-table-body">
+                                <template for:each={modalParams} for:item="doc">
+                                    <!-- LIGNE SECTION -->
+                                    <template if:true={doc.isSectionRow}>
+                                        <div key={doc._key} class="modal-section-row">
+                                            <span class="modal-section-badge">{doc.displayOrder}</span>
+                                            <span class="modal-section-title">{doc.name}</span>
+                                        </div>
+                                    </template>
+                                    <!-- LIGNE DOC -->
+                                    <template if:false={doc.isSectionRow}>
+                                        <div key={doc._key} class="modal-table-row">
+                                            <div class="cell-main">
+                                                <div class="file-icon-box">
+                                                    <div if:true={doc.displayOrder} class="modal-order-badge">{doc.displayOrder}</div>
+                                                    <lightning-icon icon-name={doc.documentIcon} size="small" class="file-icon-svg"></lightning-icon>
+                                                </div>
+                                                <div class="file-info">
+                                                    <div class="file-name">{doc.name}</div>
+                                                    <div if:true={doc.description} class="file-description">{doc.description}</div>
+                                                    <div class="file-subtext">Configuration validée • Mis à jour le {doc.formattedDate}</div>
+                                                </div>
+                                            </div>
+                                            <div class="cell-tags">
+                                                <span class="tag-pill">{doc.typeLabel}</span>
+                                                <template if:true={doc.isFile}>
+                                                    <span if:true={doc.fileType} class="tag-pill alt">{doc.fileType}</span>
+                                                </template>
+                                            </div>
+                                        </div>
+                                    </template>
+                                </template>
+                            </div>
+                        </template>
+                        <template if:false={hasModalParams}>
+                            <div class="modal-empty-state">
+                                <div class="empty-illustration">
+                                    <lightning-icon icon-name="utility:layers" size="large"></lightning-icon>
+                                </div>
+                                <h3>Aucun document configuré</h3>
+                                <p>Ce dossier ne contient pas encore de paramètres.</p>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </section>
+            <div class="slds-backdrop slds-backdrop_open"></div>
+        </template>
+
+        <!-- MODAL AJOUT DE SECTION -->
+        <template if:true={isSectionModalOpen}>
+            <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open slds-modal_small">
+                <div class="slds-modal__container custom-modal section-modal-container">
+                    <header class="slds-modal__header modal-head section-modal-head">
+                        <div class="section-modal-icon">▤</div>
+                        <h2>Nouvelle section</h2>
+                        <p class="section-modal-sub">Organisez vos paramètres en sous-groupes</p>
+                        <button class="close-modal-btn" onclick={cancelAddSection}>✕</button>
+                    </header>
+                    <div class="slds-modal__content section-modal-body">
+                        <div class="section-modal-preview">
+                            <div class="section-preview-num">{activeFolderNum}.X</div>
+                            <input type="text"
+                                   class="section-name-input"
+                                   placeholder="Ex : Documents d'identité, Offre financière..."
+                                   value={newSectionName}
+                                   oninput={handleSectionNameChange}
+                                   autofocus />
+                        </div>
+                        <p class="section-modal-hint">
+                            Après création, glissez vos paramètres dans cette section pour les organiser.
+                        </p>
+                    </div>
+                    <div class="slds-modal__footer section-modal-footer">
+                        <button class="btn-cancel-section" onclick={cancelAddSection}>Annuler</button>
+                        <button class="btn-confirm-section" onclick={confirmAddSection}>Créer la section</button>
+                    </div>
+                </div>
+            </section>
+            <div class="slds-backdrop slds-backdrop_open"></div>
+        </template>
+
+        <!-- MODAL NOTATION -->
+        <template if:true={isRatingModalOpen}>
+            <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open slds-modal_medium">
+                <div class="slds-modal__container custom-modal rating-modal-container">
+                    <header class="slds-modal__header modal-head rating-modal-head">
+                        <div class="rating-modal-icon-box">
+                            <lightning-icon icon-name="utility:ribbon" size="small" class="rating-icon-svg"></lightning-icon>
+                        </div>
+                        <div class="rating-modal-head-text">
+                            <h2>Configurer la notation</h2>
+                            <p class="rating-modal-subtitle">Paramètre : <strong>{selectedDocForDetail.name}</strong></p>
+                        </div>
+                        <button class="close-modal-btn" onclick={closeRatingModal}>✕</button>
+                    </header>
+                    <div class="slds-modal__content rating-modal-body">
+                        <div class="rating-summary-cards">
+                            <div class="rating-scard rating-scard-elim">
+                                <div class="rating-scard-label">Note éliminatoire</div>
+                                <div class="rating-scard-val">{ratingDraft.Note_eliminatoire__c}</div>
+                                <div class="rating-scard-hint">En dessous → exclu</div>
+                            </div>
+                            <div class="rating-scard rating-scard-max">
+                                <div class="rating-scard-label">Note maximale</div>
+                                <div class="rating-scard-val">{ratingDraft.Note_maximale__c}</div>
+                                <div class="rating-scard-hint">Si parfaitement conforme</div>
+                            </div>
+                        </div>
+
+                        <div class="rating-scale-wrap">
+                            <div class="rating-scale-track">
+                                <div class="rating-scale-elim" style={ratingScaleEliminStyle}></div>
+                                <div class="rating-scale-ok" style={ratingScaleOkStyle}></div>
+                            </div>
+                            <div class="rating-scale-labels">
+                                <span>0</span>
+                                <span class="rating-scale-lbl-elim">Éliminatoire : {ratingDraft.Note_eliminatoire__c}</span>
+                                <span class="rating-scale-lbl-max">Maximum : {ratingDraft.Note_maximale__c}</span>
+                            </div>
+                        </div>
+
+                        <div class="rating-section-sep">Seuils</div>
+                        <p class="rating-required-note">
+                            Les deux champs marqués d'un astérisque sont obligatoires pour enregistrer la notation.
+                        </p>
+                        <div class="rating-fields-grid">
+                            <div class="rating-field">
+                                <label class="rating-field-label">
+                                    Note éliminatoire <span class="rating-required-marker">*</span>
+                                </label>
+                                <input type="number"
+                                       class="rating-input"
+                                       data-field="Note_eliminatoire__c"
+                                       value={ratingDraft.Note_eliminatoire__c}
+                                       min="0"
+                                       step="0.5"
+                                       required
+                                       aria-required="true"
+                                       oninput={handleRatingFieldChange} />
+                                <div class="rating-field-hint">En dessous → soumissionnaire exclu.</div>
+                            </div>
+                            <div class="rating-field">
+                                <label class="rating-field-label">
+                                    Note maximale <span class="rating-required-marker">*</span>
+                                </label>
+                                <input type="number"
+                                       class="rating-input"
+                                       data-field="Note_maximale__c"
+                                       value={ratingDraft.Note_maximale__c}
+                                       min="1"
+                                       step="0.5"
+                                       required
+                                       aria-required="true"
+                                       oninput={handleRatingFieldChange} />
+                                <div class="rating-field-hint">Score si pièce parfaitement conforme.</div>
+                            </div>
+                        </div>
+
+                        <div class="rating-section-sep">Méthode d'évaluation</div>
+                        <div class="rating-mode-grid">
+                            <div class={ratingModeScaleClass} data-mode="scale" onclick={handleRatingModeChange}>
+                                <lightning-icon icon-name="utility:metrics" size="small" class="rating-mode-icon-svg"></lightning-icon>
+                                <div class="rating-mode-label">Barème</div>
+                                <div class="rating-mode-hint">Critère → note chiffrée</div>
+                            </div>
+                            <div class={ratingModeBinaryClass} data-mode="binary" onclick={handleRatingModeChange}>
+                                <lightning-icon icon-name="utility:check" size="small" class="rating-mode-icon-svg"></lightning-icon>
+                                <div class="rating-mode-label">Conforme / Non</div>
+                                <div class="rating-mode-hint">Réponse binaire</div>
+                            </div>
+                            <div class={ratingModeManualClass} data-mode="manual" onclick={handleRatingModeChange}>
+                                <lightning-icon icon-name="utility:edit" size="small" class="rating-mode-icon-svg"></lightning-icon>
+                                <div class="rating-mode-label">Jury libre</div>
+                                <div class="rating-mode-hint">Instructions texte</div>
+                            </div>
+                        </div>
+
+                        <template if:true={ratingModeScale}>
+                            <div class="rating-bareme-section">
+                                <div class="rating-bareme-head-row">
+                                    <div class="rating-bareme-col-h">Condition / Critère</div>
+                                    <div class="rating-bareme-col-h">Note</div>
+                                    <div></div>
+                                </div>
+                                <template if:true={hasBaremeRows}>
+                                    <template for:each={enrichedBaremeRows} for:item="row">
+                                        <div key={row.rowKey} class="rating-bareme-row">
+                                            <input type="text"
+                                                   class="rating-bareme-in"
+                                                  placeholder="Ex : Attestation valide &lt; 3 mois"
+                                                   value={row.condition}
+                                                   data-rowid={row.id}
+                                                   oninput={handleBaremeConditionChange} />
+                                            <input type="number"
+                                                   class="rating-bareme-in rating-bareme-in-note"
+                                                   placeholder="0"
+                                                   min="0"
+                                                   step="0.5"
+                                                   value={row.note}
+                                                   data-rowid={row.id}
+                                                   oninput={handleBaremeNoteChange} />
+                                            <button class="rating-bareme-del"
+                                                    data-rowid={row.id}
+                                                    onclick={handleDeleteBaremeRow}>✕</button>
+                                        </div>
+                                    </template>
+                                </template>
+                                <button class="rating-add-row-btn" onclick={handleAddBaremeRow}>
+                                    + Ajouter une ligne
+                                </button>
+                            </div>
+                        </template>
+
+                        <template if:true={ratingModeBinary}>
+                            <div class="rating-binary-wrap">
+                                <div class="rating-binary-card rating-binary-yes">
+                                    <div class="rating-binary-dot"></div>
+                                    <div class="rating-binary-label">Conforme</div>
+                                    <div class="rating-binary-score">{binMaxNote} pts</div>
+                                </div>
+                                <div class="rating-binary-card rating-binary-no">
+                                    <div class="rating-binary-dot"></div>
+                                    <div class="rating-binary-label">Non conforme</div>
+                                    <div class="rating-binary-score">0 pt</div>
+                                </div>
+                            </div>
+                            <p class="rating-binary-hint">Le soumissionnaire obtient la note maximale s'il fournit la pièce, 0 sinon.</p>
+                        </template>
+
+                        <template if:true={ratingModeManual}>
+                            <div class="rating-manual-wrap">
+                                <label class="rating-field-label">Instructions pour le jury</label>
+                                <textarea class="rating-textarea"
+                                          placeholder="Ex : Vérifier la date, le cachet, et la cohérence avec le SIRET déclaré..."
+                                          oninput={handleRatingInstructionsChange}>{ratingDraft.instructions}</textarea>
+                            </div>
+                        </template>
+                    </div>
+                    <div class="slds-modal__footer rating-modal-footer">
+                        <button class="btn-cancel-section" onclick={closeRatingModal}>Annuler</button>
+                        <button class="btn-confirm-section" onclick={saveRatingConfig}>Enregistrer la notation</button>
+                    </div>
+                </div>
+            </section>
+            <div class="slds-backdrop slds-backdrop_open"></div>
+        </template>
+    </div>
+</template>

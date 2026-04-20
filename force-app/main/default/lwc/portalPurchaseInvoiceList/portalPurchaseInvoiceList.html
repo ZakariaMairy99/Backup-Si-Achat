@@ -1,0 +1,389 @@
+<template>
+    <div class="page-wrapper">
+
+        <!-- ══════════════════════════════════════
+             PAGE HEADER
+        ══════════════════════════════════════ -->
+        <div class="page-header">
+            <div class="page-title-block">
+                <h1 class="page-title">{title}</h1>
+                <p class="page-subtitle">Gérez et suivez l'ensemble de vos factures en temps réel.</p>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════════
+             KPI CARDS
+        ══════════════════════════════════════ -->
+        <template if:true={isKpiLoading}>
+            <div class="stats-grid">
+                <div class="stat-card stat-skeleton"></div>
+                <div class="stat-card stat-skeleton"></div>
+                <div class="stat-card stat-skeleton"></div>
+                <div class="stat-card stat-skeleton"></div>
+            </div>
+        </template>
+
+        <template if:false={isKpiLoading}>
+            <div class="stats-grid">
+
+                <div class="stat-card stat-total">
+                    <div class="stat-icon">
+                        <svg width="21" height="21" fill="none" viewBox="0 0 24 24" stroke="#0B5D3B" stroke-width="1.7">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-label">Total factures</div>
+                        <div class="stat-value">{kpis.total}</div>
+                        <div class="stat-sub">{kpis.montantTotalFormatted}</div>
+                    </div>
+                </div>
+
+                <div class="stat-card stat-pending">
+                    <div class="stat-icon stat-icon-pending">
+                        <svg width="21" height="21" fill="none" viewBox="0 0 24 24" stroke="#F5A623" stroke-width="1.7">
+                            <circle cx="12" cy="12" r="10"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2"/>
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-label">En cours / attente</div>
+                        <div class="stat-value stat-value-pending">{kpis.enCours}</div>
+                        <div class="stat-sub">{kpis.montantEnCoursFormatted}</div>
+                    </div>
+                </div>
+
+                <div class="stat-card stat-paid">
+                    <div class="stat-icon stat-icon-paid">
+                        <svg width="21" height="21" fill="none" viewBox="0 0 24 24" stroke="#3A8A0E" stroke-width="1.7">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-label">Validées / Scannées</div>
+                        <div class="stat-value stat-value-paid">{kpis.validees}</div>
+                        <div class="stat-sub">{kpis.montantValideeFormatted}</div>
+                    </div>
+                </div>
+
+                <div class="stat-card stat-rejected">
+                    <div class="stat-icon stat-icon-rejected">
+                        <svg width="21" height="21" fill="none" viewBox="0 0 24 24" stroke="#D94040" stroke-width="1.7">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-label">Rejetées / litige</div>
+                        <div class="stat-value stat-value-rejected">{kpis.rejetees}</div>
+                        <div class="stat-sub">Action requise</div>
+                    </div>
+                </div>
+
+            </div>
+        </template>
+
+        <!-- ══════════════════════════════════════
+             TABLE SECTION
+        ══════════════════════════════════════ -->
+        <div class="table-section">
+
+            <div class="table-toolbar">
+                <div class="search-box">
+                    <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="#6B8070" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35"/>
+                    </svg>
+                    <input
+                        type="text"
+                        class="search-input"
+                        placeholder="Rechercher une facture…"
+                        value={searchKey}
+                        onchange={handleSearch}
+                    />
+                </div>
+
+                <select class="filter-select" onchange={handleStatusFilter}>
+                    <option value="">Tous les statuts</option>
+                    <template for:each={statusOptions} for:item="opt">
+                        <option key={opt.value} value={opt.value}>{opt.label}</option>
+                    </template>
+                </select>
+
+                <div class="toolbar-right">
+                    <button class="btn-refresh" onclick={handleRefresh}>
+                        <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                        </svg>
+                        Actualiser
+                    </button>
+                </div>
+            </div>
+
+            <!-- LOADING -->
+            <template if:true={isLoading}>
+                <div class="loading-state">
+                    <div class="spinner"></div>
+                    <p>Chargement des factures…</p>
+                </div>
+            </template>
+
+            <!-- ERROR -->
+            <template if:true={hasError}>
+                <div class="empty-state">
+                    <div class="empty-icon empty-icon-red">
+                        <svg width="26" height="26" fill="none" viewBox="0 0 24 24" stroke="#D94040" stroke-width="1.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                        </svg>
+                    </div>
+                    <p class="empty-title">Erreur de chargement</p>
+                    <p class="empty-sub">{errorMessage}</p>
+                </div>
+            </template>
+
+            <template if:false={isLoading}>
+                <template if:false={hasError}>
+
+                    <template if:true={hasInvoices}>
+                        <div class="table-scroll">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>N° Facture</th>
+                                        <th>Bon de commande</th>
+                                        <th>Date dépôt</th>
+                                        <th>Montant HT</th>
+                                        <th>TVA</th>
+                                        <th>Montant TTC</th>
+                                        <th>Reste à facturer BC</th>
+                                        <th>Statut</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <template for:each={paginatedInvoices} for:item="inv">
+                                        <tr key={inv.Id} class="table-row" data-id={inv.Id} onclick={handleRowClick}>
+                                            <td>
+                                                <div class="cell-invoice">
+                                                    <div class="inv-dot" style={inv.dotStyle}></div>
+                                                    <span class="inv-num">{inv.Name}</span>
+                                                </div>
+                                            </td>
+                                            <td class="cell-bc">{inv.bcName}</td>
+                                            <td class="cell-date">{inv.formattedDate}</td>
+                                            <td class="cell-amount">{inv.formattedHT}</td>
+                                            <td class="cell-vat">{inv.formattedVAT}</td>
+                                            <td class="cell-amount cell-ttc">{inv.formattedTTC}</td>
+                                            <td class="cell-remaining">{inv.formattedRemaining}</td>
+                                            <td>
+                                                <span class={inv.badgeClass}>
+                                                    <span class="badge-dot"></span>
+                                                    {inv.Status__c}
+                                                </span>
+                                            </td>
+                                            <td onclick={stopPropagation}>
+                                                <div class="row-actions">
+                                                    <button class="action-btn" title="Voir le détail" data-id={inv.Id} onclick={handleViewDetail}>
+                                                        <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                                        </svg>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+
+                    </template>
+
+                    <template if:false={hasInvoices}>
+                        <div class="empty-state">
+                            <div class="empty-icon">
+                                <svg width="26" height="26" fill="none" viewBox="0 0 24 24" stroke="#0B5D3B" stroke-width="1.5">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                                </svg>
+                            </div>
+                            <p class="empty-title">Aucune facture trouvée</p>
+                            <p class="empty-sub">Aucun résultat ne correspond à votre recherche.</p>
+                        </div>
+                    </template>
+
+                </template>
+            </template>
+
+        </div>
+
+        <!-- ══════════════════════════════════════
+             PAGINATION
+        ══════════════════════════════════════ -->
+        <template if:true={hasInvoices}>
+            <div class="pagination-bar">
+                <div class="pagination-info">
+                    Affichage <strong>{startItem}</strong>–<strong>{endItem}</strong> sur <strong>{filteredCount}</strong>
+                </div>
+                <div class="pagination-actions">
+                    <button class="btn-page" onclick={handlePreviousPage} disabled={isPrevDisabled}>← Précédent</button>
+                    <span class="page-indicator">Page {currentPage} / {totalPages}</span>
+                    <button class="btn-page" onclick={handleNextPage} disabled={isNextDisabled}>Suivant →</button>
+                </div>
+            </div>
+        </template>
+
+        <!-- ══════════════════════════════════════
+             DETAIL PANEL
+        ══════════════════════════════════════ -->
+        <template if:true={isPanelOpen}>
+            <div class="panel-overlay" onclick={closePanel}></div>
+            <div class="detail-panel">
+
+                <template if:true={isPanelLoading}>
+                    <div class="loading-state">
+                        <div class="spinner"></div>
+                        <p>Chargement…</p>
+                    </div>
+                </template>
+
+                <template if:false={isPanelLoading}>
+                    <template if:true={selectedInvoice}>
+
+                        <div class="panel-header">
+                            <div class="panel-header-top">
+                                <h3 class="panel-title">{selectedInvoice.Name}</h3>
+                                <button class="panel-close" onclick={closePanel}>
+                                    <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                                    </svg>
+                                </button>
+                            </div>
+                            <span class={selectedInvoice.badgeClass}>
+                                <span class="badge-dot"></span>
+                                {selectedInvoice.Status__c}
+                            </span>
+                        </div>
+
+                        <div class="panel-body">
+
+                            <div class="info-section">
+                                <div class="info-section-title">Informations facture</div>
+                                <div class="info-row">
+                                    <span class="info-label">N° Facture Bel</span>
+                                    <span class="info-value info-value-bold">{selectedInvoice.Name}</span>
+                                </div>
+                                <template if:true={selectedInvoice.SupplierInvoiceNumber__c}>
+                                    <div class="info-row">
+                                        <span class="info-label">N° Facture fournisseur</span>
+                                        <span class="info-value">{selectedInvoice.SupplierInvoiceNumber__c}</span>
+                                    </div>
+                                </template>
+                                <div class="info-row">
+                                    <span class="info-label">Bon de commande</span>
+                                    <span class="info-value">{selectedInvoice.bcName}</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">Date de dépôt</span>
+                                    <span class="info-value">{selectedInvoice.formattedDate}</span>
+                                </div>
+                                <template if:true={selectedInvoice.InvoiceDate__c}>
+                                    <div class="info-row">
+                                        <span class="info-label">Date de facture</span>
+                                        <span class="info-value">{selectedInvoice.formattedInvoiceDate}</span>
+                                    </div>
+                                </template>
+                                <template if:true={selectedInvoice.contactName}>
+                                    <div class="info-row">
+                                        <span class="info-label">Contact</span>
+                                        <span class="info-value">{selectedInvoice.contactName}</span>
+                                    </div>
+                                </template>
+                            </div>
+
+                            <div class="info-section">
+                                <div class="info-section-title">Détail financier</div>
+                                <div class="info-row">
+                                    <span class="info-label">Montant HT</span>
+                                    <span class="info-value">{selectedInvoice.formattedHT}</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">TVA</span>
+                                    <span class="info-value">{selectedInvoice.formattedVAT}</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">Montant TTC</span>
+                                    <span class="info-value info-value-bold">{selectedInvoice.formattedTTC}</span>
+                                </div>
+                                <template if:true={selectedInvoice.TTCAmountToPay__c}>
+                                    <div class="info-row">
+                                        <span class="info-label">Net à payer</span>
+                                        <span class="info-value info-value-green">{selectedInvoice.formattedToPay}</span>
+                                    </div>
+                                </template>
+                                <template if:true={selectedInvoice.OrderFormAmountNotInvoicedYet__c}>
+                                    <div class="info-row">
+                                        <span class="info-label">Reste à facturer BC</span>
+                                        <span class="info-value info-value-orange">{selectedInvoice.formattedRemaining}</span>
+                                    </div>
+                                </template>
+                            </div>
+
+                            <div class="info-section">
+                                <div class="info-section-title">Suivi du processus</div>
+                                <div class="timeline">
+
+                                    <div class="tl-step">
+                                        <div class="tl-left">
+                                            <div class="tl-dot tl-done">
+                                                <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="#3A8A0E" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                                            </div>
+                                            <div class="tl-line tl-line-done"></div>
+                                        </div>
+                                        <div class="tl-content">
+                                            <div class="tl-title">Facture déposée</div>
+                                            <div class="tl-meta">{selectedInvoice.formattedDate}</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="tl-step">
+                                        <div class="tl-left">
+                                            <div class={selectedInvoice.tlStep2Class}>
+                                                <template if:true={selectedInvoice.tlStep2Done}>
+                                                    <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="#3A8A0E" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                                                </template>
+                                                <template if:true={selectedInvoice.tlStep2Active}>
+                                                    <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="#F5A623" stroke-width="2"><circle cx="12" cy="12" r="10"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2"/></svg>
+                                                </template>
+                                            </div>
+                                            <div class={selectedInvoice.tlLine2Class}></div>
+                                        </div>
+                                        <div class="tl-content">
+                                            <div class={selectedInvoice.tlTitle2Class}>Validation Achats / Finance</div>
+                                            <div class="tl-meta">{selectedInvoice.tlStep2Meta}</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="tl-step">
+                                        <div class="tl-left">
+                                            <div class={selectedInvoice.tlStep3Class}>
+                                                <template if:true={selectedInvoice.tlStep3Done}>
+                                                    <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="#3A8A0E" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                                                </template>
+                                            </div>
+                                        </div>
+                                        <div class="tl-content">
+                                            <div class={selectedInvoice.tlTitle3Class}>Scannée &amp; finalisée</div>
+                                            <div class="tl-meta">{selectedInvoice.tlStep3Meta}</div>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+
+                        </div>
+                    </template>
+                </template>
+            </div>
+        </template>
+
+    </div>
+</template>

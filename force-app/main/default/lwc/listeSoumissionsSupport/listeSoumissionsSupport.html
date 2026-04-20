@@ -1,0 +1,151 @@
+<template>
+    <div class="chat-app-container">
+        
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>Mes Discussions</h2>
+            </div>
+            
+            <div class="sidebar-scroll">
+                <template for:each={soumissions} for:item="soum">
+                    <div key={soum.Id} class={soum.computedClass} onclick={handleSelectSoumission} data-id={soum.Id}>
+                        
+                        <div class="soum-info">
+                            <div class="soum-header-row">
+                                <span class="ao-title">{soum.Appel_Offres__r.Name}</span>
+                                <template if:true={soum.unreadCount}>
+                                    <span class="unread-pill">{soum.unreadCount}</span>
+                                </template>
+                            </div>
+                            <div class="soum-subtext">
+                                <span class="soum-ref">#{soum.Name}</span>
+                                <span class="soum-status-dot"></span>
+                                <span class="soum-status-text">{soum.Statut__c}</span>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </aside>
+
+        <!-- MAIN CHAT AREA -->
+        <main class="chat-main">
+            <template if:true={selectedSoumissionId}>
+                
+                <!-- CHAT HEADER -->
+                <header class="chat-header">
+                    <div class="header-content">
+                        <div class="header-title">
+                            <h3>{selectedSoumName}</h3>
+                            <div class="status-indicator">
+                                <span class="dot"></span> 
+                                <span class="status-label">Support en ligne</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="header-actions">
+                        <lightning-button-icon icon-name="utility:info" variant="border-filled" alternative-text="Info" title="Détails"></lightning-button-icon>
+                    </div>
+                </header>
+
+                <!-- MESSAGES -->
+                <section class="message-viewport">
+                    <div class="message-list">
+                        <template for:each={messages} for:item="msg">
+                            <!-- Wrapper for alignment (mine/other) -->
+                            <div key={msg.Id} class={msg.className}> 
+                                <div class="msg-bubble-wrapper">
+                                    
+                                    <!-- 1. Refined Metadata -->
+                                    <div class="msg-meta">
+                                        <span class="msg-author">{msg.senderName}</span>
+                                        <span class="msg-time">{msg.formattedDate}</span>
+                                    </div>
+
+                                    <!-- 2. Modern Bubble -->
+                                    <div class="msg-bubble">
+                                        <p class="msg-text">{msg.cleanMessage}</p>
+                                        
+                                        <!-- 3. Premium Attachment Cards -->
+                                        <template if:true={msg.hasFiles}>
+                                            <div class="message-attachments">
+                                                <template for:each={msg.files} for:item="f">
+                                                    <div key={f.downloadUrl} 
+                                                         class="attachment-card" 
+                                                         onclick={handlePreviewFile} 
+                                                         data-url={f.downloadUrl}>
+                                                        
+                                                        <div class="file-icon-box">
+                                                            <lightning-icon 
+                                                                icon-name={f.iconName} 
+                                                                size="small">
+                                                            </lightning-icon>
+                                                        </div>
+
+                                                        <div class="file-info-lux">
+                                                            <span class="f-name-lux" title={f.title}>{f.title}</span>
+                                                            <span class="f-action-lux">Cliquer pour voir</span>
+                                                        </div>
+                                                    </div>
+                                                </template>
+                                            </div>
+                                        </template>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </section>
+
+                <!-- INPUT FOOTER -->
+                <footer class="chat-footer">
+                    <!-- Queued Files -->
+                    <template if:true={uploadedFiles.length}>
+                        <div class="file-preview-queue">
+                            <template for:each={uploadedFiles} for:item="file">
+                                <div key={file.tempId} class="queued-chip">
+                                    <lightning-icon icon-name="utility:attach" size="xx-small"></lightning-icon>
+                                    <span class="q-name">{file.name}</span>
+                                    <button class="remove-file-btn" data-id={file.tempId} onclick={handleRemoveUploadedFile}>×</button>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+
+                    <div class="input-container">
+                        <input type="file" class="file-input-hidden" onchange={handleFilesSelected} multiple hidden />
+                        
+                        <div class="input-actions">
+                            <button class="icon-btn" onclick={handleAttachClick} title="Joindre un fichier">
+                                <lightning-icon icon-name="utility:add" size="x-small"></lightning-icon>
+                            </button>
+                        </div>
+
+                        <textarea 
+                            class="chat-textarea" 
+                            placeholder="Écrivez votre message..." 
+                            oninput={handleInputChange}
+                            onkeypress={handleKeyPress}>{newMessageText}</textarea>
+
+                        <button class="send-button" onclick={handleSendMessage} disabled={isSendDisabled}>
+                            Envoyer
+                        </button>
+                    </div>
+                </footer>
+
+            </template>
+
+            <!-- EMPTY STATE -->
+            <template if:false={selectedSoumissionId}>
+                <div class="empty-state">
+                    <div class="empty-illustration">
+                        <lightning-icon icon-name="utility:chat" size="large" variant="base"></lightning-icon>
+                    </div>
+                    <h2>Centre de Support</h2>
+                    <p>Veuillez sélectionner une discussion dans la liste de gauche pour consulter l'historique ou envoyer un message.</p>
+                </div>
+            </template>
+        </main>
+    </div>
+</template>

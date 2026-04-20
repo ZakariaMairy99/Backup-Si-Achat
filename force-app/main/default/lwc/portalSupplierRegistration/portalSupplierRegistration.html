@@ -1,0 +1,502 @@
+﻿<template>
+    <div class="main-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <!-- Background Elements -->
+            <div class="grid-pattern"></div>
+            <div class="floating-circle circle-1"></div>
+            <div class="floating-circle circle-2"></div>
+            <div class="floating-circle circle-3"></div>
+            <div class="floating-circle circle-4"></div>
+            <div class="floating-circle circle-5"></div>
+            
+            <div class="logo-section">
+                <div class="logo-bg">
+                    <img src={logoLabelle} alt="La Belle" class="logo-image">
+                </div>
+            </div>
+            
+            <div class="sidebar-progress">
+                <div class="progress-steps">
+                    <div class={step1Class}>
+                        <div class="step-number">1</div>
+                        <div class="step-text">
+                            <div class="step-title">Fournisseur</div>
+                            <div class="step-desc">Données entreprise</div>
+                        </div>
+                    </div>
+                    <div class={step2Class}>
+                        <div class="step-number">2</div>
+                        <div class="step-text">
+                            <div class="step-title">Contact</div>
+                            <div class="step-desc">Contact principal</div>
+                        </div>
+                    </div>
+                    <div class={step3Class}>
+                        <div class="step-number">3</div>
+                        <div class="step-text">
+                            <div class="step-title">Infos & Docs</div>
+                            <div class="step-desc">Données et Fichiers</div>
+                        </div>
+                    </div>
+                    <div class={step4Class}>
+                        <div class="step-number">4</div>
+                        <div class="step-text">
+                            <div class="step-title">Récapitulatif</div>
+                            <div class="step-desc">Vérifiez vos infos</div>
+                        </div>
+                    </div>
+                    <div class={step5Class}>
+                        <div class="step-number">5</div>
+                        <div class="step-text">
+                            <div class="step-title">Confirmation</div>
+                            <div class="step-desc">Dossier finalisé</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Section -->
+            <div class="sidebar-footer">
+                
+                <div class="support-info">
+                    <p>Besoin d'assistance ?</p>
+                    <a href="mailto:support@labelle.ma" class="support-link">Contacter le support</a>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="content-area">
+            <div class="header-row">
+                <div class="header-content">
+                    <h1 class="page-title">Formulaire Fournisseur</h1>
+                </div>
+                <!-- Login Button moved here -->
+                <button class="back-login-btn-header" onclick={handleGoToLogin}>
+                    <lightning-icon icon-name="utility:back" size="x-small" class="icon-brand-fill"></lightning-icon>
+                    <span>Retour à la connexion</span>
+                </button>
+            </div>
+
+            <!-- Card Content -->
+            <div class="form-card" style="position: relative;">
+                
+                 <!-- General Loading Spinner -->
+                 <template lwc:if={isLoading}>
+                    <div class="loading-overlay">
+                        <lightning-spinner alternative-text="Loading" size="medium" variant="brand"></lightning-spinner>
+                        <p class="loading-text">{loadingText}</p>
+                    </div>
+                </template>
+
+                <!-- Error Banner -->
+                <template lwc:if={errorMessage}>
+                    <div class="slds-notify slds-notify_alert slds-alert_error slds-m-bottom_medium" role="alert">
+                        <span class="slds-assistive-text">error</span>
+                        <span class="slds-icon_container slds-icon-utility-error slds-m-right_x-small" title="Error">
+                            <lightning-icon icon-name="utility:error" variant="inverse" size="x-small"></lightning-icon>
+                        </span>
+                        <h2>{errorMessage}</h2>
+                    </div>
+                </template>
+
+                <!-- STEP 1 -->
+                <template lwc:if={isStep1}>
+                    <div class="section-header">
+                        <h2 class="section-title">Données entreprise</h2>
+                        <p class="section-desc">Identité de la structure.</p>
+                    </div>
+
+                    <div class="slds-grid slds-wrap slds-gutters">
+                        <div class="slds-col slds-size_1-of-2">
+                            <lightning-input label="Raison sociale" name="raisonSociale" value={registrationData.raisonSociale} onchange={handleInputChange} required></lightning-input>
+                        </div>
+                        <div class="slds-col slds-size_1-of-2">
+                            <lightning-input label="Nom Commercial" name="nomCommercial" value={registrationData.nomCommercial} onchange={handleInputChange} max-length="20"></lightning-input>
+                        </div>
+                        <div class="slds-col slds-size_1-of-1">
+                            <lightning-combobox label="Forme juridique" name="formeJuridique" placeholder="Sélectionnez..." options={legalFormOptions} value={registrationData.formeJuridique} onchange={handleInputChange} required></lightning-combobox>
+                        </div>
+                        <template lwc:if={isLegalFormOther}>
+                            <div class="slds-col slds-size_1-of-1">
+                                <lightning-input label="Précisez la forme juridique" name="formeJuridiqueAutre" value={registrationData.formeJuridiqueAutre} onchange={handleInputChange} required></lightning-input>
+                            </div>
+                        </template>
+
+                        <!-- Country Group -->
+                        <div class="slds-col slds-size_1-of-1">
+                             <lightning-combobox label="Pays" name="country" placeholder="Sélectionnez..." options={countryOptions} value={registrationData.country} onchange={handleInputChange} required></lightning-combobox>
+                             
+                             <div class="slds-grid slds-wrap slds-gutters slds-m-top_small">
+                                 <template lwc:if={isMorocco}>
+                                     <div class="slds-col slds-size_1-of-3">
+                                         <lightning-input label="ICE" name="ice" value={registrationData.ice} onchange={handleInputChange} max-length="18" pattern="[0-9]*" message-when-pattern-mismatch="Veuillez saisir uniquement des chiffres."></lightning-input>
+                                     </div>
+                                     <div class="slds-col slds-size_1-of-3">
+                                         <lightning-input label="RC" name="rc" value={registrationData.rc} onchange={handleInputChange} max-length="255"></lightning-input>
+                                     </div>
+                                     <div class="slds-col slds-size_1-of-3">
+                                         <lightning-input label="Identifiant Fiscal" name="identifiantFiscal" value={registrationData.identifiantFiscal} onchange={handleInputChange} max-length="255"></lightning-input>
+                                     </div>
+                                 </template>
+                                 
+                                 <template lwc:if={isFrance}>
+                                     <div class="slds-col slds-size_1-of-2">
+                                         <lightning-input label="SIRET" name="siret" value={registrationData.siret} onchange={handleInputChange} max-length="14"></lightning-input>
+                                     </div>
+                                     <div class="slds-col slds-size_1-of-2">
+                                         <lightning-input label="TVA intracommunautaire" name="tva" value={registrationData.tva} onchange={handleInputChange}></lightning-input>
+                                     </div>
+                                 </template>
+
+                                 <template lwc:if={isOtherCountry}>
+                                     <div class="slds-col slds-size_1-of-2">
+                                         <lightning-input label="Identifiant fiscal 1" name="identifiantFiscal1" value={registrationData.identifiantFiscal1} onchange={handleInputChange} max-length="255"></lightning-input>
+                                     </div>
+                                     <div class="slds-col slds-size_1-of-2">
+                                         <lightning-input label="Identifiant fiscal 2" name="identifiantFiscal2" value={registrationData.identifiantFiscal2} onchange={handleInputChange} max-length="255"></lightning-input>
+                                     </div>
+                                 </template>
+                             </div>
+                        </div>
+
+                        <div class="slds-col slds-size_1-of-1">
+                            <lightning-input label="Adresse" name="address" value={registrationData.address} onchange={handleInputChange} required></lightning-input>
+                        </div>
+                        <div class="slds-col slds-size_1-of-2">
+                            <lightning-input label="Code Postal" name="postalCode" value={registrationData.postalCode} onchange={handleInputChange} required></lightning-input>
+                        </div>
+                        <div class="slds-col slds-size_1-of-2">
+                            <lightning-input label="Ville" name="city" value={registrationData.city} onchange={handleInputChange} required></lightning-input>
+                        </div>
+                        <div class="slds-col slds-size_1-of-2">
+                            <lightning-input label="Téléphone" type="tel" name="phone" value={registrationData.phone} onchange={handleInputChange} pattern="^[\d\s+\-()]{6,25}$" message-when-pattern-mismatch="Format invalide (6 à 25 caractères, chiffres, +, -, espaces autorisés)."></lightning-input>
+                        </div>
+                        <div class="slds-col slds-size_1-of-2">
+                            <lightning-input label="Site web" type="text" name="website" value={registrationData.website} onchange={handleInputChange}></lightning-input>
+                        </div>
+                        <div class="slds-col slds-size_1-of-1">
+                            <lightning-input label="Email entreprise" type="email" name="emailEntreprise" value={registrationData.emailEntreprise} onchange={handleInputChange} required></lightning-input>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- STEP 2 -->
+                <template lwc:if={isStep2}>
+                    <div class="section-header">
+                        <h2 class="section-title">Contact principal</h2>
+                        <p class="section-desc">Interlocuteur privilégié.</p>
+                    </div>
+
+                    <div class="slds-grid slds-wrap slds-gutters">
+                        <div class="slds-col slds-size_1-of-2">
+                            <lightning-combobox label="Civilité" name="civility" placeholder="Sélectionnez..." options={civilityOptions} value={registrationData.civility} onchange={handleInputChange} required></lightning-combobox>
+                        </div>
+                        <div class="slds-col slds-size_1-of-2">
+                            <lightning-input label="Nom" name="contactNom" value={registrationData.contactNom} onchange={handleInputChange} required></lightning-input>
+                        </div>
+                        <div class="slds-col slds-size_1-of-2">
+                            <lightning-input label="Prénom" name="contactPrenom" value={registrationData.contactPrenom} onchange={handleInputChange} required></lightning-input>
+                        </div>
+                        <div class="slds-col slds-size_1-of-2">
+                            <lightning-input label="Téléphone personnel" type="tel" name="contactMobile" value={registrationData.contactMobile} onchange={handleInputChange} pattern="^[\d\s+\-()]{6,25}$" message-when-pattern-mismatch="Format invalide (6 à 25 caractères, chiffres, +, -, espaces autorisés)."></lightning-input>
+                        </div>
+                        <div class="slds-col slds-size_1-of-2">
+                            <lightning-input label="Téléphone professionnel" type="tel" name="otherPhone" value={registrationData.otherPhone} onchange={handleInputChange} pattern="^[\d\s+\-()]{6,25}$" message-when-pattern-mismatch="Format invalide (6 à 25 caractères, chiffres, +, -, espaces autorisés)."></lightning-input>
+                        </div>
+                        <div class="slds-col slds-size_1-of-2">
+                            <lightning-input label="Email principal" type="email" name="contactEmail" value={registrationData.contactEmail} onchange={handleInputChange} required></lightning-input>
+                        </div>
+                        <div class="slds-col slds-size_1-of-2">
+                            <lightning-combobox label="Langue" name="language" placeholder="Sélectionnez..." options={languageOptions} value={registrationData.language} onchange={handleInputChange}></lightning-combobox>
+                        </div>
+                        <div class="slds-col slds-size_1-of-2">
+                             <lightning-combobox label="Fuseau horaire" name="timezone" placeholder="Sélectionnez..." options={timezoneOptions} value={registrationData.timezone} onchange={handleInputChange}></lightning-combobox>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- STEP 3 -->
+                <template lwc:if={isStep3}>
+                    <div class="section-header">
+                        <h2 class="section-title">Informations & Documents</h2>
+                        <p class="section-desc">Données chiffrées et justificatifs.</p>
+                    </div>
+
+                    <div class="slds-grid slds-wrap slds-gutters">
+                        <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-3">
+                            <lightning-input type="date" label="Date création" name="dateCreation" value={registrationData.dateCreation} onchange={handleInputChange}></lightning-input>
+                            <span class="field-helper">Merci de renseigner la date de création de votre entreprise.</span>
+                        </div>
+                        <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-3">
+                            <lightning-combobox label="Type" name="typeEntreprise" placeholder="Sélectionnez..." options={companyTypeOptions} value={registrationData.typeEntreprise} onchange={handleInputChange}></lightning-combobox>
+                            <span class="field-helper">Identifiez le secteur d'activité prédominant.</span>
+                        </div>
+                        <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-3">
+                            <lightning-combobox label="Catégorie Fournisseur" name="categorieFournisseur" placeholder="Sélectionnez..." options={categoryOptions} value={registrationData.categorieFournisseur} onchange={handleInputChange}></lightning-combobox>
+                            <span class="field-helper">Classification principale du fournisseur.</span>
+                        </div>
+                    </div>
+
+                    <div class="slds-m-vertical_medium">
+                        <div class="metrics-section">
+                            <div class="metrics-header">
+                                <div class="metrics-title">
+                                    <lightning-icon icon-name="utility:chart" size="small"></lightning-icon>
+                                    <span class="metrics-label">Données Chiffrées (Effectifs & Ancienneté)</span>
+                                </div>
+                                <p class="metrics-desc">Cliquez pour renseigner les données sur 3 ans</p>
+                            </div>
+                            
+                            <div class="year-selector">
+                                <template for:each={yearOptions} for:item="yearOption">
+                                    <button 
+                                        key={yearOption.year}
+                                        class={yearOption.cssClass}
+                                        onclick={handleMetricsYearChange}
+                                        data-year={yearOption.year}>
+                                        {yearOption.year}
+                                    </button>
+                                </template>
+                            </div>
+
+                            <div class="metrics-inputs">
+                                <div class="metric-row">
+                                    <div class="metric-col">
+                                        <lightning-input 
+                                            type="number" 
+                                            label={effectifTotalLabel}
+                                            name="effectifTotal"
+                                            value={currentEffectifTotal}
+                                            onchange={handleMetricChange}>
+                                        </lightning-input>
+                                    </div>
+                                    <div class="metric-col">
+                                        <lightning-input 
+                                            type="number" 
+                                            label={effectifEncadrementLabel}
+                                            name="effectifEncadrement"
+                                            value={currentEffectifEncadrement}
+                                            onchange={handleMetricChange}>
+                                        </lightning-input>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="slds-grid slds-wrap slds-gutters slds-m-bottom_large">
+                        <div class="slds-col slds-size_1-of-1">
+                            <lightning-combobox 
+                                label="Certifications générales" 
+                                name="certifications" 
+                                options={certificationOptions} 
+                                value={selectedCertValue} 
+                                onchange={handleCertChange}
+                                placeholder="Sélectionner des options...">
+                            </lightning-combobox>
+                            <span class="field-helper">Merci de sélectionner dans la liste les certifications générales.</span>
+                            
+                            <!-- Selected Certifications Pills -->
+                            <div class="slds-m-top_small pill-container">
+                                <template for:each={registrationData.certifications} for:item="cert">
+                                    <lightning-pill key={cert} label={cert} name={cert} onremove={handleRemoveCert} class="slds-m-right_xx-small slds-m-bottom_xx-small"></lightning-pill>
+                                </template>
+                            </div>
+                        </div>
+                        <div class="slds-col slds-size_1-of-1 slds-m-top_small">
+                            <lightning-input 
+                                label="Précisez des autres certifications" 
+                                name="certificationsAutre" 
+                                value={registrationData.certificationsAutre} 
+                                onchange={handleInputChange} 
+                                onkeydown={handleOtherCertKeydown}
+                                placeholder="Saisissez une certification et appuyez sur Entrée">
+                            </lightning-input>
+                        </div>
+                        <div class="slds-col slds-size_1-of-1 slds-m-top_small">
+                             <lightning-radio-group name="hsePolicy" label="Politique HSE ?" options={hseOptions} value={registrationData.hsePolicy} onchange={handleInputChange} type="radio"></lightning-radio-group>
+                             <span class="field-helper">Indiquez si votre entreprise possède une politique Hygiène, Sécurité et Environnement.</span>
+                        </div>
+                    </div>
+
+                    <div class="section-header slds-m-top_xlarge">
+                        <h2 class="section-title">Pièces Jointes</h2>
+                        <p class="section-desc">Glisser-déposer vos fichiers.</p>
+                    </div>
+
+                    <!-- STANDARD DOCUMENTS -->
+                    <div class="slds-grid slds-wrap slds-gutters">
+                        <template for:each={standardDocuments} for:item="doc">
+                            <div key={doc.name} class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-m-bottom_medium">
+                                <div class="slds-form-element__label slds-m-bottom_x-small">
+                                    <strong>{doc.label}</strong>
+                                </div>
+                                <template lwc:if={doc.file}>
+                                    <div class={doc.fileCardClass}>
+                                        <div class="file-confirmed-content">
+                                            <lightning-icon icon-name="utility:check" size="small" class="check-icon"></lightning-icon>
+                                            <div class="file-info">
+                                                <p class="file-name">{doc.file.fileName}</p>
+                                                <span class={doc.fileStatusClass}>{doc.fileStatusText}</span>
+                                            </div>
+                                        </div>
+                                        <div class="file-actions-group">
+                                            <button class="remove-file-btn" data-field-name={doc.name} onclick={handleRemoveFile} title="Supprimer">
+                                                <lightning-icon icon-name="utility:close" size="x-small"></lightning-icon>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </template>
+                                <template lwc:else>
+                                    <div class="dropzone-wrapper">
+                                        <div class="dropzone-visual">
+                                            <div class="slds-align_absolute-center slds-m-bottom_xx-small">
+                                                <lightning-icon icon-name="utility:upload" size="small" variant="inverse" class="slds-icon_container_circle"></lightning-icon>
+                                            </div>
+                                            <p class="dropzone-text">Ajouter un fichier</p>
+                                        </div>
+                                        <input
+                                            type="file"
+                                            name={doc.name}
+                                            accept=".pdf,.png,.jpg,.jpeg,.doc,.docx"
+                                            onchange={handleFileChange}
+                                            class="file-input-overlay"
+                                            aria-label={doc.label}>
+                                    </div>
+                                </template>
+                            </div>
+                        </template>
+                    </div>
+                </template>
+
+                <!-- STEP 4 RECAP -->
+                <template lwc:if={isStep4}>
+                    <div class="section-header">
+                        <h2 class="section-title">Récapitulatif</h2>
+                        <p class="section-desc">Vérifiez vos informations avant soumission.</p>
+                    </div>
+
+                    <div class="recap-dashboard">
+                        <!-- Carte 1: Informations Société -->
+                        <div class="recap-card">
+                            <div class="recap-card-header company-header">
+                                <lightning-icon icon-name="standard:account" size="x-small" alternative-text="Company"></lightning-icon>
+                                <span>Informations Société</span>
+                            </div>
+                            <div class="recap-card-body">
+                                <div class="recap-info-row">
+                                    <span class="recap-label">Raison Sociale</span>
+                                    <span class="recap-value">{registrationData.raisonSociale}</span>
+                                </div>
+                                <div class="recap-info-row">
+                                    <span class="recap-label">Forme Juridique</span>
+                                    <span class="recap-value">{registrationData.formeJuridique}</span>
+                                </div>
+                                <div class="recap-info-row">
+                                    <span class="recap-label">ICE / SIRET</span>
+                                    <span class="recap-value">{registrationData.ice} {registrationData.siret}</span>
+                                </div>
+                                <div class="recap-info-row">
+                                    <span class="recap-label">RC</span>
+                                    <span class="recap-value">{registrationData.rc}</span>
+                                </div>
+                                <div class="recap-info-row">
+                                    <span class="recap-label">Adresse</span>
+                                    <span class="recap-value">{registrationData.address}, {registrationData.postalCode} {registrationData.city}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Carte 2: Contact Principal -->
+                        <div class="recap-card">
+                            <div class="recap-card-header contact-header">
+                                <lightning-icon icon-name="standard:contact" size="x-small" alternative-text="Contact"></lightning-icon>
+                                <span>Contact Principal</span>
+                            </div>
+                            <div class="recap-card-body">
+                                <div class="recap-info-row">
+                                    <span class="recap-label">Nom</span>
+                                    <span class="recap-value">{registrationData.contactPrenom} {registrationData.contactNom}</span>
+                                </div>
+                                <div class="recap-info-row">
+                                    <span class="recap-label">Email</span>
+                                    <span class="recap-value">{registrationData.contactEmail}</span>
+                                </div>
+                                <div class="recap-info-row">
+                                    <span class="recap-label">Téléphone</span>
+                                    <span class="recap-value">{registrationData.contactMobile}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Carte 3: Statut des Documents -->
+                        <div class="recap-card">
+                            <div class="recap-card-header docs-header">
+                                <lightning-icon icon-name="standard:file" size="x-small" alternative-text="Documents"></lightning-icon>
+                                <span>Statut des Documents</span>
+                            </div>
+                            <div class="recap-card-body">
+                                <template for:each={documentsToUpload} for:item="doc">
+                                    <div key={doc.name} class="doc-badge">
+                                        <span>{doc.label}</span>
+                                        <template lwc:if={doc.file}>
+                                            <span class="doc-badge-status" style="background: #d1fae5; color: #065f46;">Reçu</span>
+                                        </template>
+                                        <template lwc:else>
+                                            <span class="doc-badge-status">Manquant</span>
+                                        </template>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+
+                        <!-- Carte 4: Action / Soumission -->
+                        <div class="recap-card action-card">
+                            <div class="action-card-icon">
+                                <lightning-icon icon-name="utility:shield" size="medium" alternative-text="Security"></lightning-icon>
+                            </div>
+                            <h3 class="action-card-title">Prêt pour la soumission ?</h3>
+                            <p class="action-card-text">
+                                Vos données sont cryptées et sécurisées. Une fois soumis, 
+                                votre dossier sera traité dans les meilleurs délais.
+                            </p>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- STEP 5 SUCCESS -->
+                <template lwc:if={isStep5}>
+                    <div class="slds-align_absolute-center slds-grid slds-grid_vertical slds-p-vertical_xx-large">
+                        <lightning-icon icon-name="action:approval" size="large" title="Success" class="slds-m-bottom_medium"></lightning-icon>
+                        <h2 class="slds-text-heading_medium slds-m-bottom_small">Demande envoyée !</h2>
+                        <p class="slds-text-color_weak slds-text-align_center">Nous traiterons votre dossier dans les plus brefs délais.</p>
+                        <lightning-button label="Retour" onclick={handleFinish} variant="brand" class="slds-m-top_large"></lightning-button>
+                    </div>
+                </template>
+
+                <!-- Action Bar -->
+                <div class="action-bar" lwc:if={showActionBar}>
+                    <template lwc:if={showPrev}>
+                        <a class="btn-prev-link" onclick={handlePrev} style="cursor: pointer;">
+                            <lightning-icon icon-name="utility:chevronleft" size="xx-small"></lightning-icon>
+                            Précédent
+                        </a>
+                    </template>
+                    <template lwc:else>
+                        <div></div>
+                    </template>
+                    <lightning-button 
+                        label={nextLabel} 
+                        variant="brand" 
+                        onclick={handleNext} 
+                        class="action-btn"
+                        icon-name="utility:check">
+                    </lightning-button>
+                </div>
+
+            </div>
+        </main>
+    </div>
+</template>

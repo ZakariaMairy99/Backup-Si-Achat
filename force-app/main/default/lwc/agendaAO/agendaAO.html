@@ -1,0 +1,205 @@
+<template>
+    <div class="luxury-container">
+        
+        <!-- HEADER (Redesigned) -->
+        <header class="header">
+            <!-- Left Side: Brand + Legend -->
+            <div class="header-left-group">
+                <div class="brand">
+                    <div class="avatar-icon">
+                        <lightning-icon icon-name="utility:date_input" variant="inverse" size="small"></lightning-icon>
+                    </div>
+                    <div class="title-group">
+                        <h1>Agenda</h1>
+                        <p>Planification</p>
+                    </div>
+                </div>
+
+                <!-- LEGEND (Moved to Top) -->
+                <div class="legend-header">
+                    <div class="legend-item">
+                        <span class="legend-dot tech-gradient"></span>
+                        <span>Technique</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-dot fin-gradient"></span>
+                        <span>Financier</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-dot adj-gradient"></span>
+                        <span>Adjudication</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side: Month Navigation -->
+            <div class="header-right-group">
+                <div class="month-nav">
+                    <lightning-button-icon icon-name="utility:chevronleft" variant="bare" onclick={previousMonth}></lightning-button-icon>
+                    <div class="month-label">{currentMonthName} {currentYear}</div>
+                    <lightning-button-icon icon-name="utility:chevronright" variant="bare" onclick={nextMonth}></lightning-button-icon>
+                </div>
+            </div>
+        </header>
+
+        <!-- FILTERS BAR (Kept mostly same, added flex grow) -->
+        <div class="filter-bar">
+            <div class="filter-item lookup-container">
+                <lightning-record-edit-form object-api-name="Commission_Ouverture__c">
+                    <lightning-input-field 
+                        field-name="Appel_Offres__c" 
+                        variant="label-hidden" 
+                        placeholder="Rechercher un AO..."
+                        onchange={handleLookupChange}
+                        data-id="aoLookup">
+                    </lightning-input-field>
+                </lightning-record-edit-form>
+            </div>
+
+            <div class="filter-item">
+                <lightning-combobox
+                    variant="label-hidden"
+                    placeholder="Type"
+                    value={filters.type}
+                    options={typeOptions}
+                    onchange={handleFilterChange}
+                    data-filter="type"
+                    class="filter-combo">
+                </lightning-combobox>
+            </div>
+            
+            <div class="filter-item">
+                <lightning-combobox
+                    variant="label-hidden"
+                    placeholder="Statut"
+                    value={filters.status}
+                    options={statusOptions}
+                    onchange={handleFilterChange}
+                    data-filter="status"
+                    class="filter-combo">
+                </lightning-combobox>
+            </div>
+
+            <div class="filter-actions-group">
+                <lightning-button-icon icon-name="utility:clear" variant="border-filled" onclick={clearFilters} alternative-text="Effacer" class="slds-m-right_x-small"></lightning-button-icon>
+                <lightning-button-icon icon-name="utility:refresh" variant="border-filled" onclick={refreshData} alternative-text="Actualiser"></lightning-button-icon>
+            </div>
+        </div>
+
+        <!-- CALENDAR GRID -->
+        <div class="calendar-container">
+            <template if:true={isLoading}>
+                <div class="loading-container">
+                    <lightning-spinner alternative-text="Chargement..." size="medium" variant="brand"></lightning-spinner>
+                </div>
+            </template>
+
+            <template if:false={isLoading}>
+                <div class="weekdays-grid">
+                    <template for:each={weekDays} for:item="day">
+                        <div key={day} class="weekday">{day}</div>
+                    </template>
+                </div>
+
+                <div class="days-grid">
+                    <template for:each={calendarDays} for:item="day">
+                        <div key={day.id} class={day.classNames}>
+                            <div class="day-header">
+                                <span class="day-number">{day.dayNumber}</span>
+                            </div>
+                            <!-- Events Area -->
+                            <div class="events-container">
+                                <template for:each={day.events} for:item="event">
+                                    <template if:true={event.isVisible}>
+                                        <div key={event.Id} 
+                                                class={event.cssClass}
+                                                title={event.title}
+                                                data-id={event.Id}
+                                                onclick={handleEventClick}>
+                                            
+                                            <!-- NEW LAYOUT: Title | Status Badge | Key -->
+                                            <div class="event-content-row">
+                                                <span class="event-text">{event.title}</span>
+                                                <span class="mini-status-badge">{event.status}</span>
+                                            </div>
+
+                                            <template if:true={event.hasKeys}>
+                                                <lightning-icon icon-name="utility:key" size="xx-small" variant="inverse" class="key-icon"></lightning-icon>
+                                            </template>
+                                        </div>
+                                    </template>
+                                </template>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </template>
+        </div>
+
+        <!-- MODAL (Unchanged) -->
+        <template if:true={showModal}>
+            <section role="dialog" class="slds-modal slds-fade-in-open">
+                <div class="slds-modal__container">
+                    <header class={modalHeaderClass}>
+                        <h2 class="slds-text-heading_medium text-white">{selectedEvent.title}</h2>
+                        <button class="close-modal-btn-white" onclick={closeModal}>✕</button>
+                    </header>
+                    <div class="slds-modal__content slds-p-around_medium">
+                        <template if:true={isModalLoading}>
+                            <div class="slds-p-around_large">
+                                <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+                            </div>
+                        </template>
+                        <template if:false={isModalLoading}>
+                            <div class="modal-detail-grid">
+                                <div class="detail-block">
+                                    <label>Appel d'Offres</label>
+                                    <a href="#" onclick={navigateToAO} class="ao-link" title="Ouvrir l'AO">
+                                        {selectedEventDetail.comite.Appel_Offres__r.Name}
+                                    </a>
+                                </div>
+                                <div class="detail-block">
+                                    <label>Date & Heure</label>
+                                    <p>{selectedEventFormattedDate}</p>
+                                </div>
+                                <div class="detail-block">
+                                    <label>Statut</label>
+                                    <span class="slds-badge">{selectedEventDetail.comite.Etat_Seance__c}</span>
+                                </div>
+                            </div>
+                            <div class="slds-m-top_medium">
+                                <h3 class="slds-text-heading_small slds-m-bottom_small">Membres Assignés</h3>
+                                <template if:true={selectedEventDetail.members.length}>
+                                    <ul class="member-list">
+                                        <template for:each={selectedEventDetail.members} for:item="m">
+                                            <li key={m.name} class="member-item">
+                                                <div class="member-info">
+                                                    <lightning-icon icon-name="utility:user" size="xx-small" class="slds-m-right_small"></lightning-icon>
+                                                    <div>
+                                                        <div class="member-name">{m.name}</div>
+                                                        <div class="member-role">{m.role} • {m.type}</div>
+                                                    </div>
+                                                </div>
+                                                <template if:true={m.hasKey}>
+                                                    <lightning-icon icon-name="utility:key" size="xx-small" variant="warning"></lightning-icon>
+                                                </template>
+                                            </li>
+                                        </template>
+                                    </ul>
+                                </template>
+                                <template if:false={selectedEventDetail.members.length}>
+                                    <p class="slds-text-color_weak slds-p-left_small">Aucun membre assigné.</p>
+                                </template>
+                            </div>
+                        </template>
+                    </div>
+                    <footer class="slds-modal__footer">
+                        <button class="slds-button slds-button_neutral" onclick={closeModal}>Fermer</button>
+                        <button class="slds-button slds-button_brand" onclick={navigateToRecord}>Voir la fiche</button>
+                    </footer>
+                </div>
+            </section>
+            <div class="slds-backdrop slds-backdrop_open"></div>
+        </template>
+    </div>
+</template>

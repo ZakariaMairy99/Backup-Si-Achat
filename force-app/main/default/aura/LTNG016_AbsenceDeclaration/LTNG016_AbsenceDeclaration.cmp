@@ -1,0 +1,516 @@
+<!--
+  @description       : 
+  @author            : ChangeMeIn@UserSettingsUnder.SFDoc
+  @group             : 
+  @last modified on  : 09-20-2024
+  @last modified by  : ChangeMeIn@UserSettingsUnder.SFDoc
+-->
+<aura:component controller="AbsenceDeclarationController"
+    implements="force:lightningQuickActionWithoutHeader">
+
+    <!-- START style -->
+    <aura:html tag="style">
+        .slds-modal__content {
+        height: "20"% !important;
+        }
+        .slds-modal__container {
+        width: 80% !important;
+        max-width: 100% !important;
+        transform: none !important;
+        }
+        .panelTitle{
+        text-align: center !important;
+        }
+        .saveBUTT
+        {
+        float: right; margin-top: 8px;
+        }
+        .buttColor
+        {
+        background: #143861;
+        }
+        .type_modif
+        {
+        margin-top: 7px;
+        border: 1px solid #143861;
+        border-top: 0;
+        border-right: 0;
+        border-left: 3px solid #143861;
+        border-bottom: 0.1px solid #c8c8c8;
+        }
+        .form-legend2
+        {
+        background-color: #143861;
+        color: white;
+        padding: 5px 10px;
+        border-radius: 5px;
+        font-weight: bold;
+        margin-top: 7px;
+
+        }
+        .THIS .custom-small-padding {
+        padding: 2px; /* Ajustez la valeur à ce que vous voulez pour un padding
+        plus petit */
+        }
+        .ch_padding
+        {
+        padding:5px;
+        }
+        .form-legend3
+        {
+        background-color: #143861;
+        color: white;
+        padding: 3px;
+        border-radius: 5px;
+        font-weight: bold;
+        }
+
+        .size100
+        {
+        width:100%;
+        }
+    </aura:html>
+    <!-- END style -->
+
+    <!--START attributes-->
+    <aura:attribute name="selectedLookUpRecord" type="sObject" default="{}" />
+    <aura:attribute name="selectedObjectName" type="String" default="User" />
+    <aura:attribute name="editType" type="String" />
+    <aura:attribute name="selectedIcon" type="String"
+        default="standard:avatar" />
+    <aura:attribute name="lookupLabel" type="String" default="Utilisateur" />
+    <aura:attribute name="isNewAbsence" type="Boolean" default="true" />
+    <aura:attribute name="isEditAbsence" type="Boolean" default="false" />
+    <aura:attribute name="isDeleteAbsence" type="Boolean" default="false" />
+    <aura:attribute name="showDeleteForm" type="Boolean" default="false" />
+    <aura:attribute name="showEditForm" type="Boolean" default="false" />
+    <aura:attribute name="showPill" type="Boolean" default="false" />
+    <aura:attribute name="showConfirmModel" type="Boolean" default="false" />
+    <aura:attribute name="isWarning" type="Boolean" default="false" />
+    <aura:attribute name="msgConfirmModel" type="String" />
+    <aura:attribute name="modifType" type="List" default="[
+                    {'label': 'Déclarer une nouvelle absence', 'value': 'NEW'},
+                    {'label': 'Modifier une absence existante', 'value': 'EDIT'},
+                    {'label': 'Supprimer une absence', 'value': 'DELETE'}
+                    ]" />
+    <aura:attribute name="listAbsencesPrevue" type="List" />
+    <aura:attribute name="listAbsences" type="List" />
+    <aura:attribute name="allAbsences" type="List" />
+    <aura:attribute name="idUser" type="String" />
+    <aura:attribute name="ClassError" type="String" />
+    <aura:attribute name="newAbsence" type="Absence__c"
+        default="{ 'sobjectType': 'Absence__c',
+                        'IsUser__c': true,
+                        'UserIdOrGroupId__c': '',
+                        'DelegatedUser__c': null,
+                        'DelegatedGroup__c': '',
+                        'StartDate__c': null,
+                        'EndDate__c': null,
+                        'Comment__c' :'' }" />
+    <aura:attribute name="editRecordAbsence" type="Absence__c"
+        default="{  'sobjectType': 'Absence__c',
+                                                                           'Id':'',
+                                                                           'IsUser__c': true,
+                                                                           'UserIdOrGroupId__c': '',
+                                                                           'DelegatedUser__c': null,
+                                                                           'DelegatedGroup__c': '',
+                                                                           'StartDate__c': null,
+                                                                           'EndDate__c': null,
+                                                                           'Comment__c' :'' }" />
+    <aura:attribute name="userOrGrpRecord" type="Object" />
+    <aura:attribute name="connectedUser" type="Object" />
+
+    <!--END attributes-->
+
+    <!--START handlers-->
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}" />
+    <aura:handler name="change" value="{!v.selectedObjectName}"
+        action="{!c.lookupObjectChanged}" />
+    <aura:handler name="change" value="{!v.editType}"
+        action="{!c.editTypeChanged}" />
+    <!--END handlers-->
+
+    <div class="type_modif">
+        <fieldset style="font-weight:bold;padding-left: 5px;">
+            <legend class="form-legend3">
+                &nbsp;&nbsp; {!$Label.c.LTNG016_ModificationTypeLabel}
+                :&nbsp;&nbsp;
+            </legend>
+
+            <lightning:radiogroup variant="label-stacked"
+                options="{! v.modifType }" value="NEW" type="radio"
+                onchange="{!c.onChangeTypeOfModif}" />
+        </fieldset>
+    </div>
+
+    <aura:if isTrue="{!v.isNewAbsence}">
+
+        <div class="form-legend2">
+            Nouvelle absence :
+        </div>
+
+        <form class="type_modif">
+            <lightning:layout verticalAlign="stretch">
+                <lightning:layoutitem flexibility="no-grow"
+                    class="ch_padding">
+                    <lightning:select
+                        label="{!$Label.c.LTNG016_DelegateToLabel}"
+                        value="{!v.selectedObjectName}">
+                        <option text="{!$Label.c.LTNG016_UserLabel}"
+                            value="User" />
+                        <option text="{!$Label.c.LTNG016_GroupLabel}"
+                            value="Group" />
+                    </lightning:select>
+                </lightning:layoutitem>
+                <lightning:layoutitem flexibility="auto"
+                    class="{!v.ClassError  + ' ch_padding'}">
+                    <c:LTNG004_CustomLookup aura:id="customLookup1"
+                        objectAPIName="{!v.selectedObjectName}"
+                        IconName="{!v.selectedIcon}"
+                        selectedRecord="{!v.selectedLookUpRecord}"
+                        label="{!v.lookupLabel}"
+                        soqlFilter="{! v.selectedObjectName == 'User' ? 'IsActive = true and Profile.UserLicense.Name = \'Salesforce\' and Country__c = \''+v.connectedUser.Country__c+'\'' : '' }" />
+                </lightning:layoutitem>
+            </lightning:layout>
+            <div>
+                <lightning:layout verticalAlign="stretch">
+                    <lightning:layoutitem flexibility="auto"
+                        class="ch_padding">
+
+                        <lightning:input type="date" aura:id="sendFormId"
+                            name="StartDate"
+                            label="{!$Label.c.LTNG016_StartDateLabel}"
+                            required="true"
+                            value="{!v.newAbsence.StartDate__c}" />
+
+                    </lightning:layoutitem>
+                    <lightning:layoutitem flexibility="auto"
+                        class="ch_padding">
+
+                        <lightning:input type="date" aura:id="sendFormId"
+                            name="EndDate"
+                            label="{!$Label.c.LTNG016_EndDateLabel}"
+                            required="true"
+                            value="{!v.newAbsence.EndDate__c}" />
+
+                    </lightning:layoutitem>
+                </lightning:layout>
+            </div>
+
+            <lightning:layout verticalAlign="stretch">
+                <lightning:layoutitem flexibility="auto"
+                    class="ch_padding">
+                    <lightning:textarea aura:id="Comment" name="Comment"
+                        label="{!$Label.c.LTNG016_CommentLabel}"
+                        class="tallTextArea"
+                        value="{!v.newAbsence.Comment__c}" />
+                </lightning:layoutitem>
+            </lightning:layout>
+
+            <div>
+                <lightning:button variant="brand"
+                    label="{!$Label.c.LTNG016_SaveLabel}"
+                    class="saveBUTT buttColor"
+                    onclick="{!c.onClickSubmitAction}" />
+            </div>
+        </form>
+    </aura:if>
+
+    <aura:if isTrue="{!v.isEditAbsence}">
+
+        <div style="font-weight:bold;">
+            <fieldset>
+                <!-- <legend style="font-size: medium;">&nbsp;&nbsp;
+                    <span> -->
+                <div class="form-legend2">
+                    {!$Label.c.LTNG016_AbsenceListPlannedOrInProgressLabel}
+                </div>
+                <!-- </span> :&nbsp;&nbsp;
+                </legend> -->
+                <div
+                    style="max-height: 90px;overflow-y:auto;padding-left: 10px;">
+                    <lightning:radiogroup variant="label-stacked"
+                        options="{! v.listAbsences }" type="radio"
+                        onchange="{!c.onChangeListAbsence}" />
+                </div>
+                <aura:if isTrue="{!empty(v.listAbsences)}">
+                    <div style="margin: auto;width: 60%;">
+                        <div
+                            class="slds-notify slds-notify_alert slds-theme_alert-texture slds-theme_warning"
+                            role="alert">
+                            <lightning:icon iconName="utility:warning"
+                                alternativeText="Attention" size="small">
+                            </lightning:icon>
+                            <h2>
+                                &nbsp;&nbsp;{!$Label.c.LTNG016_NoAbsenceFoundedLabel}</h2>
+                        </div>
+                    </div>
+                    <br />
+                </aura:if>
+            </fieldset>
+        </div>
+
+        <aura:if isTrue="{!v.showEditForm}">
+            <form class="type_modif">
+
+                <lightning:layout verticalAlign="stretch">
+                    <lightning:layoutitem flexibility="no-grow"
+                        class="ch_padding">
+                        <lightning:select
+                            label="{!$Label.c.LTNG016_DelegateToLabel}"
+                            value="{! v.editType }"
+                            onchange="{!c.clearPill}">
+                            <option text="{!$Label.c.LTNG016_UserLabel}"
+                                value="User" />
+                            <option text="{!$Label.c.LTNG016_GroupLabel}"
+                                value="Group" />
+                        </lightning:select>
+                    </lightning:layoutitem>
+
+                    <lightning:layoutitem flexibility="auto"
+                        class="{!v.ClassError + 'ch_padding'}">
+                        <aura:if isTrue="{!v.showPill}">
+                            <label class="slds-form-element__label"
+                                for="lookup-348">
+                                {! (v.editRecordAbsence.IsUser__c) ?
+                                $Label.c.LTNG016_UserLabel :
+                                $Label.c.LTNG016_GroupLabel }
+                            </label>
+                            <div class="slds-form-element__control">
+                                <div
+                                    class="slds-input-has-icon slds-input-has-icon--right">
+                                    <div aura:id="lookup-pill"
+                                        class="slds-pill-container">
+                                        <lightning:pill class="pillSize size100"
+                                            label="{!v.userOrGrpRecord.Name}"
+                                            name="{!v.userOrGrpRecord.Name}"
+                                            onremove="{! c.clearPill }">
+                                            <aura:set attribute="media">
+                                                <lightning:icon
+                                                    iconName="{! (v.editRecordAbsence.IsUser__c) ? 'standard:avatar' : 'standard:groups' }"
+                                                    size="x-small"
+                                                    alternativeText="{! (v.editRecordAbsence.IsUser__c) ? 'standard:avatar' : 'standard:groups' }" />
+                                            </aura:set>
+                                        </lightning:pill>
+                                    </div>
+                                </div>
+                            </div>
+                            <aura:set attribute="else">
+                                <c:LTNG004_CustomLookup aura:id="customLookup"
+                                    objectAPIName="{!v.editType}"
+                                    IconName="{!v.selectedIcon}"
+                                    selectedRecord="{!v.selectedLookUpRecord}"
+                                    label="{!v.lookupLabel}"
+                                    soqlFilter="{! v.editType == 'User' ? 'IsActive = true and Profile.UserLicense.Name = \'Salesforce\' and Country__c = \''+v.connectedUser.Country__c+'\'' : '' }" />
+                            </aura:set>
+                        </aura:if>
+                    </lightning:layoutitem>
+                </lightning:layout>
+
+                <lightning:layout verticalAlign="stretch">
+                    <lightning:layoutitem flexibility="auto"
+                        class="ch_padding">
+                        <lightning:input type="date" aura:id="sendFormId"
+                            name="StartDate"
+                            label="{!$Label.c.LTNG016_StartDateLabel}"
+                            required="true"
+                            value="{!v.editRecordAbsence.StartDate__c}" />
+                    </lightning:layoutitem>
+
+                    <lightning:layoutitem flexibility="auto"
+                        class="ch_padding">
+                        <lightning:input type="date" aura:id="sendFormId"
+                            name="EndDate"
+                            label="{!$Label.c.LTNG016_EndDateLabel}"
+                            required="true"
+                            value="{!v.editRecordAbsence.EndDate__c}" />
+                    </lightning:layoutitem>
+                </lightning:layout>
+
+                <lightning:layout verticalAlign="stretch">
+                    <lightning:layoutitem flexibility="auto"
+                        class="ch_padding">
+                        <lightning:textarea aura:id="Comment" name="Comment"
+                            label="{!$Label.c.LTNG016_CommentLabel}"
+                            value="{!v.editRecordAbsence.Comment__c}" />
+                    </lightning:layoutitem>
+                </lightning:layout>
+
+                <div>
+                    <lightning:button variant="brand"
+                        label="{!$Label.c.LTNG016_EditLabel}"
+                        class=" saveBUTT buttColor"
+                        onclick="{!c.onClickUpdateAction}" />
+                </div>
+            </form>
+        </aura:if>
+
+    </aura:if>
+
+    <aura:if isTrue="{!v.isDeleteAbsence}">
+
+        <div style="font-weight:bold;">
+            <fieldset>
+                <!-- <legend style="font-size: medium;">&nbsp;&nbsp;
+                <span> -->
+                <div class="form-legend2">
+                    {!$Label.c.LTNG016_AbsenceListPlannedLabel}
+                    :&nbsp;&nbsp;
+                </div>
+                <div
+                    style="max-height: 90px;overflow-y:auto;padding-left: 10px;">
+                    <lightning:radiogroup variant="label-stacked"
+                        options="{! v.listAbsencesPrevue }" type="radio"
+                        onchange="{!c.onChangeListAbsencePrevues}" />
+                </div>
+                <aura:if isTrue="{!empty(v.listAbsencesPrevue)}">
+                    <div style="margin: auto;width: 60%;">
+                        <div
+                            class="slds-notify slds-notify_alert slds-theme_alert-texture slds-theme_warning"
+                            role="alert">
+                            <lightning:icon iconName="utility:warning"
+                                alternativeText="Attention" size="small">
+                            </lightning:icon>
+                            <h2>
+                                &nbsp;&nbsp;{!$Label.c.LTNG016_NoAbsenceFoundedLabel}</h2>
+                        </div>
+                    </div>
+                    <br />
+                </aura:if>
+            </fieldset>
+
+            <aura:if isTrue="{!v.showDeleteForm}">
+
+                <form>
+                    <lightning:layout verticalAlign="stretch">
+                        <lightning:layoutitem flexibility="no-grow"
+                            padding="around-small">
+                            <lightning:select
+                                label="{!$Label.c.LTNG016_DelegateToLabel}"
+                                value="{! v.editType }"
+                                disabled="true">
+                                <option text="{!$Label.c.LTNG016_UserLabel}"
+                                    value="User" />
+                                <option text="{!$Label.c.LTNG016_GroupLabel}"
+                                    value="Group" />
+                            </lightning:select>
+                        </lightning:layoutitem>
+
+                        <lightning:layoutitem flexibility="auto"
+                            padding="around-small">
+                            <label class="slds-form-element__label"
+                                for="lookup-348">
+                                {! (v.editRecordAbsence.IsUser__c) ?
+                                $Label.c.LTNG016_UserLabel :
+                                $Label.c.LTNG016_GroupLabel }
+                            </label>
+                            <div class="slds-form-element__control">
+                                <div
+                                    class="slds-input-has-icon slds-input-has-icon--right">
+                                    <div aura:id="lookup-pill"
+                                        class="slds-pill-container">
+                                        <lightning:pill class="pillSize"
+                                            label="{!v.userOrGrpRecord.Name}"
+                                            name="{!v.userOrGrpRecord.Name}">
+                                            <aura:set attribute="media">
+                                                <lightning:icon
+                                                    iconName="{! (v.editRecordAbsence.IsUser__c) ? 'standard:avatar' : 'standard:groups' }"
+                                                    size="x-small"
+                                                    alternativeText="{! (v.editRecordAbsence.IsUser__c) ? 'standard:avatar' : 'standard:groups' }" />
+                                            </aura:set>
+                                        </lightning:pill>
+                                    </div>
+                                </div>
+                            </div>
+                        </lightning:layoutitem>
+                    </lightning:layout>
+
+                    <div style="display:flex;justify-content: space-around;">
+                        <div style="width: 48%;">
+                            <lightning:input type="date" name="StartDate"
+                                readonly="true"
+                                label="{!$Label.c.LTNG016_StartDateLabel}"
+                                required="true"
+                                value="{!v.editRecordAbsence.StartDate__c}" />
+                        </div>
+                        <div style="width: 48%;">
+                            <lightning:input type="date" name="EndDate"
+                                readonly="true"
+                                label="{!$Label.c.LTNG016_EndDateLabel}"
+                                required="true"
+                                value="{!v.editRecordAbsence.EndDate__c}" />
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 9px;margin-left: 14px;">
+                        <lightning:textarea name="Comment"
+                            label="{!$Label.c.LTNG016_CommentLabel}"
+                            readonly="true"
+                            value="{!v.editRecordAbsence.Comment__c}" />
+                    </div>
+
+                    <div style="margin: 5px;text-align: right;">
+                        <lightning:button variant="brand" class="buttColor"
+                            label="Supprimer"
+                            onclick="{!c.onClickDeleteAction}" />
+                    </div>
+                </form>
+            </aura:if>
+        </div>
+    </aura:if>
+
+    <aura:if isTrue="{!v.showConfirmModel}">
+        <!-- <section role="dialog" tabindex="-1"
+            aria-label="Meaningful description of the modal content"
+            aria-modal="true"
+            aria-describedby="modal-content-id-1"
+            class="slds-modal slds-fade-in-open"> -->
+            <!-- style="width: 50%;max-width: 100% ;transform: none" -->
+            <!-- <div class="modelClass">
+                <header class="slds-modal__header slds-modal__header_empty">
+                    <div style="margin-top:30px;">{!v.msgConfirmModel}</div>
+                    <aura:if isTrue="{!v.isWarning}">
+                        <div style="margin: auto;width: 90%;margin-top:12px;">
+                            <div
+                                class="slds-notify slds-notify_alert slds-theme_alert-texture slds-theme_warning"
+                                role="alert">
+                                <lightning:icon iconName="utility:warning"
+                                    alternativeText="Attention" size="small">
+                                </lightning:icon>
+                                <h2>
+                                    &nbsp;&nbsp;{!$Label.c.LTNG016_CantDeleteThisAbsenceWarning}</h2>
+                            </div>
+                        </div>
+                    </aura:if>
+                </header>
+                <footer class="slds-modal__footer">
+                    <button class="slds-button slds-button_neutral"
+                        onclick="{!c.nonAction}">{!$Label.c.LTNG016_NoLabel}</button>
+                    <button class="slds-button slds-button_brand"
+                        onclick="{!c.ouiAction}">{!$Label.c.LTNG016_YesLabel}</button>
+                </footer>
+            </div>
+        </section>  -->
+        <div class="slds-backdrop slds-backdrop_open"></div>
+
+        <div tabindex="-1" aria-labelledby="header43" class="slds-modal slds-fade-in-open">
+            <div class="slds-modal__container">
+                <div class="custom-modal-content">
+                    <div class="card">
+                        <p class="cookieHeading">{!v.msgConfirmModel}</p>
+                        <lightning:icon iconName="utility:warning"
+                                    alternativeText="Attention" size="small">
+                                </lightning:icon><p class="cookieDescription">{!$Label.c.LTNG016_CantDeleteThisAbsenceWarning}</p>
+                    
+                        <div class="buttonContainer">
+                            <lightning:button class="acceptButton"   onclick="{!c.ouiAction}" label="{!$Label.c.LTNG016_YesLabel}"/>
+                        <lightning:button class="declineButton"  onclick="{!c.nonAction}" label="{!$Label.c.LTNG016_NoLabel}"/>
+                        
+                        </div>
+                </div>        
+            </div>       
+        </div>
+    </div>
+    </aura:if>
+
+</aura:component>

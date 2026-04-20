@@ -1,0 +1,624 @@
+﻿<template>
+    <div class="bel-wrapper">
+        <template if:false={isLoaded}>
+            <div class="skeleton-container">
+                <div class="skeleton-header"></div>
+                <div style="height:20px;"></div>
+                <div class="skeleton-row"></div>
+                <div class="skeleton-row"></div>
+                <div class="skeleton-row"></div>
+                <div class="skeleton-row"></div>
+            </div>
+        </template>
+
+        <template if:true={isLoaded}>
+            <!-- ══ HEADER ══ -->
+            <header class="header">
+                <div class="header-inner">
+                    <div class="header-top">
+                        <div class="header-identity">
+                            <img src={logoUrl} alt="Royal Air Maroc" class="ram-logo-img" />
+                            <div class="header-context">
+                                <span class="header-context-kicker">Portail Fournisseurs</span>
+                                <span class="header-context-title">Dossier de soumission</span>
+                            </div>
+                        </div>
+                        <h1 class="ao-title">{aoName}</h1>
+                        <div class="header-chips">
+                            <span class="chip chip-gold">{aoCategory}</span>
+                            <span class="chip"><span class="icon-line icon-sm" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg></span> Clôture : {formattedDateLimite}</span>
+                            <span class="chip chip-warn"><span class="icon-line icon-sm" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></span> {remainingTime}</span>
+                        </div>
+                    </div>
+                    <div class="header-kpi">
+                        <div class="kpi-stat">
+                            <span class="kpi-val">{totalParamsCount}</span>
+                            <span class="kpi-lab">Paramètres</span>
+                        </div>
+                        <div class="kpi-divider"></div>
+                        <div class="kpi-stat">
+                            <span class="kpi-val">{globalProgress}%</span>
+                            <span class="kpi-lab">Complétion</span>
+                        </div>
+                        <div class="kpi-divider"></div>
+                        <div class="prog-wrap">
+                            <div class="prog-labels">
+                                <span>Avancement global</span>
+                                <strong>{globalProgressLabel}</strong>
+                            </div>
+                            <div class="prog-track">
+                                <div class="prog-fill" style={progressStyle}></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- ══ TABS NAV ══ -->
+            <nav class="tabs-nav" role="tablist">
+                <template for:each={sidebarCategories} for:item="cat">
+                    <button key={cat.name}
+                            role="tab"
+                            aria-selected={cat.isActive}
+                            class={cat.className}
+                            data-id={cat.name}
+                            onclick={handleFolderTabClick}>
+                        <template if:true={cat.isRecapTab}>
+                            <span class="tab-icon"><span class="icon-line icon-sm" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="16" rx="2"></rect><path d="M9 9h6M9 13h6"></path></svg></span></span>
+                        </template>
+                        <template if:true={cat.isMessagesTab}>
+                            <span class="tab-icon"><span class="icon-line icon-sm" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 6a3 3 0 013-3h9a3 3 0 013 3v6a3 3 0 01-3 3H9l-4 3v-3H6a3 3 0 01-3-3V6z"></path><path d="M11 8h7a3 3 0 013 3v5l-3-2h-2"></path></svg></span></span>
+                        </template>
+                        <template if:true={cat.isFaqTab}>
+                            <span class="tab-icon"><span class="icon-line icon-sm" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M9.5 9a2.5 2.5 0 114.3 1.7c-.7.7-1.3 1.1-1.3 2.3"></path><path d="M12 16h0.01"></path></svg></span></span>
+                        </template>
+                        <span>{cat.displayName}</span>
+                        <template if:true={cat.progressLabel}>
+                            <span class={cat.badgeClass}>{cat.progressLabel}</span>
+                        </template>
+                    </button>
+                </template>
+            </nav>
+
+            <!-- ══ MAIN ══ -->
+            <main class="main">
+
+                <!-- Bannière succès -->
+                <template if:true={isSubmitted}>
+                    <div class="success-banner">
+                        <div class="success-banner-inner">
+                            <span class="success-icon"><span class="icon-line icon-lg" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M8.5 12.5l2.5 2.5 4.5-5"></path></svg></span></span>
+                            <div class="success-text">
+                                <h2>Votre soumission a été envoyée avec succès</h2>
+                                <p>Le dossier est désormais verrouillé et en cours d'examen par nos équipes.</p>
+                            </div>
+                            <button class="btn btn-ghost-white" onclick={navigateToSubmissionDetail}>
+                                <span class="icon-line icon-sm" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.35-4.35"></path></svg></span> Consulter ma soumission
+                            </button>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- ══ RÉCAPITULATIF ══ -->
+                <template if:true={isRecapActive}>
+                    <div class="section-header">
+                        <div class="section-label">SECTION ACTIVE</div>
+                        <h2 class="section-title">Récapitulatif de l'offre</h2>
+                    </div>
+                    <div class="content-card standalone">
+                        <div class="card-head-ram">
+                            <div class="card-head-icon"><span class="icon-line icon-md" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="16" rx="2"></rect><path d="M9 4.5h6M9 9h6M9 13h6"></path></svg></span></div>
+                            <h3 class="card-head-title">Vue d'ensemble des dossiers</h3>
+                        </div>
+                        <table class="param-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:50px">#</th>
+                                    <th>Enveloppe</th>
+                                    <th>Paramètres d'information</th>
+                                    <th class="col-status">Statut</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template for:each={folderOverviewStats} for:item="sec">
+                                    <tr key={sec.folderName}>
+                                        <td style="color:var(--ink-light);font-size:.7rem;font-weight:600">{sec.folderNum}</td>
+                                        <td><span class="param-name">{sec.folderName}</span></td>
+                                        <td>
+                                            <template for:each={sec.messages} for:item="msg">
+                                                <p key={msg} class="aide-text">• {msg}</p>
+                                            </template>
+                                        </td>
+                                        <td class="col-status">
+                                            <span class={sec.statusClass}>{sec.statusLabel}</span>
+                                        </td>
+                                    </tr>
+                                </template>
+                                <template if:true={totalFinancialPrice}>
+                                    <tr class="total-financial-row">
+                                        <td colspan="2"></td>
+                                        <td class="total-financial-label">Prix total de l'offre</td>
+                                        <td class="total-financial-val">{formattedTotalPrice}</td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+                </template>
+
+                <!-- ══ DOSSIERS ACTIFS — main-grid layout ══ -->
+                <template if:true={isActiveFolderView}>
+                    <div class="main-grid">
+
+                        <!-- ── LEFT: CONTENT ── -->
+                        <div class="content-area">
+                            <div class="section-header">
+                                <div class="section-label">SECTION ACTIVE</div>
+                                <h2 class="section-title">{activeFolder}</h2>
+                            </div>
+
+                            <template for:each={currentFolderSections} for:item="sect">
+                                <div key={sect.sectionId} class="section-block">
+
+                                    <template if:true={sect.isNamedSection}>
+                                        <div class="named-section">
+                                            <span class="ns-num">{sect.sectionNum}</span>
+                                            <span class="ns-name">{sect.sectionName}</span>
+                                            <span class="ns-prog">{sect.doneCount}/{sect.totalCount}</span>
+                                        </div>
+                                    </template>
+
+                                    <div class="content-card">
+                                        <table class="param-table">
+                                            <thead>
+                                                <tr>
+                                                    <th class="col-param">Paramètre</th>
+                                                    <th class="col-resp">Votre Réponse</th>
+                                                    <th class="col-status">Statut</th>
+                                                    <th class="col-action">Détails</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <template for:each={sect.enrichedParams} for:item="doc">
+                                                    <!-- MAIN ROW -->
+                                                    <tr key={doc.name} class={doc.rowClass}>
+                                                        <td class="col-param" data-label="Paramètre">
+                                                            <span class="param-num">{doc.displayOrder}.</span>
+                                                            <span class="param-name">{doc.name}</span>
+                                                        </td>
+
+                                                        <!-- RÉPONSE -->
+                                                        <td class="col-resp" data-label="Votre réponse">
+
+                                                            <!-- FICHIER -->
+                                                            <template if:true={doc.isFile}>
+                                                                <template if:true={doc.isUploading}>
+                                                                    <div class="upload-spinner">
+                                                                        <span class="spinner-icon icon-line icon-sm icon-spin" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" opacity="0.3"></circle><path d="M21 12a9 9 0 00-9-9"></path></svg></span>
+                                                                        <span>Chargement en cours…</span>
+                                                                    </div>
+                                                                </template>
+                                                                <template if:false={doc.isUploading}>
+                                                                    <template if:true={doc.showSuccessBadge}>
+                                                                        <div class="file-done">
+                                                                            <span class="icon-line icon-sm" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"></path><path d="M14 3v5h5"></path></svg></span>
+                                                                            <span class="file-name">{doc.fileName}</span>
+                                                                            <template if:false={isSubmitted}>
+                                                                                <button class="remove-btn" data-name={doc.name} onclick={handleRemoveFile}>×</button>
+                                                                            </template>
+                                                                        </div>
+                                                                    </template>
+                                                                    <template if:false={doc.showSuccessBadge}>
+                                                                        <template if:false={isSubmitted}>
+                                                                            <label class="drop-zone">
+                                                                                <input type="file" accept={doc.fileType} data-name={doc.name} onchange={handleCustomFileUpload} style="display:none"/>
+                                                                                <span class="icon-line icon-sm" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 11.5l-8.8 8.8a5 5 0 01-7.1-7.1l9.2-9.2a3.5 3.5 0 015 5l-9 9a2 2 0 11-2.8-2.8l8-8"></path></svg></span>
+                                                                                Charger le fichier ({doc.fileType})
+                                                                            </label>
+                                                                        </template>
+                                                                        <template if:true={isSubmitted}>
+                                                                            <span class="aide-text" style="color:var(--ink-light)">Aucun fichier</span>
+                                                                        </template>
+                                                                    </template>
+                                                                </template>
+                                                            </template>
+
+                                                            <!-- STRING AVEC SOUS-CHAMPS -->
+                                                            <template if:true={doc.isString}>
+                                                                <template if:true={doc.hasSubFields}>
+                                                                    <div class="sf-card">
+                                                                        <div class="sf-header">
+                                                                            <span>{doc.name}</span>
+                                                                            <span>{doc.subFieldCount} champs</span>
+                                                                        </div>
+                                                                        <div class="sf-grid">
+                                                                            <template for:each={doc.enrichedSubFields} for:item="sf">
+                                                                                <template if:true={sf.isBoolean}>
+                                                                                    <div key={sf.sfKey} class="sf-cell sf-cell-full sf-cell-boolean">
+                                                                                        <label class="sf-cell-label"><span>{sf.label}</span></label>
+                                                                                        <label class="toggle" style="margin-left:auto">
+                                                                                            <input type="checkbox"
+                                                                                                   checked={sf.currentValue}
+                                                                                                   disabled={isSubmitted}
+                                                                                                   data-name={doc.name}
+                                                                                                   data-sfid={sf.id}
+                                                                                                   onchange={handleSubFieldInput} />
+                                                                                            <span class="toggle-track"></span>
+                                                                                        </label>
+                                                                                    </div>
+                                                                                </template>
+                                                                                <template if:true={sf.isDate}>
+                                                                                    <div key={sf.sfKey} class="sf-cell sf-cell-full">
+                                                                                        <label class="sf-cell-label"><span>{sf.label}</span></label>
+                                                                                        <input type="date" class="sf-input"
+                                                                                               value={sf.currentValue}
+                                                                                               disabled={isSubmitted}
+                                                                                               data-name={doc.name}
+                                                                                               data-sfid={sf.id}
+                                                                                               data-sftype={sf.fieldType}
+                                                                                               oninput={handleSubFieldInput} />
+                                                                                    </div>
+                                                                                </template>
+                                                                                <template if:true={sf.isCurrency}>
+                                                                                    <div key={sf.sfKey} class="sf-cell">
+                                                                                        <label class="sf-cell-label"><span>{sf.label}</span></label>
+                                                                                        <div class="sf-affixed">
+                                                                                            <span class="sf-affix">MAD</span>
+                                                                                            <input type="text" class="sf-affixed-input"
+                                                                                                   value={sf.currentValue}
+                                                                                                   placeholder="0.00"
+                                                                                                   disabled={isSubmitted}
+                                                                                                   data-name={doc.name}
+                                                                                                   data-sfid={sf.id}
+                                                                                                   data-sftype={sf.fieldType}
+                                                                                                   oninput={handleSubFieldInput} />
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </template>
+                                                                                <template if:true={sf.isPercent}>
+                                                                                    <div key={sf.sfKey} class="sf-cell">
+                                                                                        <label class="sf-cell-label"><span>{sf.label}</span></label>
+                                                                                        <div class="sf-affixed">
+                                                                                            <input type="text" class="sf-affixed-input"
+                                                                                                   value={sf.currentValue}
+                                                                                                   placeholder="0"
+                                                                                                   disabled={isSubmitted}
+                                                                                                   data-name={doc.name}
+                                                                                                   data-sfid={sf.id}
+                                                                                                   data-sftype={sf.fieldType}
+                                                                                                   oninput={handleSubFieldInput} />
+                                                                                            <span class="sf-affix" style="border-left:1px solid var(--slate);border-right:none">%</span>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </template>
+                                                                                <template if:true={sf.isTextInput}>
+                                                                                    <div key={sf.sfKey} class="sf-cell">
+                                                                                        <label class="sf-cell-label"><span>{sf.label}</span></label>
+                                                                                        <input type="text" class="sf-input"
+                                                                                               value={sf.currentValue}
+                                                                                               placeholder={sf.placeholder}
+                                                                                               disabled={isSubmitted}
+                                                                                               data-name={doc.name}
+                                                                                               data-sfid={sf.id}
+                                                                                               data-sftype={sf.fieldType}
+                                                                                               oninput={handleSubFieldInput} />
+                                                                                    </div>
+                                                                                </template>
+                                                                            </template>
+                                                                        </div>
+                                                                    </div>
+                                                                </template>
+                                                                <template if:false={doc.hasSubFields}>
+                                                                    <input type="text" class="text-input"
+                                                                           disabled={isSubmitted}
+                                                                           value={doc.currentValue}
+                                                                           data-name={doc.name}
+                                                                           oninput={handleInputChange}
+                                                                           placeholder="Saisissez votre réponse..." />
+                                                                </template>
+                                                            </template>
+
+                                                            <!-- CHECKBOX -->
+                                                            <template if:true={doc.isCheckbox}>
+                                                                <label class="toggle-wrap">
+                                                                    <span class="toggle">
+                                                                        <input type="checkbox"
+                                                                               disabled={isSubmitted}
+                                                                               checked={doc.currentValue}
+                                                                               data-name={doc.name}
+                                                                               onchange={handleInputChange} />
+                                                                        <span class="toggle-track"></span>
+                                                                    </span>
+                                                                    <span class="toggle-label-text">Valider cet élément</span>
+                                                                </label>
+                                                            </template>
+
+                                                        </td>
+
+                                                        <!-- STATUT -->
+                                                        <td class="col-status" data-label="Statut">
+                                                            <template if:true={doc.statusLabel}>
+                                                                <span class={doc.statusClass}>{doc.statusLabel}</span>
+                                                            </template>
+                                                        </td>
+
+                                                        <!-- BOUTON DÉTAILS -->
+                                                        <td class="col-action" data-label="Détails">
+                                                            <button class={doc.expandBtnClass}
+                                                                    data-name={doc.name}
+                                                                    onclick={handleToggleDetail}>
+                                                                <span>Détails</span>
+                                                                <span class={doc.expandIconClass}>▾</span>
+                                                            </button>
+                                                        </td>
+                                                    </tr>
+
+                                                    <!-- DETAIL ROW (expandable) -->
+                                                    <template if:true={doc.isDetailOpen}>
+                                                        <tr key={doc.detailRowKey} class="detail-row">
+                                                            <td colspan="4">
+                                                                <div class="detail-inner">
+                                                                    <template if:true={doc.hasAideOrTemplate}>
+                                                                        <div class="detail-group">
+                                                                            <template if:true={doc.helpText}>
+                                                                                <div class="detail-label"><span class="icon-line icon-xs" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20h4l10-10-4-4L4 16v4z"></path><path d="M13 7l4 4"></path></svg></span> Aide</div>
+                                                                                <div class="detail-content">{doc.helpText}</div>
+                                                                            </template>
+                                                                            <template if:true={doc.hasTemplate}>
+                                                                                <div class="detail-label" style="margin-top:.5rem"><span class="icon-line icon-xs" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v12"></path><path d="M8 11l4 4 4-4"></path><path d="M4 20h16"></path></svg></span> Modèle</div>
+                                                                                <a href="javascript:void(0);"
+                                                                                   class="template-pill"
+                                                                                   data-url={doc.templateUrl}
+                                                                                   data-id={doc.templateId}
+                                                                                   onclick={handlePreviewTemplate}>
+                                                                                    <span class="icon-line icon-xs" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v12"></path><path d="M8 11l4 4 4-4"></path><path d="M4 20h16"></path></svg></span> {doc.templateName}
+                                                                                </a>
+                                                                            </template>
+                                                                        </div>
+                                                                    </template>
+                                                                    <div class="detail-group">
+                                                                        <div class="detail-label"><span class="icon-line icon-xs" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v10H8l-4 4V5z"></path></svg></span> Commentaire</div>
+                                                                        <textarea class="comment-area"
+                                                                                  placeholder="Ajouter un commentaire..."
+                                                                                  disabled={isSubmitted}
+                                                                                  maxlength="2000"
+                                                                                  data-name={doc.name}
+                                                                                  oninput={handleCommentChange}>{doc.comment}</textarea>
+                                                                        <span class="char-count">{doc.commentLength}/2000</span>
+                                                                    </div>
+                                                                </div>
+                                                            </td>
+                                                        </tr>
+                                                    </template>
+
+                                                </template>
+
+                                                <!-- TOTAL FINANCIER -->
+                                                <template if:true={isFinancialFolder}>
+                                                    <tr class="total-financial-row">
+                                                        <td colspan="3" class="total-financial-label">Total de la section</td>
+                                                        <td class="total-financial-val">{formattedTotalPrice}</td>
+                                                    </tr>
+                                                </template>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </template>
+                        </div><!-- /content-area -->
+
+                        <!-- ── RIGHT: SIDE PANEL ── -->
+                        <aside class="side-panel">
+
+                            <!-- Progression -->
+                            <div class="panel-card">
+                                <div class="panel-card-head">
+                                    <span class="panel-icon"><span class="icon-line icon-md" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20h16"></path><path d="M7 16v-5"></path><path d="M12 16V8"></path><path d="M17 16v-9"></path></svg></span></span>
+                                    <h3>Progression</h3>
+                                </div>
+                                <div class="panel-body">
+                                    <div class="folder-progress-list">
+                                        <template for:each={folderProgressItems} for:item="fp">
+                                            <div key={fp.folderName} class="fp-item">
+                                                <div class="fp-label">
+                                                    <span class="fp-name">{fp.displayName}</span>
+                                                    <span class={fp.pctClass}>{fp.pct}%</span>
+                                                </div>
+                                                <div class="fp-track">
+                                                    <div class={fp.fillClass} style={fp.fillStyle}></div>
+                                                </div>
+                                            </div>
+                                        </template>
+                                    </div>
+                                    <template if:true={totalFinancialPrice}>
+                                        <div class="total-row">
+                                            <span class="total-label"><span class="icon-line icon-sm" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v8M9.5 10.5c0-1.1 1.1-2 2.5-2s2.5.9 2.5 2-1.1 2-2.5 2-2.5.9-2.5 2 1.1 2 2.5 2 2.5-.9 2.5-2"></path></svg></span> Total offre estimé</span>
+                                            <span class="total-val">{formattedTotalPrice}</span>
+                                        </div>
+                                    </template>
+                                    <template if:false={totalFinancialPrice}>
+                                        <div class="total-row">
+                                            <span class="total-label"><span class="icon-line icon-sm" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v8M9.5 10.5c0-1.1 1.1-2 2.5-2s2.5.9 2.5 2-1.1 2-2.5 2-2.5.9-2.5 2 1.1 2 2.5 2 2.5-.9 2.5-2"></path></svg></span> Total offre estimé</span>
+                                            <span class="total-val">— MAD</span>
+                                        </div>
+                                    </template>
+                                </div>
+                            </div>
+
+                            <!-- Conseils -->
+                            <div class="guide-card">
+                                <h4><span class="icon-line icon-sm" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a7 7 0 00-4 12c1 1 1.7 2.2 1.9 3.5h4.2c.2-1.3.9-2.5 1.9-3.5A7 7 0 0012 3z"></path></svg></span> Conseils</h4>
+                                <p>Complétez chaque paramètre, puis cliquez sur <strong>Détails</strong> pour ajouter un commentaire ou télécharger un modèle. Enregistrez votre brouillon régulièrement.</p>
+                            </div>
+
+                            <!-- À compléter -->
+                            <template if:true={hasMissingItems}>
+                                <div class="panel-card">
+                                    <div class="panel-card-head panel-card-head-danger">
+                                        <span class="panel-icon"><span class="icon-line icon-md" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l9 16H3l9-16z"></path><path d="M12 9v4M12 16h0.01"></path></svg></span></span>
+                                        <h3>À compléter</h3>
+                                    </div>
+                                    <div class="panel-body panel-missing-list">
+                                        <template for:each={missingItems} for:item="item">
+                                            <div key={item.label} class="missing-row">
+                                                <span class={item.dotClass}>●</span>
+                                                <span>{item.label}</span>
+                                            </div>
+                                        </template>
+                                    </div>
+                                </div>
+                            </template>
+
+                        </aside>
+
+                    </div><!-- /main-grid -->
+                </template>
+
+                <!-- ══ MESSAGERIE ══ -->
+                <template if:true={isMessagingActive}>
+                    <div class="section-header">
+                        <div class="section-label">COMMUNICATION</div>
+                        <h2 class="section-title">Messagerie</h2>
+                    </div>
+                    <div class="messaging-layout">
+                        <div class="msg-info-col">
+                            <h3 class="msg-heading">Contactez<br/><span class="msg-heading-accent">l'acheteur</span></h3>
+                            <p class="msg-subtext">Vous avez une question ou un besoin de clarification concernant cet appel d'offres ? Rédigez votre message ci-contre.</p>
+                            <div class="msg-info-list">
+                                <div class="msg-info-row"><span class="msg-info-icon"><span class="icon-line icon-sm" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="16" rx="2"></rect><path d="M9 9h6M9 13h6"></path></svg></span></span><span>Votre message sera joint au dossier soumis</span></div>
+                                <div class="msg-info-row"><span class="msg-info-icon"><span class="icon-line icon-sm" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 018 0v3"></path></svg></span></span><span>Ce message est confidentiel et réservé à l'acheteur</span></div>
+                                <div class="msg-info-row"><span class="msg-info-icon"><span class="icon-line icon-sm" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></span></span><span>Disponible jusqu'à la clôture : {formattedDateLimite}</span></div>
+                            </div>
+                        </div>
+                        <div class="msg-form-col">
+                            <div class="content-card standalone">
+                                <div class="card-head-ram">
+                                    <div class="card-head-icon"><span class="icon-line icon-md" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg></span></div>
+                                    <div>
+                                        <h3 class="card-head-title">Votre message</h3>
+                                        <p class="card-head-sub">Une question ? Contactez l'acheteur directement.</p>
+                                    </div>
+                                </div>
+                                <div style="padding:1.25rem 1.5rem">
+                                    <textarea class="msg-textarea"
+                                              placeholder="Écrivez votre message ici..."
+                                              disabled={isSubmitted}
+                                              oninput={handleMsgInputChange}>{newMessageText}</textarea>
+                                    <div class="msg-hint">
+                                        <span class="icon-line icon-sm" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a7 7 0 00-4 12c1 1 1.7 2.2 1.9 3.5h4.2c.2-1.3.9-2.5 1.9-3.5A7 7 0 0012 3z"></path></svg></span>
+                                        <p>Ce message sera transmis aux acheteurs lors de la soumission finale.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- ══ FAQ ══ -->
+                <template if:true={isFAQActive}>
+                    <div class="section-header">
+                        <div class="section-label">AIDE</div>
+                        <h2 class="section-title">Questions Fréquentes</h2>
+                    </div>
+                    <div class="faq-layout">
+                        <div class="faq-sidebar">
+                            <p class="faq-sub">Tout ce que vous devez savoir sur la soumission de votre dossier.</p>
+                            <div class="faq-cats">
+                                <template for:each={faqCategories} for:item="cat">
+                                    <button key={cat.id} class={cat.btnClass} data-id={cat.id} onclick={handleFaqCategoryClick}>
+                                        {cat.label}
+                                    </button>
+                                </template>
+                            </div>
+                            <div class="faq-contact-box">
+                                <h4>Vous ne trouvez pas votre réponse ?</h4>
+                                <p>Contactez directement l'acheteur via la messagerie.</p>
+                                <button class="btn btn-primary" onclick={goToMessages}><span class="icon-line icon-sm" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v10H8l-4 4V5z"></path></svg></span> Envoyer un message</button>
+                            </div>
+                        </div>
+                        <div class="faq-list">
+                            <template for:each={filteredFaqData} for:item="faq">
+                                <div key={faq.id} class={faq.itemClass}>
+                                    <button class="faq-question-btn" data-id={faq.id} onclick={handleFaqToggle}>
+                                        <span>{faq.question}</span>
+                                        <span class="faq-toggle-icon">{faq.icon}</span>
+                                    </button>
+                                    <template if:true={faq.isOpen}>
+                                        <div class="faq-answer">
+                                            <p>{faq.answer}</p>
+                                        </div>
+                                    </template>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+
+            </main>
+
+            <!-- ══ MODALE CONFIRMATION ══ -->
+            <template if:true={showSubmitModal}>
+                <div class="modal-overlay" onclick={handleModalOverlayClick}>
+                    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+                        <div class="modal-band"></div>
+                        <div class="modal-head">
+                            <div class="modal-icon-wrap"><span class="icon-line icon-lg" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M22 2L11 13"></path><path d="M22 2l-7 20-4-9-9-4 20-7z"></path></svg></span></div>
+                            <h2 id="modal-title" class="modal-title">Soumettre définitivement ?</h2>
+                        </div>
+                        <div class="modal-body">
+                            <p class="modal-desc">Cette action est <strong>irréversible</strong>. Votre dossier sera verrouillé et transmis à l'équipe achats de Royal Air Maroc.</p>
+                            <div class="modal-summary">
+                                <div class="ms-row"><span><span class="icon-line icon-sm" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"></path></svg></span> Sections complétées</span><strong>{completedFoldersCount}/{totalFoldersCount}</strong></div>
+                                <div class="ms-row"><span><span class="icon-line icon-sm" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"></path><path d="M14 3v5h5"></path></svg></span> Paramètres remplis</span><strong>{globalProgress}%</strong></div>
+                                <template if:true={totalFinancialPrice}>
+                                    <div class="ms-row ms-row-gold"><span><span class="icon-line icon-sm" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v8M9.5 10.5c0-1.1 1.1-2 2.5-2s2.5.9 2.5 2-1.1 2-2.5 2-2.5.9-2.5 2 1.1 2 2.5 2 2.5-.9 2.5-2"></path></svg></span> Montant total</span><strong>{formattedTotalPrice}</strong></div>
+                                </template>
+                            </div>
+                        </div>
+                        <div class="modal-foot">
+                            <button class="btn btn-ghost" onclick={handleCancelSubmit}>Annuler</button>
+                            <button class="btn btn-gold" onclick={handleConfirmSubmit}><span class="icon-line icon-sm" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M8.5 12.5l2.5 2.5 4.5-5"></path></svg></span> Confirmer la soumission</button>
+                        </div>
+                    </div>
+                </div>
+            </template>
+
+            <!-- ══ FOOTER ══ -->
+            <footer class="footer">
+                <div class="footer-inner">
+                    <div class="footer-left">
+                        <template if:true={lastSavedTime}>
+                            <span class={lastSaveClass}>Sauvegardé : {lastSavedTime}</span>
+                        </template>
+                    </div>
+                    <div class="footer-nav">
+                        <template if:true={navigationInfo.prev}>
+                            <button class="btn btn-nav" data-id={navigationInfo.prev.name} onclick={handleGoToFolder}>
+                                ← {navigationInfo.prev.displayName}
+                            </button>
+                        </template>
+                        <template if:true={navigationInfo.next}>
+                            <button class="btn btn-nav" data-id={navigationInfo.next.name} onclick={handleGoToFolder}>
+                                {navigationInfo.next.displayName} →
+                            </button>
+                        </template>
+                    </div>
+                    <div class="footer-right">
+                        <template if:false={isSubmitted}>
+                            <button class="btn btn-ghost" onclick={handleSaveDraft}>Enregistrer brouillon</button>
+                            <button class="btn btn-primary"
+                                    onclick={handleSubmit}
+                                    disabled={isSubmitDisabled}
+                                    title={submitButtonTooltip}>
+                                <span class="icon-line icon-sm" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M22 2L11 13"></path><path d="M22 2l-7 20-4-9-9-4 20-7z"></path></svg></span> {submitButtonLabel}
+                            </button>
+                        </template>
+                        <template if:true={isSubmitted}>
+                            <button class="btn btn-primary" onclick={navigateToSubmissionDetail}>Consulter le détail du dossier</button>
+                        </template>
+                    </div>
+                </div>
+            </footer>
+        </template>
+    </div>
+</template>

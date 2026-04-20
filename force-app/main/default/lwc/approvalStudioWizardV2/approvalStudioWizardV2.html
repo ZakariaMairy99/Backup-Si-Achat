@@ -1,0 +1,208 @@
+<template>
+    <lightning-card title="Approval Studio Wizard V2" icon-name="custom:custom63">
+        <div class="slds-p-around_medium">
+            <lightning-progress-indicator current-step={currentStep} type="path" variant="base">
+                <lightning-progress-step label="Configuration Objet" value="1"></lightning-progress-step>
+                <lightning-progress-step label="Séquencement des Rôles" value="2"></lightning-progress-step>
+                <lightning-progress-step label="Matrice des Règles" value="3"></lightning-progress-step>
+            </lightning-progress-indicator>
+
+            <template if:true={isStep1}>
+                <div class="slds-grid slds-wrap slds-gutters slds-m-top_medium">
+                    <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-2">
+                        <lightning-combobox
+                            name="selectedObject"
+                            label="Object SObject API Name"
+                            value={selectedObject}
+                            options={objectOptions}
+                            onchange={handleObjectChange}
+                            required
+                        ></lightning-combobox>
+                    </div>
+                    <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-2">
+                        <lightning-combobox
+                            name="selectedRecordType"
+                            label="Record Type"
+                            value={selectedRecordType}
+                            options={recordTypeOptions}
+                            onchange={handleInputChange}
+                        ></lightning-combobox>
+                    </div>
+                    <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-2">
+                        <lightning-combobox
+                            name="selectedAmountField"
+                            label="Amount Field API"
+                            value={selectedAmountField}
+                            options={fieldOptions}
+                            onchange={handleInputChange}
+                            required
+                        ></lightning-combobox>
+                    </div>
+                    <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-2">
+                        <lightning-combobox
+                            name="selectedCountryField"
+                            label="Country Field API"
+                            value={selectedCountryField}
+                            options={fieldOptions}
+                            onchange={handleInputChange}
+                        ></lightning-combobox>
+                    </div>
+                    <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-2">
+                        <lightning-combobox
+                            name="selectedCostCenterField"
+                            label="Cost Center Field API"
+                            value={selectedCostCenterField}
+                            options={fieldOptions}
+                            onchange={handleInputChange}
+                        ></lightning-combobox>
+                    </div>
+                    <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-2">
+                        <lightning-input
+                            name="countryCode"
+                            label="Country Code"
+                            value={countryCode}
+                            onchange={handleInputChange}
+                        ></lightning-input>
+                    </div>
+                    <div class="slds-col slds-size_1-of-1">
+                        <lightning-input
+                            type="toggle"
+                            name="hasChildLines"
+                            label="Has Child Lines"
+                            checked={hasChildLines}
+                            onchange={handleToggleChange}
+                        ></lightning-input>
+                    </div>
+                    <template if:true={hasChildLines}>
+                        <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-2">
+                            <lightning-input
+                                name="childLineObjectApi"
+                                label="Child Line Object API"
+                                value={childLineObjectApi}
+                                onchange={handleInputChange}
+                            ></lightning-input>
+                        </div>
+                        <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-2">
+                            <lightning-input
+                                name="childLookupToParent"
+                                label="Child Lookup To Parent"
+                                value={childLookupToParent}
+                                onchange={handleInputChange}
+                            ></lightning-input>
+                        </div>
+                        <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-2">
+                            <lightning-input
+                                name="childCostCenterField"
+                                label="Child Cost Center Field"
+                                value={childCostCenterField}
+                                onchange={handleInputChange}
+                            ></lightning-input>
+                        </div>
+                        <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-2">
+                            <lightning-input
+                                name="childFamilyCodeField"
+                                label="Child Family Code Field"
+                                value={childFamilyCodeField}
+                                onchange={handleInputChange}
+                            ></lightning-input>
+                        </div>
+                    </template>
+                </div>
+            </template>
+
+            <template if:true={isStep2}>
+                <div class="slds-m-top_medium">
+                    <div class="slds-m-bottom_small">
+                        <lightning-button label="Ajouter un rôle" icon-name="utility:add" onclick={addSequenceRow}></lightning-button>
+                    </div>
+                    <template for:each={sequenceRows} for:item="row" for:index="index">
+                        <div key={row.key} class="slds-grid slds-wrap slds-gutters slds-m-bottom_small row-box">
+                            <div class="slds-col slds-size_1-of-1 slds-large-size_5-of-12">
+                                <lightning-input
+                                    data-index={index}
+                                    data-field="roleName"
+                                    label="Role Name"
+                                    value={row.roleName}
+                                    onchange={handleSequenceChange}
+                                ></lightning-input>
+                            </div>
+                            <div class="slds-col slds-size_1-of-1 slds-large-size_5-of-12">
+                                <lightning-input
+                                    type="number"
+                                    data-index={index}
+                                    data-field="order"
+                                    label="Order"
+                                    value={row.order}
+                                    onchange={handleSequenceChange}
+                                ></lightning-input>
+                            </div>
+                            <div class="slds-col slds-size_1-of-1 slds-large-size_2-of-12 remove-col">
+                                <lightning-button-icon
+                                    icon-name="utility:delete"
+                                    alternative-text="Supprimer"
+                                    title="Supprimer"
+                                    data-index={index}
+                                    onclick={removeSequenceRow}
+                                ></lightning-button-icon>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </template>
+
+            <template if:true={isStep3}>
+                <div class="slds-m-top_medium">
+                    <div class="slds-m-bottom_small">
+                        <lightning-button label="Ajouter une règle" icon-name="utility:add" onclick={addRuleRow}></lightning-button>
+                    </div>
+                    <template for:each={matrixRules} for:item="rule" for:index="index">
+                        <div key={rule.key} class="rule-box slds-m-bottom_medium slds-p-around_small">
+                            <div class="slds-grid slds-wrap slds-gutters">
+                                <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-3">
+                                    <lightning-input data-index={index} data-field="roleName" label="Rôle" value={rule.roleName} onchange={handleRuleChange}></lightning-input>
+                                </div>
+                                <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-3">
+                                    <lightning-input type="number" data-index={index} data-field="minAmount" label="Min Amount" value={rule.minAmount} onchange={handleRuleChange}></lightning-input>
+                                </div>
+                                <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-3">
+                                    <lightning-input type="number" data-index={index} data-field="maxAmount" label="Max Amount" value={rule.maxAmount} onchange={handleRuleChange}></lightning-input>
+                                </div>
+                                <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-3">
+                                    <lightning-input data-index={index} data-field="costCenterCode" label="Cost Center Code" value={rule.costCenterCode} onchange={handleRuleChange}></lightning-input>
+                                </div>
+                                <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-3">
+                                    <lightning-input data-index={index} data-field="approvalUserId" label="Target User Id" value={rule.approvalUserId} onchange={handleRuleChange}></lightning-input>
+                                </div>
+                                <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-3">
+                                    <lightning-input data-index={index} data-field="groupDeveloperName" label="Target Group DeveloperName" value={rule.groupDeveloperName} onchange={handleRuleChange}></lightning-input>
+                                </div>
+                                <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-3">
+                                    <lightning-input data-index={index} data-field="delegatedUserId" label="Delegated User Id" value={rule.delegatedUserId} onchange={handleRuleChange}></lightning-input>
+                                </div>
+                                <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-3">
+                                    <lightning-input data-index={index} data-field="delegatedGroupDeveloperName" label="Delegated Group DeveloperName" value={rule.delegatedGroupDeveloperName} onchange={handleRuleChange}></lightning-input>
+                                </div>
+                                <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-3">
+                                    <lightning-input type="checkbox" data-index={index} data-field="isObservator" label="Observateur" checked={rule.isObservator} onchange={handleRuleCheckboxChange}></lightning-input>
+                                </div>
+                                <div class="slds-col slds-size_1-of-1 remove-col">
+                                    <lightning-button-icon icon-name="utility:delete" alternative-text="Supprimer" title="Supprimer" data-index={index} onclick={removeRuleRow}></lightning-button-icon>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </template>
+        </div>
+
+        <div slot="footer" class="slds-grid slds-grid_align-spread">
+            <lightning-button label="Précédent" onclick={handlePrevious} disabled={isFirstStep}></lightning-button>
+            <lightning-button
+                label={nextButtonLabel}
+                variant="brand"
+                onclick={handleNextOrSave}
+                disabled={isLoading}
+            ></lightning-button>
+        </div>
+    </lightning-card>
+</template>

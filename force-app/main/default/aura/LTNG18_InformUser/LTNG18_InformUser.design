@@ -1,0 +1,7 @@
+<design:component>
+    <design:attribute name="firstField" description="API Name du Premier champ à comparer"/>
+    <design:attribute name="operator"  datasource="Equal,Not equal,Less than,Greater than,Less than or equal,Greater than or equal" />
+    <design:attribute name="secondField" description="API Name du deuxieme champ à comparer"/>
+    <design:attribute name="type"  datasource="success,warning,error" />
+    <design:attribute name="message" description="Le message à afficher" />
+</design:component>

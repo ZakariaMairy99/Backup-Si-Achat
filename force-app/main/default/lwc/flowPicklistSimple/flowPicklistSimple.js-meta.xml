@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>56.0</apiVersion>
+    <isExposed>true</isExposed>
+    <masterLabel>Flow Picklist Simple</masterLabel>
+    <description>Picklist component for Flows without checkbox and with optional "--Aucune--" choice.</description>
+    <targets>
+        <target>lightning__FlowScreen</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightning__FlowScreen">
+            <property name="label" type="String" required="false" />
+            <property name="name" type="String" required="false" />
+            <property name="placeholder" type="String" required="false" />
+            <property name="isRequired" type="Boolean" required="false" />
+            <property name="allowNone" type="Boolean" required="false" />
+            <property name="noneLabel" type="String" required="false" />
+            <property name="choices" type="String" required="false" />
+            <property name="value" type="String" role="outputOnly" />
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>

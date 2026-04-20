@@ -1,0 +1,18 @@
+<aura:component controller="AddInvoicesController" implements="flexipage:availableForRecordHome,force:hasRecordId,force:lightningQuickActionWithoutHeader" access="global" >
+    
+    <!-- START attributes -->
+    <aura:attribute name="recordId" type="String"/>
+    <!-- END attributes -->
+    
+    <!-- START handlers -->
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}" />
+    <!-- END handlers -->
+    
+    <!-- START View -->
+    <div class="slds-align_absolute-center">
+        <lightning:dynamicIcon type="eq" option="play" alternativeText="Recording in progress"/>
+    </div>
+    
+    <!-- END View -->
+    
+</aura:component>

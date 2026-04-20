@@ -1,0 +1,13 @@
+.THIS .header {
+  display: inline-block;
+  width: 100%;
+}
+.THIS .elementOne {
+  float: left;
+}
+.THIS .elementTwo {
+  float: right;
+}
+.THIS .slds-select option :hover{
+  box-shadow: 0 0 10px 100px #fff inset;
+}

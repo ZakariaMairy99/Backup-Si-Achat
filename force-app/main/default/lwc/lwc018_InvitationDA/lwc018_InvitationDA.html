@@ -1,0 +1,263 @@
+<template>
+    <div class="luxury-container">
+        <template if:false={isLoaded}>
+            <lightning-spinner alternative-text="Chargement..."></lightning-spinner>
+        </template>
+
+        <header class="header">
+            <div class="brand">
+                <div class="avatar">DA</div>
+                <div class="title-group">
+                    <h1>Invitations Demande d'achat</h1>
+                    <p>Inviter les fournisseurs et suivre les devis recus</p>
+                </div>
+            </div>
+            <div class="actions">
+                <div class="header-btn-group">
+                    <template if:false={isInvitationLocked}>
+                        <button class="btn-config-toggle" onclick={toggleMode}>
+                            <template if:true={isInviteMode}>Annuler</template>
+                            <template if:false={isInviteMode}>Inviter des fournisseurs</template>
+                        </button>
+                    </template>
+                    <template if:true={isInviteMode}>
+                        <template if:false={isInvitationLocked}>
+                            <button class="btn-save" onclick={handleSave} disabled={isButtonDisabled}>
+                                Inviter ({selectedRowsCount})
+                            </button>
+                        </template>
+                    </template>
+                </div>
+            </div>
+        </header>
+
+        <div class="preview-mode" if:false={isInviteMode}>
+            <template if:true={hasInvitedSuppliers}>
+                <div class="preview-controls">
+                    <div class="control-left">
+                        <h2>Fournisseurs invites ({invitedCount})</h2>
+                    </div>
+                    <div class="pagination-controls">
+                        <button class="btn-page" onclick={handlePrevPage} disabled={isFirstPage}>Precedent</button>
+                        <span class="page-info">Page {pageNumber} sur {totalPages}</span>
+                        <button class="btn-page" onclick={handleNextPage} disabled={isLastPage}>Suivant</button>
+                    </div>
+                </div>
+
+                <div class="folder-grid-modern">
+                    <template for:each={paginatedInvited} for:item="inv">
+                        <div key={inv.Id} class="folder-modern-card small-card">
+                            <div class="card-top-badge" if:true={inv.hasUnseenResponse}></div>
+                            <template if:false={isInvitationLocked}>
+                                <button class="card-delete-btn" onclick={handleDeleteInvitation} data-id={inv.Id} title="Supprimer l'invitation">
+                                    <lightning-icon icon-name="utility:close" size="xx-small" variant="error"></lightning-icon>
+                                </button>
+                            </template>
+                            <div class="f-icon-container">
+                                <div class="f-icon-circle blue-theme">
+                                    <lightning-icon icon-name="standard:account" size="small"></lightning-icon>
+                                </div>
+                            </div>
+                            <div class="f-content">
+                                <div class="f-title">{inv.Name}</div>
+                                <div class="f-meta-date">{inv.Status} • {inv.Date}</div>
+                            </div>
+
+                            <div class="card-actions">
+                                <template if:true={inv.hasResponse}>
+                                    <button
+                                        class="btn-view-response"
+                                        onclick={handleOpenResponse}
+                                        data-id={inv.Id}
+                                        title="Voir les devis">
+                                        Voir devis ({inv.documentCount})
+                                    </button>
+                                </template>
+                                <template if:false={inv.hasResponse}>
+                                    <button
+                                        class="btn-view-response"
+                                        disabled
+                                        title="Aucun devis">
+                                        Voir devis (0)
+                                    </button>
+                                </template>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </template>
+
+            <template if:false={hasInvitedSuppliers}>
+                <div class="no-selection-state">
+                    <div class="empty-msg">
+                        <lightning-icon icon-name="utility:info_alt" size="small"></lightning-icon>
+                        <h3>Aucun fournisseur invite</h3>
+                        <p>Cliquer sur "Inviter des fournisseurs" pour commencer.</p>
+                    </div>
+                </div>
+            </template>
+        </div>
+
+        <div class="main-layout" if:true={isInviteMode}>
+            <div class="config-sidebar">
+                <div class="sidebar-header">
+                    <h3>Filtrer par categorie</h3>
+                </div>
+                <template for:each={folderCategories} for:item="cat">
+                    <div key={cat.id} class={cat.cardClassName} onclick={handleFolderSelect} data-id={cat.id}>
+                        <div class="folder-header-main">
+                            <div class="f-icon-container">
+                                <div class="f-icon-circle">
+                                    <lightning-icon icon-name={cat.icon} size="small"></lightning-icon>
+                                </div>
+                            </div>
+                            <div class="f-content">
+                                <div class="f-title">{cat.label}</div>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+            <div class="grid-content">
+                <div class="config-intro-modern">
+                    <div class="intro-left">
+                        <div class="intro-icon-box">
+                            <lightning-icon icon-name="utility:people" size="small" class="settings-icon-svg"></lightning-icon>
+                        </div>
+                        <div class="intro-content">
+                            <h3>Fournisseurs • <span class="active-folder-name">{categoryValue}</span></h3>
+                        </div>
+                    </div>
+
+                    <div class="intro-right">
+                        <div class="filter-group">
+                            <lightning-combobox
+                                name="recordType"
+                                label="Type"
+                                value={recordTypeId}
+                                placeholder="Filtrer par type"
+                                options={recordTypeOptions}
+                                onchange={handleRecordTypeChange}
+                                variant="label-hidden"
+                                class="type-filter">
+                            </lightning-combobox>
+
+                            <div class="search-box">
+                                <lightning-input
+                                    name="search"
+                                    label="Rechercher"
+                                    type="search"
+                                    variant="label-hidden"
+                                    placeholder="Rechercher..."
+                                    onchange={handleSearchChange}>
+                                </lightning-input>
+                            </div>
+                        </div>
+
+                        <div class="pagination-controls" if:true={hasSuppliers}>
+                            <button class="btn-page" onclick={handlePrevSupplierPage} disabled={isFirstSupplierPage}>Precedent</button>
+                            <span class="page-info">{supplierPageNumber} / {totalSupplierPages}</span>
+                            <button class="btn-page" onclick={handleNextSupplierPage} disabled={isLastSupplierPage}>Suivant</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="doc-grid">
+                    <template for:each={paginatedSuppliers} for:item="item">
+                        <div key={item.Id} class={item.cardClass} onclick={handleToggleSupplier} data-id={item.Id}>
+                            <div if:true={item.isSelected} class="check">✓</div>
+                            <div if:true={item.isInvited} class="invited-label">Deja invite</div>
+                            <div class="doc-icon-clean">
+                                <lightning-icon icon-name="standard:account" size="small"></lightning-icon>
+                            </div>
+                            <div class="doc-name">{item.Name}</div>
+                            <div class="doc-meta">{item.Categorie_fournisseur__c}</div>
+                        </div>
+                    </template>
+                </div>
+            </div>
+
+            <aside class="sidebar">
+                <div class="side-head">
+                    <div class="side-head-top">
+                        <h3>Selection ({selectedRowsCount})</h3>
+                        <template if:false={isInvitationLocked}>
+                            <button if:true={hasSelectedSuppliers} class="btn-clear" onclick={handleClearSelection}>
+                                Vider
+                            </button>
+                        </template>
+                    </div>
+                </div>
+                <div class="side-body">
+                    <template if:true={hasSelectedSuppliers}>
+                        <template for:each={selectedSuppliers} for:item="sel">
+                            <div key={sel.Id} class="mini-preview">
+                                <div class="mini-icon-box">
+                                    <lightning-icon icon-name="standard:account" size="xx-small"></lightning-icon>
+                                </div>
+                                <div class="mini-title-container">
+                                    <h4 class="mini-title">{sel.Name}</h4>
+                                    <p class="mini-subtitle">{sel.EmailPrincipale__c}</p>
+                                </div>
+                                <template if:false={isInvitationLocked}>
+                                    <button class="btn-remove-mini" onclick={handleRemoveSelected} data-id={sel.Id} title="Supprimer">
+                                        ✕
+                                    </button>
+                                </template>
+                            </div>
+                        </template>
+                    </template>
+                    <template if:false={hasSelectedSuppliers}>
+                        <div class="no-selection-msg">
+                            <p>Aucun fournisseur selectionne.</p>
+                        </div>
+                    </template>
+                </div>
+            </aside>
+        </div>
+
+        <template if:true={isModalOpen}>
+            <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open">
+                <div class="slds-modal__container">
+                    <header class="slds-modal__header">
+                        <button class="slds-button slds-button_icon slds-modal__close" title="Fermer" onclick={handleCloseModal}>
+                            <lightning-icon icon-name="utility:close" alternative-text="close" size="small"></lightning-icon>
+                        </button>
+                        <h2 class="slds-modal__title slds-hyphenate">Devis recus - {modalSupplierName}</h2>
+                    </header>
+                    <div class="slds-modal__content slds-p-around_medium modal-body">
+                        <template if:true={hasModalDocuments}>
+                            <ul class="doc-list">
+                                <template for:each={modalDocuments} for:item="doc">
+                                    <li key={doc.key} class="doc-item">
+                                        <lightning-icon icon-name={doc.iconName} size="small"></lightning-icon>
+                                        <div class="doc-info">
+                                            <span class="doc-title">{doc.title}</span>
+                                            <span>{doc.fileType}</span>
+                                        </div>
+                                        <a
+                                            href={doc.openUrl}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            class="doc-preview-action"
+                                            title="Ouvrir le fichier">
+                                            <lightning-icon icon-name="utility:preview" size="x-small"></lightning-icon>
+                                        </a>
+                                    </li>
+                                </template>
+                            </ul>
+                        </template>
+                        <template if:false={hasModalDocuments}>
+                            <p>Aucun devis trouve pour ce fournisseur.</p>
+                        </template>
+                    </div>
+                    <footer class="slds-modal__footer">
+                        <button class="btn-page" onclick={handleCloseModal}>Fermer</button>
+                    </footer>
+                </div>
+            </section>
+            <div class="slds-backdrop slds-backdrop_open"></div>
+        </template>
+    </div>
+</template>

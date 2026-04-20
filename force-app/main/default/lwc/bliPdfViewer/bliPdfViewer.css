@@ -1,0 +1,302 @@
+/* Main Container */
+.pdf-viewer-container {
+    display: flex;
+    flex-direction: column;
+    background: #ffffff;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease-in-out;
+    position: relative;
+}
+
+.pdf-viewer-container::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: #32325d;
+    z-index: 2;
+}
+
+/* File Info Row */
+.file-info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 18px;
+    background: #ffffff;
+    color: #32325d;
+    box-shadow: 0 1px 3px rgba(50, 50, 93, 0.1);
+    gap: 16px;
+    position: relative;
+    z-index: 1;
+}
+
+.file-info-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    min-width: 0;
+}
+
+.file-icon {
+    color: #32325d;
+    flex-shrink: 0;
+}
+
+.file-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: #32325d;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.separator {
+    color: rgba(50, 50, 93, 0.3);
+    margin: 0 8px;
+    flex-shrink: 0;
+}
+
+.file-date {
+    font-size: 13px;
+    color: rgba(50, 50, 93, 0.7);
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.file-size {
+    font-size: 13px;
+    color: rgba(50, 50, 93, 0.7);
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.file-actions {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+    align-items: center;
+}
+
+/* Action Buttons - Icon Only */
+.action-btn {
+    --slds-c-button-text-color: #32325d !important;
+    --slds-c-button-color-background: #ffffff !important;
+    --slds-c-button-color-background-hover: #ffffff !important;
+    --slds-c-button-color-background-focus: #ffffff !important;
+    --slds-c-button-color-background-active: #ffffff !important;
+    --slds-c-button-sizing-border: 0px;
+    --slds-c-button-spacing-inline-start: 0px;
+    --slds-c-button-spacing-inline-end: 0px;
+    --slds-c-button-spacing-block-start: 0px;
+    --slds-c-button-spacing-block-end: 0px;
+    border-radius: 8px;
+    transition: none !important;
+    cursor: pointer;
+    text-decoration: none !important;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    max-width: 44px;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0 !important;
+    border: none !important;
+    position: relative;
+    background-color: #ffffff !important;
+}
+
+.action-btn:hover:not(:disabled),
+.action-btn:focus:not(:disabled),
+.action-btn:active:not(:disabled),
+.action-btn:focus-visible:not(:disabled) {
+    --slds-c-button-text-color: #32325d !important;
+    --slds-c-button-color-background: #ffffff !important;
+    --slds-c-button-color-background-hover: #ffffff !important;
+    --slds-c-button-color-background-focus: #ffffff !important;
+    --slds-c-button-color-background-active: #ffffff !important;
+    transform: none !important;
+    box-shadow: none !important;
+    text-decoration: none !important;
+    background-color: #ffffff !important;
+    filter: none !important;
+    outline: none !important;
+}
+
+.action-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.view-btn {
+    --slds-c-button-color-background: #ffffff !important;
+    --slds-c-button-text-color: #32325d !important;
+    background-color: #ffffff !important;
+}
+
+.view-btn:hover:not(:disabled),
+.view-btn:focus:not(:disabled),
+.view-btn:active:not(:disabled),
+.view-btn:focus-visible:not(:disabled) {
+    --slds-c-button-color-background: #ffffff !important;
+    --slds-c-button-text-color: #32325d !important;
+    background-color: #ffffff !important;
+    filter: none !important;
+    outline: none !important;
+}
+
+.download-btn {
+    --slds-c-button-color-background: #ffffff !important;
+    --slds-c-button-text-color: #32325d !important;
+    background-color: #ffffff !important;
+}
+
+.download-btn:hover:not(:disabled),
+.download-btn:focus:not(:disabled),
+.download-btn:active:not(:disabled),
+.download-btn:focus-visible:not(:disabled) {
+    --slds-c-button-color-background: #ffffff !important;
+    --slds-c-button-text-color: #32325d !important;
+    background-color: #ffffff !important;
+    filter: none !important;
+    outline: none !important;
+}
+
+.download-btn {
+    --slds-c-button-color-background: rgba(50, 50, 93, 0.05);
+    --slds-c-button-text-color: #32325d;
+    --slds-c-button-color-border: #32325d;
+}
+
+.download-btn:hover:not(:disabled) {
+    --slds-c-button-color-background: rgba(50, 50, 93, 0.15);
+    --slds-c-button-text-color: #32325d;
+}
+
+/* Empty State */
+.empty-state {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 20px;
+    text-align: center;
+    background: #ffffff;
+    position: relative;
+    z-index: 1;
+}
+
+.empty-icon {
+    color: rgba(50, 50, 93, 0.2);
+    margin-bottom: 20px;
+    animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% {
+        transform: translateY(0px);
+    }
+    50% {
+        transform: translateY(-10px);
+    }
+}
+
+.empty-state-title {
+    margin: 0 0 12px 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: #32325d;
+}
+
+.empty-state-message {
+    margin: 0;
+    font-size: 14px;
+    color: rgba(50, 50, 93, 0.6);
+}
+
+/* Loading Spinner */
+.spinner-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 999;
+    backdrop-filter: blur(2px);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .file-info-row {
+        flex-direction: column;
+        gap: 10px;
+        padding: 12px 14px;
+    }
+
+    .file-info-left {
+        width: 100%;
+        gap: 8px;
+    }
+
+    .file-actions {
+        width: 100%;
+        gap: 6px;
+        justify-content: flex-end;
+    }
+
+    .action-btn {
+        min-width: 32px;
+    }
+}
+
+@media (max-width: 480px) {
+    .file-info-row {
+        padding: 10px 12px;
+    }
+
+    .file-name {
+        font-size: 12px;
+    }
+
+    .file-date,
+    .file-size {
+        font-size: 11px;
+    }
+
+    .separator {
+        display: none;
+    }
+
+    .file-actions {
+        width: 100%;
+        gap: 4px;
+    }
+
+    .action-btn {
+        min-width: 28px;
+    }
+
+    .empty-state {
+        padding: 40px 16px;
+    }
+
+    .empty-state-title {
+        font-size: 16px;
+    }
+
+    .empty-state-message {
+        font-size: 13px;
+    }
+}

@@ -1,0 +1,79 @@
+:host {
+    --brand-blue: #0070d2;
+    --brand-blue-hover: #005fb2;
+    --light-blue: #f1f7ff;
+    --medium-blue: #e3efff;
+}
+
+.container {
+    background: white;
+    border-radius: 0.5rem;
+}
+
+.custom-heading {
+    color: var(--brand-blue);
+    font-weight: 600;
+    border-bottom: 2px solid var(--medium-blue);
+    padding-bottom: 1rem;
+}
+
+.custom-form {
+    background: var(--light-blue);
+    padding: 1.5rem;
+    border-radius: 0.5rem;
+    margin-top: 1rem;
+}
+
+/* Style for all lightning-input components */
+:host .custom-input .slds-input {
+    border: 1px solid var(--medium-blue);
+    border-radius: 0.375rem;
+    transition: all 0.2s ease;
+}
+
+:host .custom-input .slds-input:focus {
+    border-color: var(--brand-blue);
+    box-shadow: 0 0 0 1px var(--brand-blue);
+}
+
+/* Custom styling for the lightning-button components */
+:host .custom-button {
+    --slds-c-button-brand-color-background: var(--brand-blue);
+    --slds-c-button-brand-color-background-hover: var(--brand-blue-hover);
+    --slds-c-button-brand-color-border: var(--brand-blue);
+    --slds-c-button-brand-color-border-hover: var(--brand-blue-hover);
+    transition: all 0.2s ease;
+}
+
+:host .custom-cancel-button {
+    --slds-c-button-neutral-color-background: white;
+    --slds-c-button-neutral-color-border: var(--brand-blue);
+    --slds-c-button-neutral-color-background-hover: var(--light-blue);
+    --slds-c-button-text-color: var(--brand-blue);
+}
+
+.button-container {
+    display: flex;
+    justify-content: flex-start;
+    gap: 1rem;
+}
+
+.spinner-container {
+    position: relative;
+    min-height: 4rem;
+}
+
+/* Make the initial button full width */
+.slds-button_stretch {
+    width: 100%;
+}
+
+/* Add subtle animation for the form */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.custom-form {
+    animation: fadeIn 0.3s ease-out;
+}

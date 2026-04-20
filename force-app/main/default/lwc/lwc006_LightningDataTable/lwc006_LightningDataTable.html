@@ -1,0 +1,54 @@
+<template >
+    <!-- Main content -->
+    <div style="height: 250px;" if:true={data}>
+      <lightning-card variant="Narrow"  >
+  
+        <!-- Error block -->
+        <template if:true={error}>
+          <div class="slds-notify slds-notify_alert slds-theme_alert-texture slds-theme_error" role="alert">
+            <span class="slds-assistive-text">error</span>
+            <p>{error}</p>
+          </div>
+        </template>
+        <!-- Data table  -->
+        <template if:true={data}>
+
+       <div style="height: 180px;" >
+          <lightning-datatable key-field="id" data={currentPageData} columns={columns}
+           sorted-by={sortBy} sorted-direction={sortDirection} onsort={handleSortdata}
+            hide-checkbox-column  min-column-width="140" >
+          </lightning-datatable>
+       </div>
+      </template> 
+
+       <br/>
+          <div class=" slds-form-element  slds-float--left slds-col slds-size_2-of-12">
+            Affichage du {from} à {to} sur {totalRecord} entrées
+          </div>
+          <div class=" slds-form-element  slds-float--left slds-col slds-size_10-of-12">
+            <lightning-layout-item margin="around-small">
+              <div class="slds-align_absolute-center">
+                <ul class="slds-button-group-row">
+                  <li class="slds-button-group-item">
+                    <button class="slds-button slds-button_neutral" onclick={onPrev} disabled={hasPrev}> Précédent
+                    </button>
+                  </li>
+                  <template for:each={pagesList} for:item="pageNumber">
+                    <li class="slds-button-group-item" key={pageNumber}>
+                      <button data-id={pageNumber} class="slds-button slds-button_neutral"
+                        onclick={onPageClick}>{pageNumber}</button>
+                    </li>
+                  </template>
+                  <li class="slds-button-group-item">
+                    <button class="slds-button slds-button_neutral" onclick={onNext} disabled={hasNext}>Suivant</button>
+                  </li>
+                </ul>
+              </div>
+            </lightning-layout-item>
+          </div>
+          <br/>
+
+      </lightning-card>
+    </div>
+
+  </template>

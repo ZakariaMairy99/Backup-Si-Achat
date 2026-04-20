@@ -1,0 +1,63 @@
+<aura:component controller="ApprovalsFlowController">
+
+    <!-- START attributes (Cloned from LTNG002) -->
+    <aura:attribute name="loggedInUser" type="String" />
+    <aura:attribute name="createdById" type="String" />
+    <aura:attribute name="id" type="String" />
+    <aura:attribute name="emailAddress" type="String" /> <!-- Replaces fullName -->
+    <aura:attribute name="isObservator" type="Boolean" />
+    <aura:attribute name="status" type="String" />
+    <aura:attribute name="comment" type="String" />
+    <aura:attribute name="orderStep" type="String" />
+    <aura:attribute name="statusCss" type="String" />
+    <aura:attribute name="mode" type="String" default="VIEW" />
+    <aura:attribute name="selected" type="Boolean" default="false" />
+    <!-- END attributes -->
+
+    <!-- START handlers -->
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}" />
+    <aura:registerevent name="selectStep" type="c:EVENT001_UpdateSteps" />
+    <!-- END handlers -->
+
+    <div class="{! v.selected ? 'selected' : v.statusCss }">
+        <lightning:layout verticalAlign="center">
+            <lightning:layoutitem size="12">
+                <div class="card-animation">
+                    <!-- Added onclick to the card for easier selection in EDIT mode -->
+                    <div class="my-card" onclick="{!c.onCardClick}">
+                        <div class="img-card slds-align_absolute-center">
+                            <!-- Email Icon instead of Profile Pic -->
+                            <lightning:icon iconName="standard:email" size="medium" alternativeText="Email" />
+                        </div>
+                        <div class="my-textBox">
+                            <div class="my-textContent">
+                                <div>
+                                    <p class="my-h1">{!v.emailAddress}</p>
+                                    <p class="my-p">
+                                        {! v.isObservator ? 'Observateur Externe' : 'Approbateur Externe' }
+                                    </p>
+                                    <p class="my-p">Status : <b>{!v.status}</b></p>
+                                </div>
+                                <span class="my-span">
+                                    <c:LTNG008_StatusBadge status="{!v.status}" />
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </lightning:layoutitem>
+            
+            <!-- Selection Checkbox (Logic matched to LTNG002) -->
+            <aura:if isTrue="{! and( v.mode == 'EDIT', not(v.status == 'Approuvé(e)') )}">
+                <lightning:layoutitem>
+                    <ui:inputcheckbox aura:id="checkbox" class="checkbox" value="{!v.selected}" change="{!c.onCheck}" />
+                </lightning:layoutitem>
+            </aura:if>
+            <aura:if isTrue="{! and( v.mode == 'DELETE', and( v.status == 'Initiale' , v.createdById == v.loggedInUser) ) }">
+                <lightning:layoutitem>
+                    <ui:inputcheckbox aura:id="checkbox" class="checkbox" value="{!v.selected}" change="{!c.onCheck}" />
+                </lightning:layoutitem>
+            </aura:if>
+        </lightning:layout>
+    </div>
+</aura:component>

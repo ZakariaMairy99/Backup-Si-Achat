@@ -1,0 +1,178 @@
+<template>
+    <div class="luxury-container">
+        <!-- HEADER (Kept Same) -->
+        <header class="header">
+            <div class="brand">
+                <div class="avatar">GS</div>
+                <div class="title-group">
+                    <h1>Gestion des Séances</h1>
+                    <p>{comiteCount} étape(s) du cycle d'achat</p>
+                </div>
+            </div>
+            <div class="actions">
+                <button class="slds-button slds-button_neutral slds-m-right_small" onclick={refreshData} title="Actualiser">
+                <lightning-icon icon-name="utility:refresh" size="xx-small" class="slds-m-right_xx-small"></lightning-icon>
+                Actualiser
+                </button>
+                <template if:true={showAdvancePhaseButton}>
+                    <button class="btn-primary-luxury" onclick={handleAdvancePhaseClick} disabled={isAdvancingPhase}>
+                        <template if:false={isAdvancingPhase}>
+                            <lightning-icon icon-name="utility:trail" size="xx-small" variant="inverse"></lightning-icon>
+                        </template>
+                        <template if:true={isAdvancingPhase}>
+                            <lightning-spinner alternative-text="Progression..." size="xx-small" variant="inverse"></lightning-spinner>
+                        </template>
+                        Phase suivante
+                    </button>
+                </template>
+            </div>
+        </header>
+
+        <!-- CONTENT -->
+        <div class="content-padding">
+            <template if:true={isLoading}>
+                <div class="slds-p-around_large slds-align_absolute-center">
+                    <lightning-spinner alternative-text="Chargement..." size="medium" variant="brand"></lightning-spinner>
+                </div>
+            </template>
+            
+            <div class="card-grid">
+                <template for:each={comites} for:item="comite">
+                    <div key={comite.Id} class="comite-card">
+                        <div class={comite.headerClass}>
+                            <div class="header-left"><h2 class="header-title">{comite.typeLabel}</h2></div>
+                            <template if:false={comite.isFinished}>
+                                <!-- MENU HIDDEN IF EN COURS/IN PROGRESS -->
+                                <template if:true={comite.showMenu}>
+                                    <lightning-button-menu variant="bare-inverse" icon-size="small" menu-alignment="right" onselect={handleMenuSelect}>
+                                        <template if:true={comite.isEditable}>
+                                            <lightning-menu-item label="Configurer Membres" value={comite.menuConfigureValue} prefix-icon-name="utility:groups"></lightning-menu-item>
+                                            <lightning-menu-item label="Modifier la date" value={comite.menuEditValue} prefix-icon-name="utility:event"></lightning-menu-item>
+                                        </template>
+                                        <template if:true={comite.isLocked}>
+                                            <lightning-menu-item label="Renvoyer Codes Expirés" value={comite.menuResendExpiredValue} prefix-icon-name="utility:refresh"></lightning-menu-item>
+                                        </template>
+                                        <template if:true={comite.isEditable}>
+                                            <lightning-menu-item label="Supprimer" value={comite.menuDeleteValue} prefix-icon-name="utility:delete" class="text-error"></lightning-menu-item>
+                                        </template>
+                                    </lightning-button-menu>
+                                </template>
+                            </template>
+                        </div>
+                        <div class="card-body">
+                            <div class="ref-badge">{comite.Name}</div>
+                            <div class="date-row"><lightning-icon icon-name="utility:event" size="xx-small" class="slds-m-right_xx-small"></lightning-icon><span>{comite.formattedDate}</span></div>
+                            <div class="date-row"><lightning-icon icon-name="utility:groups" size="xx-small" class="slds-m-right_xx-small"></lightning-icon><span>{comite.memberCount} Membre(s) assigné(s)</span></div>
+                            <template if:true={comite.showBadge}><div class={comite.timeBadge.class}><lightning-icon icon-name="utility:clock" size="xx-small"></lightning-icon>{comite.timeBadge.label}</div></template>
+                        </div>
+                        <div class="card-footer slds-grid slds-grid_vertical">
+                            <template if:true={comite.canLock}>
+                                <button class="access-btn btn-lock-action slds-m-bottom_x-small" data-id={comite.Id} onclick={handleLockClick}><span>📤 Envoyer les clés</span></button>
+                            </template>
+                            <button class="access-btn" data-id={comite.Id} onclick={handleNameClick}><span>Voir les détails de la séance</span><lightning-icon icon-name="utility:chevronright" size="xx-small"></lightning-icon></button>
+                        </div>
+                    </div>
+                </template>
+                <div class="add-card-container" onclick={toggleCreateForm}><div class="add-card-inner"><span class="add-text">Planifier Séance</span></div></div>
+            </div>
+        </div>
+
+        <!-- MEMBER CONFIGURATION MODAL -->
+        <template if:true={showMembersModal}>
+            <section role="dialog" class="slds-modal slds-fade-in-open slds-modal_medium">
+                <div class="slds-modal__container">
+                    <header class="slds-modal__header modal-head">
+                        <h2 class="slds-text-heading_medium">Configuration des Membres</h2>
+                        <button class="close-modal-btn" onclick={cancelMembers}>✕</button>
+                    </header>
+                    
+                    <div class="slds-modal__content modal-body-reinvented" style="padding: 0 !important;">
+                        
+                        <!-- LOADING SPINNER -->
+                        <template if:true={isLoading}>
+                            <div style="padding: 2rem; text-align: center;">
+                                <lightning-spinner alternative-text="Chargement des membres..." size="small" variant="brand"></lightning-spinner>
+                            </div>
+                        </template>
+                        
+                        <!-- LIST OF MEMBERS -->
+                        <template if:false={isLoading}>
+                            <div style="padding: 1.5rem;">
+                                <template for:each={members} for:item="m" for:index="idx">
+                                <div key={m._key} class="member-card">
+                                    <div class="card-main-grid-lookup">
+                                        <!-- Lookup -->
+                                        <div class="grid-col lookup-selection">
+                                            <label class="custom-label">Contact</label>
+                                            <lightning-record-edit-form object-api-name="Membre_Commission__c">
+                                                <lightning-input-field field-name="Contact_Externe__c" value={m.recordId} variant="label-hidden" data-index={idx} onchange={handleLookupChange}></lightning-input-field>
+                                            </lightning-record-edit-form>
+                                        </div>
+                                        <!-- Role -->
+                                        <div class="grid-col role-selection">
+                                            <label class="custom-label">Rôle</label>
+                                            <lightning-combobox options={memberRoleOptions} value={m.role} data-index={idx} variant="label-hidden" placeholder="Rôle..." onchange={handleMemberRoleChange}></lightning-combobox>
+                                        </div>
+                                        <!-- Keys -->
+                                        <div class="grid-col security-actions">
+                                            <template if:true={showKeyHolderToggle}>
+                                                <div class="key-holder-box">
+                                                    <lightning-icon icon-name="utility:key" size="xx-small" class="slds-m-right_xx-small"></lightning-icon>
+                                                    <lightning-input type="toggle" variant="label-hidden" checked={m.hasKeys} data-index={idx} onchange={handleMemberHasKeysChange}></lightning-input>
+                                                </div>
+                                            </template>
+                                        </div>
+                                        <!-- Delete -->
+                                        <button class="minimal-delete-btn-inline" onclick={handleRemoveMemberClick} data-index={idx}><lightning-icon icon-name="utility:close" size="x-small"></lightning-icon></button>
+                                    </div>
+                                </div>
+                            </template>
+                            </div>
+                        </template>
+                    </div>
+
+                    <!-- FOOTER -->
+                    <footer class="modal-footer-custom">
+                        <div class="footer-group-left">
+                            <button class="footer-btn-ghost" onclick={addMemberRow}>
+                                <lightning-icon icon-name="utility:add" size="xx-small"></lightning-icon>
+                                Ajouter Membre
+                            </button>
+                            <!-- CHANGED: Now opens Standard Contact Modal -->
+                            <button class="footer-btn-ghost" onclick={createNewContact}>
+                                <lightning-icon icon-name="utility:user" size="xx-small"></lightning-icon>
+                                Nouveau Contact
+                            </button>
+                        </div>
+
+                        <button class="btn-primary-luxury" onclick={saveMembers}>
+                            Enregistrer la Liste
+                        </button>
+                    </footer>
+                </div>
+            </section>
+            <div class="slds-backdrop slds-backdrop_open"></div>
+        </template>
+
+        <!-- CREATE/EDIT MODAL (Kept same) -->
+        <template if:true={isEditOrCreateModalOpen}>
+            <section role="dialog" class="slds-modal slds-fade-in-open">
+                <div class="slds-modal__container">
+                    <header class="slds-modal__header modal-head"><h2 class="slds-text-heading_medium">{modalTitle}</h2><button class="close-modal-btn" onclick={closeModal}>✕</button></header>
+                    <div class="slds-modal__content slds-p-around_large">
+                        <lightning-combobox label="Type de Séance" options={comiteRecordTypeOptions} value={selectedComiteRecordType} onchange={handleComiteRecordTypeChange} required disabled={showEditModal}></lightning-combobox>
+                        <div class="slds-grid slds-gutters slds-m-top_medium">
+                            <div class="slds-col slds-size_1-of-2"><lightning-input type="date" label="Date" value={comiteDate} onchange={handleComiteDateChange} required></lightning-input></div>
+                            <div class="slds-col slds-size_1-of-2"><lightning-input type="time" label="Heure" value={comiteTime} onchange={handleComiteTimeChange}></lightning-input></div>
+                        </div>
+                    </div>
+                    <footer class="modal-footer-custom footer-spread">
+                        <button class="slds-button slds-button_neutral" onclick={closeModal}>Annuler</button>
+                        <button class="btn-primary-luxury" onclick={handleSaveComite}>Confirmer</button>
+                    </footer>
+                </div>
+            </section>
+            <div class="slds-backdrop slds-backdrop_open"></div>
+        </template>
+    </div>
+</template>

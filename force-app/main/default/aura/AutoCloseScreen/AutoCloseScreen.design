@@ -1,0 +1,5 @@
+<design:component>
+    <design:attribute name="recordId" label="Target Record ID" description="Pass the variable containing the created Record ID here." />
+    <design:attribute name="message" label="Toast Message" />
+    <design:attribute name="variant" label="Toast Variant (success, error, warning)" />
+</design:component>

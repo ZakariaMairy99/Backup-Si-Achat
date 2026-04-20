@@ -1,0 +1,20 @@
+<template>
+    <lightning-card title="Finances" icon-name="standard:investment_account">
+        <div class="slds-tabs_default">
+            <ul class="slds-tabs_default__nav" role="tablist">
+                <li class="slds-tabs_default__item" title="Bons de Commande" role="presentation" onclick={handleTabClick} data-tab="po">
+                    <a class="slds-tabs_default__link" href="javascript:void(0);" role="tab" tabindex="0" aria-selected={isPoTabActive} aria-controls="tab-po">Bons de Commande</a>
+                </li>
+                <li class="slds-tabs_default__item" title="Factures" role="presentation" onclick={handleTabClick} data-tab="bill">
+                    <a class="slds-tabs_default__link" href="javascript:void(0);" role="tab" tabindex="-1" aria-selected={isBillTabActive} aria-controls="tab-bill">Factures</a>
+                </li>
+            </ul>
+            <div id="tab-po" class={poTabContentClass} role="tabpanel" aria-labelledby="tab-po__item">
+                <c-financials-table data={purchaseOrders} type="po"></c-financials-table>
+            </div>
+            <div id="tab-bill" class={billTabContentClass} role="tabpanel" aria-labelledby="tab-bill__item">
+                <c-financials-table data={bills} type="bill"></c-financials-table>
+            </div>
+        </div>
+    </lightning-card>
+</template>

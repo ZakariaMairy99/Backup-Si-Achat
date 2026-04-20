@@ -1,0 +1,382 @@
+<template>
+    <template if:true={showOpenCatalogueButton}>
+        <div class="add-button-bar">
+            <button class="cta-ecom" type="button" onclick={openModal}>
+                <lightning-icon
+                    icon-name="utility:market"
+                    size="small"
+                    class="cta-ecom__icon"
+                    alternative-text="Ajouter">
+                </lightning-icon>
+
+                <span class="cta-ecom__label">Ouvrir catalogue</span>
+            </button>
+        </div>
+    </template>
+
+    <template if:true={showModal}>
+
+        <!-- Modal/Popup Box starts here-->
+        <section role="dialog" tabindex="-1" aria-labelledby="modal-heading-01" aria-modal="true"
+            aria-describedby="modal-content-id-1" class="slds-modal slds-fade-in-open containerClass">
+
+            <div class="slds-modal__container containerClass" style="max-width: 95%; width: 95%;">
+
+                <!-- Modal/Popup Box Header Starts here-->
+                <header class="slds-modal__header slds-theme_shade">
+                    <lightning-button-icon icon-name="utility:close" onclick={closeModel} variant="bare-inverse"
+                        alternative-text="close" class="slds-modal__close">
+                    </lightning-button-icon>
+
+                    <div class="header-row">
+                        <h2 id="modal-heading-01" class="slds-text-heading_medium slds-hyphenate header-title slds-text-align_center">
+                            Ajouter des articles depuis le catalogue ({PoCurrencyLabel})
+                        </h2>
+
+                        <div class="header-cart">
+                            <button class="cart-pill" type="button" onclick={viewCart} title="Voir le panier">
+                                <lightning-icon
+                                    icon-name="utility:cart"
+                                    size="x-small"
+                                    alternative-text="Panier"
+                                    class="cart-pill__icon">
+                                </lightning-icon>
+
+                                <span class="cart-pill__count">{cartItemCount}</span>
+                            </button>
+                        </div>
+
+                    </div>
+                </header>
+
+                <!--Modal/Popup Box Body Starts here-->
+                <div class="slds-modal__content modal-content">
+
+
+                    <div class="modal-scroll slds-p-around_medium">
+
+                        <!-- Search and Filters Section -->
+                        <div class="filters-bar slds-m-bottom_large filters-row">
+                            <div class="slds-grid slds-wrap slds-gutters">
+                                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-large-size_1-of-4">
+                                    <lightning-input value={searchProductKeyword} type="text" name="searchKey"
+                                        label="Nom produit" onchange={searchProduct}
+                                        placeholder="Rechercher des produits...">
+                                    </lightning-input>
+                                </div>
+
+                                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-large-size_1-of-4">
+                                    <lightning-input value={searchCatalogKeyword} type="text" name="searchKey1"
+                                        label="Nom catalogue" onchange={searchCatalog}
+                                        placeholder="Rechercher des catalogues...">
+                                    </lightning-input>
+                                </div>
+
+                                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-large-size_1-of-4">
+                                    <lightning-combobox name="Fournisseur" label="Fournisseur"
+                                        placeholder="Choisissez un fournisseur..." value={searchSupplierId}
+                                        onchange={searchSupplier} options={suppliersList}
+                                        dropdown-alignment="left">
+                                    </lightning-combobox>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Spinner -->
+                        <div if:true={showLoadingSpinner} class="slds-align_absolute-center slds-m-vertical_x-large">
+                            <lightning-spinner alternative-text="Loading" size="large"></lightning-spinner>
+                        </div>
+
+                        <!-- ERROR MESSAGE IF NOT RECORDS FOUND-->
+                        <template if:true={Message}>
+                            <div class="slds-notify_container slds-is-relative" style="z-index : 0">
+                                <div class="slds-notify slds-notify_toast slds-theme_error" role="alert">
+                                    <div class="slds-notify__content">
+                                        <h2 class="slds-text-heading_small">Aucun produit trouvé...</h2>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+
+                        <!-- CATALOG VIEW (ecommerce cards) -->
+                        <template if:true={isCatalogView}>
+                            <template if:true={showResults}>
+                                <div class="slds-grid slds-wrap slds-gutters ecom-grid">
+                                    <template for:each={data} for:item="product">
+                                        <div key={product.Id}
+                                            class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-large-size_1-of-4">
+                                            <div class={product.cardClass}>
+                                                <div class="slds-card__body slds-card__body_inner">
+                                                    <template if:true={product.inCart}>
+                                                        <div class="in-cart-badge" title="Déjà dans le panier">
+                                                            <lightning-icon icon-name="utility:check" size="xx-small" class="in-cart-badge__icon"></lightning-icon>
+                                                            <span>Ajouté</span>
+                                                        </div>
+                                                    </template>
+
+                                                    <div class="product-head-row">
+                                                        <div class="product-icon-container">
+                                                            <div class="image-box">
+                                                                <template if:true={product.Photo_URL__c}>
+                                                                    <img src={product.Photo_URL__c} alt={product.Name} />
+                                                                </template>
+
+                                                                <template if:false={product.PhotoUrl}>
+                                                                    <lightning-icon
+                                                                        icon-name="utility:image"
+                                                                        size="large"
+                                                                        class="fallback-icon icon-blue"
+                                                                        alternative-text="Pas d’image"
+                                                                    ></lightning-icon>
+                                                                </template>
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="product-text">
+                                                            <h3 class="product-title slds-truncate" title={product.Name}>
+                                                                <a href={product.ProductURL} target="_blank">{product.Name}</a>
+                                                            </h3>
+
+                                                            <div class="product-meta">
+                                                                <div class="line slds-truncate" title={product.CatalogName}>{product.CatalogName}</div>
+                                                                <div class="line slds-truncate" title={product.SupplierName}>{product.SupplierName}</div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="product-price">
+                                                        <lightning-formatted-number value={product.UnitPrice}></lightning-formatted-number>&nbsp;{PoCurrencyLabel}
+                                                    </div>
+
+                                                    <div class="card-actions">
+                                                        <div class="qty-block">
+                                                            <div class="qty-label">Quantité</div>
+
+                                                            <div class="action-row">
+                                                                <div class="qty-stepper wide">
+                                                                    <lightning-button-icon
+                                                                        class="qty-btn"
+                                                                        icon-name="utility:dash"
+                                                                        variant="bare"
+                                                                        alternative-text="Diminuer"
+                                                                        title="Diminuer"
+                                                                        onclick={decrementQty}
+                                                                        data-product-id={product.Id}>
+                                                                    </lightning-button-icon>
+
+                                                                    <lightning-input
+                                                                        class="qty-input center"
+                                                                        type="number"
+                                                                        variant="label-hidden"
+                                                                        value={product.Quantity}
+                                                                        min="1"
+                                                                        onchange={handleQuantityChange}
+                                                                        data-product-id={product.Id}>
+                                                                    </lightning-input>
+
+                                                                    <lightning-button-icon
+                                                                        class="qty-btn"
+                                                                        icon-name="utility:add"
+                                                                        variant="bare"
+                                                                        alternative-text="Augmenter"
+                                                                        title="Augmenter"
+                                                                        onclick={incrementQty}
+                                                                        data-product-id={product.Id}>
+                                                                    </lightning-button-icon>
+                                                                </div>
+
+                                                                <lightning-button
+                                                                    class="add-btn-inline"
+                                                                    variant="brand"
+                                                                    label="Ajouter au panier"
+                                                                    title="Ajouter au panier"
+                                                                    onclick={addToCart}
+                                                                    data-product-id={product.Id}>
+                                                                </lightning-button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </template>
+                                </div>
+                            </template>
+                        </template>
+
+                        <!-- CART VIEW -->
+                        <template if:true={isCartView}>
+                            <template if:true={showResults}>
+                                <div class="cart-cards cart-row">
+                                    <template for:each={globalSelectedItems} for:item="item">
+                                        <section key={item.Id} class="cart-card-v3">
+                                            <div class="cart-line">
+
+                                                <!-- Image -->
+                                                <div class="cart-media">
+                                                    <template if:true={item.PhotoUrl}>
+                                                        <img class="cart-photo"
+                                                            src={item.PhotoUrl}
+                                                            alt={item.Name}
+                                                            data-product-id={item.Id}
+                                                            onerror={handleImgError}/>
+                                                    </template>
+                                                    <template if:false={item.PhotoUrl}>
+                                                        <div class="cart-photo-fallback">
+                                                            <lightning-icon icon-name="utility:image" size="medium" alternative-text="Pas d’image"></lightning-icon>
+                                                        </div>
+                                                    </template>
+                                                </div>
+
+                                                <!-- Product info -->
+                                                <div class="cart-info">
+                                                    <div class="cart-title slds-truncate" title={item.Name}>{item.Name}</div>
+                                                    <div class="cart-sub slds-truncate" title={item.CatalogName}>
+                                                        {item.CatalogName} <span class="dot">•</span> {item.SupplierName}
+                                                    </div>
+                                                    <div class="price-pill">
+                                                        <lightning-formatted-number value={item.UnitPrice}></lightning-formatted-number>
+                                                        <span>&nbsp;{PoCurrencyLabel}</span>
+                                                    </div>
+                                                </div>
+
+                                                <!-- Quantity stepper -->
+                                                <div class="cart-field qty-field">
+                                                    <div class="label-v2">Qté</div>
+                                                    <div class="qty-stepper">
+                                                        <lightning-button-icon
+                                                            icon-name="utility:dash"
+                                                            variant="bare"
+                                                            alternative-text="Diminuer"
+                                                            title="Diminuer"
+                                                            data-product-id={item.Id}
+                                                            onclick={decrementCartQty}>
+                                                        </lightning-button-icon>
+
+                                                        <lightning-input
+                                                            class="qty-input"
+                                                            type="number"
+                                                            variant="label-hidden"
+                                                            min="1"
+                                                            value={item.Quantity}
+                                                            data-product-id={item.Id}
+                                                            onchange={handleCartQtyChange}>
+                                                        </lightning-input>
+
+                                                        <lightning-button-icon
+                                                            icon-name="utility:add"
+                                                            variant="bare"
+                                                            alternative-text="Augmenter"
+                                                            title="Augmenter"
+                                                            data-product-id={item.Id}
+                                                            onclick={incrementCartQty}>
+                                                        </lightning-button-icon>
+                                                    </div>
+                                                </div>
+
+                                                <!-- Cost center -->
+                                                <div class="cart-field cc-field">
+                                                    <div class="label-v2">Centre de coût</div>
+                                                    <lightning-combobox
+                                                        variant="label-hidden"
+                                                        placeholder="Choisir un centre"
+                                                        options={costCenterOptions}
+                                                        value={item.CostCenterId}
+                                                        data-product-id={item.Id}
+                                                        onchange={handleCartCostCenterChange}
+                                                        dropdown-alignment="left"
+                                                        onfocus={activateCartRow}
+                                                        onmousedown={activateCartRow}
+                                                        onblur={deactivateCartRow}>
+                                                    </lightning-combobox>
+                                                </div>
+
+                                                <!-- Delivery date -->
+                                                <div class="cart-field date-field">
+                                                    <div class="label-v2">Date livraison</div>
+                                                    <input
+                                                        class="date-native"
+                                                        type="date"
+                                                        value={item.DesiredDeliveryDate}
+                                                        data-product-id={item.Id}
+                                                        onchange={handleCartDateChange}/>
+                                                </div>
+
+                                                <!-- Delivery place -->
+                                                <div class="cart-field place-field">
+                                                    <div class="label-v2">Lieu livraison</div>
+                                                    <lightning-combobox
+                                                        variant="label-hidden"
+                                                        placeholder="Choisir une adresse"
+                                                        options={deliveryPlaceOptions}
+                                                        value={item.DeliveryPlaceId}
+                                                        data-product-id={item.Id}
+                                                        onchange={handleCartDeliveryPlaceChange}
+                                                        dropdown-alignment="left"
+                                                        onfocus={activateCartRow}
+                                                        onmousedown={activateCartRow}
+                                                        onblur={deactivateCartRow}>
+                                                    </lightning-combobox>
+                                                </div>
+
+                                                <!-- Remove -->
+                                                <div class="cart-actions">
+                                                    <button class="remove-link" type="button" data-product-id={item.Id} onclick={removeFromCart}>
+                                                        <lightning-icon icon-name="utility:delete" size="x-small" class="remove-icn" alternative-text="Retirer"></lightning-icon>
+                                                        <span>Retirer</span>
+                                                    </button>
+                                                </div>
+
+                                            </div>
+                                        </section>
+                                    </template>
+                                </div>
+                            </template>
+                        </template>
+
+                        <!-- Pagination -->
+                        <template if:true={showPaginationBlock}>
+                            <div class="paginator-bar slds-m-top_large">
+                                <c-lwc-paginator oncurrentpagechange={handlePageChange}
+                                    nbr-of-ents-per-page={pageSize}
+                                    nbr-total-des-entreprises={nbrTotal}>
+                                </c-lwc-paginator>
+                            </div>
+                        </template>
+
+                    </div><!-- /modal-scroll -->
+                </div><!-- /modal-content -->
+
+                <!--Modal/Popup Box Footer Starts here-->
+                <footer class="slds-modal__footer slds-grid slds-grid_align-spread slds-grid_vertical-align-center">
+                    <div class="slds-text-body_small slds-text-color_weak">
+                        Sélectionnez des articles puis cliquez sur “Ajouter”.
+                    </div>
+
+                    <div>
+                        <template if:true={isCatalogView}>
+                            <lightning-button variant="neutral" label="Annuler" title="Annuler" onclick={closeModel}>
+                            </lightning-button>
+                            <lightning-button class="slds-m-left_small" variant="brand" label={cartButtonLabel}
+                                title="Voir le panier" onclick={viewCart}>
+                            </lightning-button>
+                        </template>
+
+                        <template if:true={isCartView}>
+                            <lightning-button variant="neutral" label="Retour au catalogue" title="Retour au catalogue"
+                                onclick={backToCatalog}>
+                            </lightning-button>
+                            <lightning-button class="slds-m-left_small" variant="brand" label="Ajouter"
+                                title="Ajouter" onclick={submitDetails}>
+                            </lightning-button>
+                        </template>
+                    </div>
+                </footer>
+
+            </div>
+        </section>
+
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </template>
+</template>

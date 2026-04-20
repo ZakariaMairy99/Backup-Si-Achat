@@ -1,0 +1,146 @@
+<template>
+    <div class="main-wrapper">
+        <!-- HEADER RÉDUIT -->
+        <div class="mini-header">
+            <div class="header-left">
+                <div class="header-icon-box">
+                    <lightning-icon icon-name="standard:orders" size="small" variant="inverse"></lightning-icon>
+                </div>
+                <div>
+                    <h1 class="header-title">Récapitulatif des lignes</h1>
+                    <p class="header-subtitle">Gestion et suivi des  articles</p>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="search-box">
+                    <lightning-icon icon-name="utility:search" size="xx-small" class="search-icon"></lightning-icon>
+                    <input type="text" placeholder="Filtrer vos lignes..." oninput={handleSearch}>
+                </div>
+            </div>
+        </div>
+
+        <!-- TABLEAU STYLE E-COMMERCE -->
+        <div class="table-container">
+            <template if:true={hasLines}>
+                <table class="ecommerce-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 35%;">Produit</th>
+                            <th style="width: 18%;">Quantité</th>
+                            <th style="width: 18%;">Famille d'achat</th>
+                            <th style="width: 14%;">Budget</th>
+                            <th style="width: 15%;" class="slds-text-align_center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <template for:each={filteredLines} for:item="line">
+                            <tr key={line.Id} class="order-row">
+                                <!-- Colonne Produit -->
+                                <td>
+                                    <div class="product-info-cell">
+                                        <div class="product-img-box">
+                                            <img if:true={line.productPhoto} src={line.productPhoto} alt={line.displayTitle}>
+                                            <lightning-icon if:false={line.productPhoto} icon-name="standard:product" size="x-small"></lightning-icon>
+                                        </div>
+                                        <div>
+                                            <div class="p-name">{line.displayTitle}</div>
+                                            <div class="p-brand">{line.productBrand}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <!-- Quantité -->
+                                <td>
+                                    <span class="qty-pill">{line.Quantity__c}</span>
+                                    <span class="unit-txt">{line.purchasingUnitName}</span>
+                                </td>
+                                <!-- Famille -->
+                                <td>
+                                    <span class="family-badge">{line.familyName}</span>
+                                </td>
+                                <!-- Budget -->
+                                <td>
+                                    <template if:true={line.Budget__c}>
+                                        <div class="budget-tag success">✓ {line.budgetName}</div>
+                                    </template>
+                                    <template if:false={line.Budget__c}>
+                                        <div class="budget-tag warning">⊘ Non assigné</div>
+                                    </template>
+                                </td>
+                                <!-- Actions -->
+                                <td class="slds-text-align_center">
+                                    <div class="action-btn-group">
+                                        <button class="btn-circle btn-view" onclick={handleViewLine} data-id={line.Id} title="Afficher les détails">
+                                            <lightning-icon icon-name="utility:expand" size="x-small" class="icon-view"></lightning-icon>
+                                        </button>
+                                        <button class="btn-circle btn-edit" onclick={handleEditLine} data-id={line.Id} title="Modifier" disabled={isNotEditable}>
+                                            <lightning-icon icon-name="utility:edit" size="x-small" class="icon-edit"></lightning-icon>
+                                        </button>
+                                        <button class="btn-circle btn-del" onclick={handleDeleteLine} data-id={line.Id} title="Supprimer" disabled={isNotEditable}>
+                                            <lightning-icon icon-name="utility:delete" size="x-small" class="icon-del"></lightning-icon>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+            </template>
+
+            <!-- EMPTY STATE -->
+            <template if:false={hasLines}>
+                <div class="empty-state">
+                    <p>Aucune ligne d'achat trouvée pour cette demande.</p>
+                </div>
+            </template>
+        </div>
+
+        <!-- PREVIEW MODAL PREMIUM -->
+        <template if:true={isModalOpen}>
+            <div class="modal-overlay">
+                <div class="modal-card">
+                    <header class="modal-header">
+                        <h2>Détails de l'article</h2>
+                        <button class="btn-close" onclick={closeModal}>&times;</button>
+                    </header>
+                    <div class="modal-body">
+                        <div class="detail-grid">
+                            <!-- Image Section -->
+                            <div class="detail-photo-section">
+                                <img if:true={lineFormData.productPhoto} src={lineFormData.productPhoto}>
+                                <div if:false={lineFormData.productPhoto} class="no-photo">
+                                    <lightning-icon icon-name="standard:product" size="large"></lightning-icon>
+                                </div>
+                            </div>
+                            <!-- Data Section -->
+                            <div class="detail-data-section">
+                                <div class="data-block">
+                                    <label>Désignation</label>
+                                    <p class="val-bold">{lineFormData.displayTitle}</p>
+                                </div>
+                                <div class="data-row">
+                                    <div><label>Marque</label><p>{lineFormData.productBrand}</p></div>
+                                    <div><label>Quantité</label><p class="val-blue">{lineFormData.Quantity__c} {lineFormData.purchasingUnitName}</p></div>
+                                </div>
+                                <div class="data-block">
+                                    <label>Centre de Coût</label>
+                                    <p>{lineFormData.costCenterName}</p>
+                                </div>
+                                <div class="data-block">
+                                    <label>Ligne Budgétaire</label>
+                                    <p class="val-green">{lineFormData.budgetName}</p>
+                                </div>
+                                <div class="data-block">
+                                    <label>Date de livraison souhaitée</label>
+                                    <p>{lineFormData.DesiredDeliveryDate__c}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <footer class="modal-footer">
+                        <button class="btn-pill-dark" onclick={closeModal}>Fermer</button>
+                    </footer>
+                </div>
+            </div>
+        </template>
+    </div>
+</template>

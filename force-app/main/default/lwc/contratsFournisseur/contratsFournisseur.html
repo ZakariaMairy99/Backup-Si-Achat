@@ -1,0 +1,440 @@
+<template>
+    <!-- ════════════════════════════════════════════════════════════════
+         OVERLAY + DETAIL PANEL
+    ═══════════════════════════════════════════════════════════════════ -->
+    <div class={overlayClass} onclick={closeDetail}></div>
+
+    <div class={detailPanelClass}>
+        <template if:true={selectedContrat}>
+            <!-- Header -->
+            <div class="detail-header">
+                <div class="detail-header-top">
+                    <div>
+                        <div class="detail-ref">{selectedContrat.name}</div>
+                    </div>
+                    <button class="close-btn" onclick={closeDetail} aria-label="Fermer">
+                        <span class="icon icon-xs" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+                        </span>
+                    </button>
+                </div>
+                <div class="detail-title">{selectedContrat.title}</div>
+                <div class="detail-badges">
+                    <span class={selectedContratBadgeClass}>{selectedContratBadgeLabel}</span>
+                </div>
+            </div>
+
+            <!-- Body -->
+            <div class="detail-body">
+
+                <!-- Alerte expiration -->
+                <template if:true={selectedContratAlertVisible}>
+                    <div class="alert-chip-detail">
+                        <span class="icon icon-xxs" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v5l3 2"></path></svg>
+                        </span>
+                        Expire dans {selectedContrat.nbrJoursExpiration} jours
+                    </div>
+                </template>
+
+                <!-- Info grid -->
+                <div>
+                    <div class="section-title">Informations clés</div>
+                    <div class="detail-grid">
+                        <div class="detail-info-card">
+                            <div class="lbl">Date début</div>
+                            <div class="val">
+                                <lightning-formatted-date-time value={selectedContrat.dateDebut}
+                                    year="numeric" month="short" day="2-digit">
+                                </lightning-formatted-date-time>
+                            </div>
+                        </div>
+                        <div class="detail-info-card">
+                            <div class="lbl">Date fin</div>
+                            <div class="val">
+                                <lightning-formatted-date-time value={selectedContrat.dateFin}
+                                    year="numeric" month="short" day="2-digit">
+                                </lightning-formatted-date-time>
+                            </div>
+                        </div>
+                        <div class="detail-info-card">
+                            <div class="lbl">Retenue de garantie</div>
+                            <div class="val">{selectedContrat.holdbackPercent} %</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Finance -->
+                <div>
+                    <div class="section-title">Situation financière</div>
+                    <div class="finance-detail-bar">
+                        <div class="fd-row">
+                            <div class="fd-item">
+                                <div class="lbl">Montant total</div>
+                                <div class="val">
+                                    <lightning-formatted-number value={selectedContrat.montantTotal}
+                                        format-style="currency" currency-code={selectedContrat.currencyCode}
+                                        maximum-fraction-digits="2">
+                                    </lightning-formatted-number>
+                                </div>
+                            </div>
+                            <div class="fd-item" style="text-align:right">
+                                <div class="lbl">Restant</div>
+                                <div class="val green-val">
+                                    <lightning-formatted-number value={selectedContrat.montantRestant}
+                                        format-style="currency" currency-code={selectedContrat.currencyCode}
+                                        maximum-fraction-digits="2">
+                                    </lightning-formatted-number>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="detail-progress">
+                            <div class="detail-progress-fill" style={selectedContratProgressStyle}></div>
+                        </div>
+                        <div class="fd-footer">
+                            <span>Facturé :
+                                <lightning-formatted-number value={selectedContrat.montantTTCFacture}
+                                    format-style="currency" currency-code={selectedContrat.currencyCode}
+                                    maximum-fraction-digits="0">
+                                </lightning-formatted-number>
+                            </span>
+                            <span>{selectedContrat.consumedPercent} % consommé</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lignes de contrat -->
+                <template if:true={hasLignes}>
+                    <div>
+                        <div class="section-title">
+                            Lignes de contrat
+                            <span class="count-badge">{selectedContrat.lignes.length}</span>
+                        </div>
+                        <template for:each={selectedContrat.lignes} for:item="ligne">
+                            <div key={ligne.id} class="ligne-item">
+                                <div class="ligne-header">
+                                    <span class="ligne-name">{ligne.name}</span>
+                                    <span class={ligne.ligneStatusClass}>{ligne.statut}</span>
+                                </div>
+                                <div class="ligne-desc">{ligne.description}</div>
+                                <div class="ligne-amounts">
+                                    <div class="ligne-amount-item">
+                                        <span class="lbl">HT</span>
+                                        <span class="val">
+                                            <lightning-formatted-number value={ligne.montantHT}
+                                                format-style="currency" currency-code={ligne.currencyCode}
+                                                maximum-fraction-digits="2">
+                                            </lightning-formatted-number>
+                                        </span>
+                                    </div>
+                                    <div class="ligne-amount-item">
+                                        <span class="lbl">TTC</span>
+                                        <span class="val">
+                                            <lightning-formatted-number value={ligne.montantTTC}
+                                                format-style="currency" currency-code={ligne.currencyCode}
+                                                maximum-fraction-digits="2">
+                                            </lightning-formatted-number>
+                                        </span>
+                                    </div>
+                                    <div class="ligne-amount-item">
+                                        <span class="lbl">Facturé</span>
+                                        <span class="val">
+                                            <lightning-formatted-number value={ligne.montantTTCFacture}
+                                                format-style="currency" currency-code={ligne.currencyCode}
+                                                maximum-fraction-digits="2">
+                                            </lightning-formatted-number>
+                                        </span>
+                                    </div>
+                                    <div class="ligne-amount-item">
+                                        <span class="lbl">Restant</span>
+                                        <span class="val green-val">
+                                            <lightning-formatted-number value={ligne.montantRestant}
+                                                format-style="currency" currency-code={ligne.currencyCode}
+                                                maximum-fraction-digits="2">
+                                            </lightning-formatted-number>
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="ligne-meta">
+                                    <template if:true={ligne.recurrent}>
+                                        <span class="meta-chip">Récurrent</span>
+                                    </template>
+                                    <template if:true={ligne.isAvance}>
+                                        <span class="meta-chip blue-chip">Avance</span>
+                                    </template>
+                                    <template if:true={ligne.categorieArticle}>
+                                        <span class="meta-chip">{ligne.categorieArticle}</span>
+                                    </template>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </template>
+
+            </div><!-- /detail-body -->
+
+            <!-- Footer -->
+            <div class="detail-footer">
+                <button class="btn btn-primary" onclick={closeDetail}>
+                    Fermer
+                </button>
+            </div>
+        </template>
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════════════
+         PAGE PRINCIPALE
+    ═══════════════════════════════════════════════════════════════════ -->
+    <div class="page">
+
+        <!-- PAGE HEADER -->
+        <div class="page-header">
+            <div class="page-header__left">
+                <h1>Mes Contrats</h1>
+                <p>Suivez et gérez l'ensemble de vos contrats.</p>
+            </div>
+        </div>
+
+        <!-- ALERT BANNER -->
+        <template if:true={hasExpiringContracts}>
+            <div class="alert-banner">
+                <span class="icon icon-xxs" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M12 4l8 14H4l8-14z"></path><path d="M12 9v4"></path><path d="M12 16h.01"></path></svg>
+                </span>
+                <span>
+                    <strong>{kpis.expirentBientot} contrat(s)</strong> expirent dans moins de 30 jours —
+                    anticipez le renouvellement.
+                </span>
+            </div>
+        </template>
+
+        <!-- KPI STRIP -->
+        <template if:true={kpis}>
+            <div class="kpi-strip">
+                <div class="kpi-card" onclick={handleFilterAll}>
+                    <div class="kpi-icon all">
+                        <span class="icon icon-sm" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><path d="M7 3h8l4 4v14H7z"></path><path d="M15 3v4h4"></path><path d="M10 12h6M10 16h6"></path></svg>
+                        </span>
+                    </div>
+                    <div class="kpi-body">
+                        <div class="val">{kpis.totalContrats}</div>
+                        <div class="lbl">Total contrats</div>
+                    </div>
+                </div>
+                <div class="kpi-card" onclick={handleFilterActive}>
+                    <div class="kpi-icon active-icon">
+                        <span class="icon icon-sm" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"></circle><path d="M8.5 12.5l2.5 2.5 4.5-5"></path></svg>
+                        </span>
+                    </div>
+                    <div class="kpi-body">
+                        <div class="val">{kpis.actifs}</div>
+                        <div class="lbl">Actifs</div>
+                    </div>
+                </div>
+                <div class="kpi-card" onclick={handleFilterSoon}>
+                    <div class="kpi-icon soon-icon">
+                        <span class="icon icon-sm" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v5l3 2"></path></svg>
+                        </span>
+                    </div>
+                    <div class="kpi-body">
+                        <div class="val">{kpis.expirentBientot}</div>
+                        <div class="lbl">Expirent bientôt</div>
+                    </div>
+                </div>
+                <div class="kpi-card" onclick={handleFilterExpired}>
+                    <div class="kpi-icon expired-icon">
+                        <span class="icon icon-sm" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"></circle><path d="M9 9l6 6M15 9l-6 6"></path></svg>
+                        </span>
+                    </div>
+                    <div class="kpi-body">
+                        <div class="val">{kpis.expires}</div>
+                        <div class="lbl">Expirés</div>
+                    </div>
+                </div>
+            </div>
+        </template>
+
+        <!-- FILTER BAR -->
+        <div class="filter-bar">
+            <div class="search-box">
+                <span class="icon icon-xxs search-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"></circle><path d="M16 16l5 5"></path></svg>
+                </span>
+                <input
+                    type="text"
+                    class="search-input"
+                    placeholder="Rechercher un contrat..."
+                    value={searchTerm}
+                    oninput={handleSearch}
+                />
+            </div>
+            <div class="filter-actions">
+                <button class={allFilterClass} onclick={handleFilterAll}>Tous</button>
+                <button class={activeFilterClass} onclick={handleFilterActive}>Actifs</button>
+                <button class={soonFilterClass} onclick={handleFilterSoon}>Bientôt expirés</button>
+                <button class={expiredFilterClass} onclick={handleFilterExpired}>Expirés</button>
+                <button class={pendingFilterClass} onclick={handleFilterPending}>En attente</button>
+                <button class="btn-filter-reset" onclick={handleClearFilters}>Réinitialiser</button>
+                <button class="btn-filter-reset" onclick={toggleSort}>{sortLabel}</button>
+                <lightning-combobox
+                    class="page-size-combobox"
+                    variant="label-hidden"
+                    value={pageSizeValue}
+                    options={pageSizePicklistOptions}
+                    onchange={handlePageSizeChange}>
+                </lightning-combobox>
+            </div>
+            <div class="filter-divider"></div>
+            <div class="results-count">
+                <strong>{filteredCount}</strong> résultats
+            </div>
+        </div>
+
+        <!-- LOADING -->
+        <template if:true={isLoading}>
+            <div class="loading-wrap">
+                <lightning-spinner alternative-text="Chargement…" size="medium"></lightning-spinner>
+            </div>
+        </template>
+
+        <!-- ERROR -->
+        <template if:true={hasError}>
+            <div class="error-state">
+                <span class="icon icon-md" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v5"></path><path d="M12 16h.01"></path></svg>
+                </span>
+                <p>{errorMessage}</p>
+            </div>
+        </template>
+
+        <!-- SECTION HEADER -->
+        <template if:false={isLoading}>
+            <div class="section-header">
+                <div class="section-header-left">
+                    <span class="section-h2">Liste des contrats</span>
+                    <span class="count">{startItem}–{endItem} sur {filteredCount}</span>
+                </div>
+            </div>
+
+            <!-- CONTRACTS GRID -->
+            <template if:true={hasContrats}>
+                <div class="contracts-grid">
+                    <template for:each={paginatedContrats} for:item="contrat">
+                        <div key={contrat.id} class={contrat.cardClass} onclick={handleCardClick} data-id={contrat.id}>
+                            <div class={contrat.accentClass}></div>
+                            <div class="card-body">
+                                <!-- Header row -->
+                                <div class="card-header-row">
+                                    <div>
+                                        <div class="card-ref">{contrat.name}</div>
+                                        <div class="card-title">{contrat.title}</div>
+                                    </div>
+                                    <span class={contrat.badgeClass}>{contrat.badgeLabel}</span>
+                                </div>
+
+                                <!-- Type + alert chip -->
+                                <div class="card-header-row card-meta-row">
+                                    <template if:true={contrat.isSoon}>
+                                        <span class="alert-chip">
+                                            <span class="icon icon-xxs" aria-hidden="true">
+                                                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v5l3 2"></path></svg>
+                                            </span>
+                                            Expire dans {contrat.nbrJoursExpiration} j
+                                        </span>
+                                    </template>
+                                </div>
+
+                                <!-- Dates -->
+                                <div class="dates-row">
+                                    <div class="date-item">
+                                        <span class="lbl">Début</span>
+                                        <span class="val">
+                                            <lightning-formatted-date-time value={contrat.dateDebut}
+                                                year="numeric" month="short" day="2-digit">
+                                            </lightning-formatted-date-time>
+                                        </span>
+                                    </div>
+                                    <div class="date-item">
+                                        <span class="lbl">Fin</span>
+                                        <span class="val">
+                                            <lightning-formatted-date-time value={contrat.dateFin}
+                                                year="numeric" month="short" day="2-digit">
+                                            </lightning-formatted-date-time>
+                                        </span>
+                                    </div>
+                                    <div class="date-item">
+                                        <span class="lbl">Lignes</span>
+                                        <span class="val">{contrat.lignes.length}</span>
+                                    </div>
+                                </div>
+
+                                <div class="card-divider"></div>
+
+                                <!-- Finance row -->
+                                <div class="finance-row">
+                                    <div class="finance-amount">
+                                        <div class="lbl">Montant total</div>
+                                        <div class="val">
+                                            <lightning-formatted-number value={contrat.montantTotal}
+                                                format-style="currency" currency-code={contrat.currencyCode}
+                                                maximum-fraction-digits="0">
+                                            </lightning-formatted-number>
+                                        </div>
+                                    </div>
+                                    <div class="progress-wrap">
+                                        <div class="p-lbl">
+                                            <span>Consommé</span>
+                                            <span>{contrat.consumedPercent} %</span>
+                                        </div>
+                                        <div class="progress-bar">
+                                            <div class={contrat.progressFillClass} style={contrat.progressStyle}></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div><!-- /card-body -->
+
+                            <!-- Card footer -->
+                            <div class="card-footer">
+                                <button class="btn btn-primary"
+                                    onclick={handleViewDetail} data-id={contrat.id}>
+                                    <span class="icon icon-xxs" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"></path><circle cx="12" cy="12" r="2.5"></circle></svg>
+                                    </span>
+                                    Voir détails
+                                </button>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+
+                <template if:true={showPaginationBar}>
+                <div class="pagination-bar">
+                    <div class="pagination-info">
+                        Affichage <strong>{startItem}</strong>–<strong>{endItem}</strong> sur <strong>{filteredCount}</strong>
+                    </div>
+                    <div class="pagination-actions">
+                        <button class="btn-page" onclick={handlePreviousPage} disabled={isPrevDisabled}>← Précédent</button>
+                        <span class="page-indicator">Page {currentPage} / {totalPages}</span>
+                        <button class="btn-page" onclick={handleNextPage} disabled={isNextDisabled}>Suivant →</button>
+                    </div>
+                </div>
+                </template>
+            </template>
+
+            <!-- EMPTY STATE -->
+            <template if:false={hasContrats}>
+                <div class="empty-state">
+                    <span class="icon icon-md" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M7 3h8l4 4v14H7z"></path><path d="M15 3v4h4"></path><path d="M9 13h8M9 17h6"></path></svg>
+                    </span>
+                    <p>Aucun contrat trouvé pour ces critères.</p>
+                </div>
+            </template>
+        </template>
+
+    </div><!-- /page -->
+</template>

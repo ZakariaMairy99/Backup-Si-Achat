@@ -1,0 +1,48 @@
+<template>
+    <div class="slds-table_edit_container slds-is-relative">
+        <table class="slds-table slds-table_cell-buffer slds-table_bordered slds-table_col-bordered">
+            <thead>
+                <tr class="slds-line-height_reset">
+                    <th class="" scope="col">
+                        <div class="slds-truncate" title="ID Offre">ID Offre</div>
+                    </th>
+                    <th class="" scope="col">
+                        <div class="slds-truncate" title="Produit">Produit</div>
+                    </th>
+                    <th class="" scope="col">
+                        <div class="slds-truncate" title="Date">Date</div>
+                    </th>
+                    <th class="" scope="col">
+                        <div class="slds-truncate" title="Montant">Montant</div>
+                    </th>
+                    <th class="" scope="col">
+                        <div class="slds-truncate" title="Statut">Statut</div>
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                <template for:each={offers} for:item="offer">
+                    <tr class="slds-hint-parent" key={offer.id}>
+                        <th data-label="ID Offre" scope="row">
+                            <div class="slds-truncate" title={offer.id}>{offer.id}</div>
+                        </th>
+                        <td data-label="Produit">
+                            <div class="slds-truncate" title={offer.product}>{offer.product}</div>
+                        </td>
+                        <td data-label="Date">
+                            <div class="slds-truncate" title={offer.date}>{offer.date}</div>
+                        </td>
+                        <td data-label="Montant">
+                            <div class="slds-truncate" title={offer.amount}>
+                                <lightning-formatted-number value={offer.amount} format-style="currency" currency-code="USD"></lightning-formatted-number>
+                            </div>
+                        </td>
+                        <td data-label="Statut">
+                             <span class={offer.statusClass}>{offer.status}</span>
+                        </td>
+                    </tr>
+                </template>
+            </tbody>
+        </table>
+    </div>
+</template>

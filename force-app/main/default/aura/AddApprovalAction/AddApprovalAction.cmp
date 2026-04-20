@@ -1,0 +1,19 @@
+<aura:component implements="force:lightningQuickAction,force:hasRecordId" 
+                controller="ApprovalProcessActionsController">
+    
+    <aura:attribute name="recordId" type="id" />   
+    <aura:attribute name="jsonWrap" type="WR001_GetApprovalMatrix" /> 
+ 
+    <aura:attribute name="disabledApprove" type="Boolean" default="false" />
+    <aura:attribute name="disabledReject" type="Boolean" default="false" />
+    <aura:attribute name="disabledAddApprover" type="Boolean" default="false" />
+    
+    
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}"/>
+    
+    <lightning:buttonGroup>
+        <lightning:button label="Approuver" onclick="{!c.approve}" disabled="{!v.disabledApprove}"/>
+        <lightning:button label="Rejeter" onclick="{!c.reject}" disabled="{!v.disabledReject}"/>
+        <lightning:button label="Ajouter Approbateur" onclick="{!c.jsAddApprover}" disabled="{!v.disabledAddApprover}" />
+    </lightning:buttonGroup>
+</aura:component>

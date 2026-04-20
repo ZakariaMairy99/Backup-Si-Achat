@@ -1,0 +1,15 @@
+<template>
+    <c-lwc-alert-test-2 title="Mon titre"
+        body="Lorem ipsum dolor sit amet consectetur adipisicing elit. Modi, a sed. Dignissimos ipsa et velit? Blanditiis aincidunt."
+        type="info">
+    </c-lwc-alert-test-2>
+    <br>
+
+
+    <template for:each={alerts} for:item="alert">
+        <c-lwc-alert-test-1 key={alert.id} title={alert.title}
+            body={alert.body} type={alert.type}>
+        </c-lwc-alert-test-1>
+        <br key={alert.id}>
+    </template>
+</template>

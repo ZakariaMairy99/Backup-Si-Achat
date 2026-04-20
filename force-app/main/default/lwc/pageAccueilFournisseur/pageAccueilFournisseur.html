@@ -1,0 +1,608 @@
+<template>
+    <div class="dashboard-container">
+
+        <!-- ═══════════════════════════════════════ -->
+        <!-- 🆕 BANNIÈRE NOUVEAUX APPELS D'OFFRES   -->
+        <!-- ═══════════════════════════════════════ -->
+        <template if:true={hasNewTenders}>
+            <div class="new-ao-banner">
+                <div class="new-ao-banner-left">
+                    <span class="new-ao-pulse"></span>
+                    <svg class="new-ao-banner-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false">
+                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                        <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                    </svg>
+                    <div class="new-ao-banner-text">
+                        <strong>{newTendersLabel}</strong>
+                        <span class="new-ao-banner-sub">Consultez-les dès maintenant avant la clôture des candidatures.</span>
+                    </div>
+                </div>
+                <div class="new-ao-banner-actions">
+                    <template for:each={newTenders} for:item="ao">
+                        <button
+                            key={ao.tenderRecord.Id}
+                            class="btn-banner-ao"
+                            data-id={ao.tenderRecord.Id}
+                            onclick={handleNavigateToNewAO}>
+                            {ao.tenderRecord.Name} →
+                        </button>
+                    </template>
+                    <button class="btn-banner-dismiss" type="button" aria-label="Fermer les nouvelles notifications" onclick={handleDismissNewAO}>✕</button>
+                </div>
+            </div>
+        </template>
+
+        <!-- ═══════════════════════════════════════ -->
+        <!-- HERO BANNER                             -->
+        <!-- ═══════════════════════════════════════ -->
+        <div class="dashboard-hero-container">
+            <div class="grid-pattern"></div>
+            <div class="shape shape-1"></div>
+            <div class="shape shape-2"></div>
+            <div class="shape shape-3"></div>
+            <div class="shape shape-4"></div>
+            <div class="shape shape-5"></div>
+
+            <div class="content-wrapper">
+                <div class="text-section">
+                    <p class="hero-eyebrow">
+                        <span class="hero-eyebrow-dot"></span>
+                        {heroGreeting}
+                    </p>
+                    <h1 class="hero-title">Bienvenue, <span class="hero-name">{currentUserFirstName}👋🏻!</span></h1>
+                    <p class="hero-subtitle">{heroSubtitle}</p>
+                    <div class="hero-meta">
+                        <span class="hero-meta-item">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                                <line x1="16" y1="2" x2="16" y2="6"/>
+                                <line x1="8" y1="2" x2="8" y2="6"/>
+                                <line x1="3" y1="10" x2="21" y2="10"/>
+                            </svg>
+                            {currentDate}
+                        </span>
+                        <span class="hero-meta-sep">·</span>
+                        <span class="hero-meta-item">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <polyline points="12 6 12 12 16 14"/>
+                            </svg>
+                            {currentTime}
+                        </span>
+                        <template if:true={hasUrgentActions}>
+                            <span class="hero-meta-sep">·</span>
+                            <span class="hero-meta-item hero-meta-urgent">{urgentCount} action(s) urgente(s)</span>
+                        </template>
+                        <template if:true={hasNewTenders}>
+                            <span class="hero-meta-sep">·</span>
+                            <span class="hero-meta-item hero-meta-new">{newTendersCount} nouveau(x) AO</span>
+                        </template>
+                    </div>
+                    <!-- Bouton hero → page liste AO ouverts -->
+                    <button class="btn-glass" onclick={handleViewAllOpen}>
+                        Explorer les appels d'offres →
+                    </button>
+                </div>
+
+                <!-- Hero right stats -->
+                <div class="hero-stats-block">
+                    <div class="hero-stat">
+                        <span class="hero-stat-num">{openCount}</span>
+                        <span class="hero-stat-lbl">AO ouverts</span>
+                    </div>
+                    <div class="hero-stat-divider"></div>
+                    <div class="hero-stat">
+                        <span class="hero-stat-num hero-stat-restricted">{restrictedCount}</span>
+                        <span class="hero-stat-lbl">AO restreints</span>
+                    </div>
+                    <div class="hero-stat-divider"></div>
+                    <div class="hero-stat">
+                        <span class="hero-stat-num">{submissionsCount}</span>
+                        <span class="hero-stat-lbl">Soumissions</span>
+                    </div>
+                    <div class="hero-stat-divider"></div>
+                    <div class="hero-stat">
+                        <span class="hero-stat-num hero-stat-urgent">{urgentCount}</span>
+                        <span class="hero-stat-lbl">Urgents</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════ -->
+        <!-- KPI BAR — 3 cartes uniquement           -->
+        <!-- ═══════════════════════════════════════ -->
+        <div class="kpi-row kpi-row-3">
+            <!-- Brouillons -->
+            <div class="kpi-card">
+                <div class="kpi-icon" aria-hidden="true">
+                    <svg class="kpi-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                        <path d="M4 4v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8.5L15.5 4H6a2 2 0 0 0-2 2z"/>
+                        <path d="M15 4v4.5a1 1 0 0 0 1 1H20"/>
+                        <line x1="8" y1="13" x2="14" y2="13"/>
+                        <line x1="8" y1="17" x2="12" y2="17"/>
+                    </svg>
+                </div>
+                <div class="kpi-info">
+                    <div class="kpi-number">{draftCount}</div>
+                    <div class="kpi-label">Brouillons</div>
+                </div>
+            </div>
+            <!-- Soumissions envoyées -->
+            <div class="kpi-card">
+                <div class="kpi-icon" aria-hidden="true">
+                    <svg class="kpi-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 2L11 13"/>
+                        <path d="M22 2L15 22l-4-9-9-4z"/>
+                    </svg>
+                </div>
+                <div class="kpi-info">
+                    <div class="kpi-number">{submissionsCount}</div>
+                    <div class="kpi-label">Soumissions envoyées</div>
+                </div>
+            </div>
+            <!-- Échéance < 48h -->
+            <div class="kpi-card kpi-urgent">
+                <div class="kpi-icon" aria-hidden="true">
+                    <svg class="kpi-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="9"/>
+                        <path d="M12 7v5l3 2"/>
+                    </svg>
+                </div>
+                <div class="kpi-info">
+                    <div class="kpi-number">{urgentCount}</div>
+                    <div class="kpi-label">Échéance &lt; 48h</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════ -->
+        <!-- MAIN CONTENT                            -->
+        <!-- ═══════════════════════════════════════ -->
+        <div class="content-container">
+            <lightning-layout multiple-rows="true">
+
+                <!-- LEFT COLUMN (8 cols) -->
+                <lightning-layout-item size="12" medium-device-size="8" padding="around-small">
+
+                    <!-- ─── ACTIONS URGENTES ─── -->
+                    <template if:true={hasUrgentActions}>
+                        <div class="bel-card slds-m-bottom_medium">
+                            <div class="card-header">
+                                <span class="card-title">Actions urgentes</span>
+                                <span class="badge badge-urgent">{urgentCount}</span>
+                            </div>
+                            <div class="card-body">
+                                <template for:each={urgentTenders} for:item="ao">
+                                    <div key={ao.tenderRecord.Id} class="urgent-item">
+                                        <svg class="urgent-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                            <circle cx="12" cy="13" r="7"/>
+                                            <path d="M12 10v3l2 1"/>
+                                            <path d="M7 3L5 5"/>
+                                            <path d="M17 3l2 2"/>
+                                        </svg>
+                                        <div class="urgent-content">
+                                            <div class="urgent-ref">{ao.tenderRecord.Name}</div>
+                                            <div class="urgent-desc">Clôture imminente — Agissez maintenant</div>
+                                        </div>
+                                        <!-- Urgent → page liste AO ouverts -->
+                                        <button
+                                            class="btn-primary-sm"
+                                            data-id={ao.tenderRecord.Id}
+                                            onclick={handleNavigateToOpenAOList}>
+                                            Voir l'AO →
+                                        </button>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </template>
+
+                    <!-- ─── APPELS D'OFFRES OUVERTS (3 derniers) ─── -->
+                    <div class="bel-card slds-m-bottom_medium">
+                        <div class="card-header">
+                            <span class="card-title">Appels d'Offres Ouverts</span>
+                            <!-- "Voir tous" → page liste filtrée ouverts -->
+                            <a class="view-all" onclick={handleViewAllOpen}>
+                                Voir tous ({openCount}) →
+                            </a>
+                        </div>
+                        <div class="card-body no-padding">
+
+                            <template if:true={isLoadingOpen}>
+                                <div class="state-center">
+                                    <lightning-spinner alternative-text="Chargement..." size="small"></lightning-spinner>
+                                </div>
+                            </template>
+
+                            <template if:true={error}>
+                                <div class="state-error">Une erreur est survenue lors du chargement.</div>
+                            </template>
+
+                            <template if:false={isLoadingOpen}>
+                                <template if:true={hasTenders}>
+                                    <!-- Bandeau "3 sur N" si plus de 3 AO -->
+                                    <template if:true={hasMoreOpen}>
+                                        <div class="preview-info-bar preview-info-bar-open">
+                                            Affichage des 3 derniers AO sur {openCount} disponibles
+                                        </div>
+                                    </template>
+                                    <div class="table-wrap">
+                                        <table class="bel-table open-tenders-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Référence</th>
+                                                    <th>Catégorie</th>
+                                                    <th>Date limite</th>
+                                                    <th>Statut</th>
+                                                    <th>Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <template for:each={openTendersPreview} for:item="ao">
+                                                    <tr key={ao.tenderRecord.Id}>
+                                                        <td>
+                                                            <span class="ao-ref">
+                                                                {ao.tenderRecord.Name}
+                                                                <template if:true={ao.isNew}>
+                                                                    <span class="badge-new-inline">
+                                                                        <span class="badge-pulse-dot" aria-hidden="true"></span>
+                                                                        Nouveau
+                                                                    </span>
+                                                                </template>
+                                                            </span>
+                                                        </td>
+                                                        <td>
+                                                            <span class="status-badge status-open">{ao.tenderRecord.Category__c}</span>
+                                                        </td>
+                                                        <td>
+                                                            <span class="deadline-text">
+                                                                <lightning-formatted-date-time
+                                                                    value={ao.tenderRecord.Date_Limite_Reponse__c}
+                                                                    year="numeric" month="short" day="2-digit">
+                                                                </lightning-formatted-date-time>
+                                                            </span>
+                                                        </td>
+                                                        <td>
+                                                            <span class="status-badge status-open">Ouvert</span>
+                                                        </td>
+                                                        <td>
+                                                            <!-- "Voir détails" → page liste AO ouverts -->
+                                                            <button
+                                                                class="btn-secondary-sm btn-open-sm"
+                                                                data-id={ao.tenderRecord.Id}
+                                                                onclick={handleNavigateToOpenAOList}>
+                                                                Voir détails
+                                                            </button>
+                                                        </td>
+                                                    </tr>
+                                                </template>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <!-- Footer "Voir tous" si plus de 3 -->
+                                    <template if:true={hasMoreOpen}>
+                                        <div class="table-footer">
+                                            <button class="btn-view-more" onclick={handleViewAllOpen}>
+                                                Voir les {openCount} appels d'offres ouverts →
+                                            </button>
+                                        </div>
+                                    </template>
+                                </template>
+
+                                <template if:false={hasTenders}>
+                                    <template if:false={error}>
+                                        <div class="state-empty">
+                                            <span class="state-empty-icon" aria-hidden="true">
+                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                                    <rect x="3" y="5" width="18" height="14" rx="2"/>
+                                                    <path d="M3 7l9 6 9-6"/>
+                                                </svg>
+                                            </span>
+                                            <p>Aucun appel d'offre ouvert pour le moment.</p>
+                                        </div>
+                                    </template>
+                                </template>
+                            </template>
+                        </div>
+                    </div>
+
+                    <!-- ─── APPELS D'OFFRES RESTREINTS (3 derniers) ─── -->
+                    <div class="bel-card slds-m-bottom_medium">
+                        <div class="card-header card-header-restricted">
+                            <span class="card-title">Appels d'Offres Restreints</span>
+                            <!-- "Voir tous" → page liste filtrée restreints -->
+                            <a class="view-all" onclick={handleViewAllRestricted}>
+                                Voir tous ({restrictedCount}) →
+                            </a>
+                        </div>
+                        <div class="card-body no-padding">
+
+                            <template if:true={isLoadingRestricted}>
+                                <div class="state-center">
+                                    <lightning-spinner alternative-text="Chargement..." size="small"></lightning-spinner>
+                                </div>
+                            </template>
+
+                            <template if:false={isLoadingRestricted}>
+                                <template if:true={hasRestrictedTenders}>
+                                    <div class="restricted-info-bar">
+                                        Ces appels d'offres vous sont destinés personnellement. Accès confidentiel.
+                                    </div>
+                                    <template if:true={hasMoreRestricted}>
+                                        <div class="preview-info-bar preview-info-bar-blue">
+                                            Affichage des 3 derniers AO sur {restrictedCount} disponibles
+                                        </div>
+                                    </template>
+                                    <div class="table-wrap">
+                                        <table class="bel-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Référence</th>
+                                                    <th>Catégorie</th>
+                                                    <th>Date limite</th>
+                                                    <th>Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <template for:each={restrictedTendersPreview} for:item="ao">
+                                                    <tr key={ao.tenderRecord.Id} class="restricted-row">
+                                                        <td>
+                                                            <span class="ao-ref ao-ref-restricted">
+                                                                {ao.tenderRecord.Name}
+                                                                <template if:true={ao.isNew}>
+                                                                    <span class="badge-new-inline">
+                                                                        <span class="badge-pulse-dot" aria-hidden="true"></span>
+                                                                        Nouveau
+                                                                    </span>
+                                                                </template>
+                                                            </span>
+                                                            <span class={ao.invitationStatusClass}>{ao.invitationStatusLabel}</span>
+                                                        </td>
+                                                        <td>
+                                                            <span class="status-badge status-restricted">{ao.tenderRecord.Category__c}</span>
+                                                        </td>
+                                                        <td>
+                                                            <span class="deadline-text">
+                                                                <lightning-formatted-date-time
+                                                                    value={ao.tenderRecord.Date_Limite_Reponse__c}
+                                                                    year="numeric" month="short" day="2-digit">
+                                                                </lightning-formatted-date-time>
+                                                            </span>
+                                                        </td>
+                                                        <td>
+                                                            <!-- "Accéder" → page liste AO restreints -->
+                                                            <button
+                                                                class="btn-restricted-sm"
+                                                                data-id={ao.tenderRecord.Id}
+                                                                onclick={handleNavigateToRestrictedAOList}>
+                                                                Accéder
+                                                            </button>
+                                                        </td>
+                                                    </tr>
+                                                </template>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <template if:true={hasMoreRestricted}>
+                                        <div class="table-footer">
+                                            <button class="btn-view-more btn-view-more-restricted" onclick={handleViewAllRestricted}>
+                                                Voir les {restrictedCount} appels d'offres restreints →
+                                            </button>
+                                        </div>
+                                    </template>
+                                </template>
+
+                                <template if:false={hasRestrictedTenders}>
+                                    <div class="state-empty">
+                                        <span class="state-empty-icon" aria-hidden="true">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                                <rect x="5" y="11" width="14" height="9" rx="2"/>
+                                                <path d="M8 11V8a4 4 0 0 1 8 0v3"/>
+                                            </svg>
+                                        </span>
+                                        <p>Vous n'avez aucun appel d'offre restreint assigné.</p>
+                                    </div>
+                                </template>
+                            </template>
+                        </div>
+                    </div>
+
+                    <!-- ─── MES SOUMISSIONS RÉCENTES ─── -->
+                    <div class="bel-card slds-m-bottom_medium">
+                        <div class="card-header">
+                            <span class="card-title">Mes Soumissions Récentes</span>
+                            <a class="view-all" onclick={handleViewAllSubmissions}>Voir tout →</a>
+                        </div>
+                        <div class="card-body no-padding">
+                            <template if:true={hasSubmissions}>
+                                <div class="table-wrap">
+                                    <table class="bel-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Référence AO</th>
+                                                <th>Catégorie</th>
+                                                <th>Date soumission</th>
+                                                <th>Statut</th>
+                                                <th>Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <template for:each={recentSubmissions} for:item="sub">
+                                                <tr key={sub.Id}>
+                                                    <td><span class="ao-ref">{sub.Appel_Offres__r.Name}</span></td>
+                                                    <td><span class="status-badge status-submitted">{sub.Appel_Offres__r.Category__c}</span></td>
+                                                    <td>
+                                                        <span class="deadline-text">
+                                                            <lightning-formatted-date-time
+                                                                value={sub.Date_Soumission__c}
+                                                                year="numeric" month="short" day="2-digit">
+                                                            </lightning-formatted-date-time>
+                                                        </span>
+                                                    </td>
+                                                    <td>
+                                                        <span class="status-badge status-eval">{sub.Statut__c}</span>
+                                                    </td>
+                                                    <td>
+                                                        <button
+                                                            class="btn-ghost-sm"
+                                                            data-id={sub.Id}
+                                                            onclick={handleNavigateToSubmission}>
+                                                            Consulter
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                            </template>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </template>
+                            <template if:false={hasSubmissions}>
+                                <div class="state-empty">
+                                    <span class="state-empty-icon" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M8 3h8"/>
+                                            <rect x="5" y="5" width="14" height="16" rx="2"/>
+                                            <path d="M8 10h8M8 14h8"/>
+                                        </svg>
+                                    </span>
+                                    <p>Aucune soumission récente.</p>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+
+                </lightning-layout-item>
+
+                <!-- RIGHT SIDEBAR (4 cols) -->
+                <lightning-layout-item size="12" medium-device-size="4" padding="around-small">
+
+                    <!-- ─── NOTIFICATIONS ─── -->
+                    <div class="bel-card slds-m-bottom_medium">
+                        <div class="card-header">
+                            <span class="card-title">Notifications</span>
+                            <template if:true={hasNewTenders}>
+                                <span class="badge badge-new">{newTendersCount} nouveau(x)</span>
+                            </template>
+                        </div>
+                        <div class="card-body">
+                            <template if:true={hasPendingInvitationActions}>
+                                <template for:each={pendingInvitationTenders} for:item="ao">
+                                    <div key={ao.tenderRecord.Id} class="notif-item notif-item-invite">
+                                        <div class="notif-dot notif-dot-new"></div>
+                                        <div class="notif-content">
+                                            <div class="notif-text">Invitation restreinte : <strong>{ao.tenderRecord.Name}</strong></div>
+                                            <div class="notif-time">Confirmez votre participation</div>
+                                            <div class="notif-actions">
+                                                <button class="btn-notif-accept" data-id={ao.tenderRecord.Id} onclick={handleAcceptInvitationQuick}>Accepter</button>
+                                                <button class="btn-notif-decline" data-id={ao.tenderRecord.Id} onclick={handleDeclineInvitationQuick}>Refuser</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </template>
+                            </template>
+
+                            <template if:true={hasCreationInvitations}>
+                                <template for:each={creationInvitationTenders} for:item="ao">
+                                    <div key={ao.tenderRecord.Id} class="notif-item notif-item-new">
+                                        <div class="notif-dot notif-dot-new"></div>
+                                        <div>
+                                            <div class="notif-text">RFQ en préparation : <strong>{ao.tenderRecord.Name}</strong></div>
+                                            <div class="notif-time">Invitation en cours de création</div>
+                                        </div>
+                                    </div>
+                                </template>
+                            </template>
+
+                            <template if:true={hasNewTenders}>
+                                <template for:each={newTenders} for:item="ao">
+                                    <div key={ao.tenderRecord.Id} class="notif-item notif-item-new">
+                                        <div class="notif-dot notif-dot-new"></div>
+                                        <div>
+                                            <div class="notif-text">Nouvel AO publié : <strong>{ao.tenderRecord.Name}</strong></div>
+                                            <div class="notif-time">Récemment publié</div>
+                                        </div>
+                                    </div>
+                                </template>
+                            </template>
+                            <template if:true={hasUrgentActions}>
+                                <template for:each={urgentTenders} for:item="ao">
+                                    <div key={ao.tenderRecord.Id} class="notif-item notif-item-urgent">
+                                        <div class="notif-dot notif-dot-urgent"></div>
+                                        <div>
+                                            <div class="notif-text">Clôture imminente : <strong>{ao.tenderRecord.Name}</strong></div>
+                                            <div class="notif-time">Moins de 48h restantes</div>
+                                        </div>
+                                    </div>
+                                </template>
+                            </template>
+                            <template if:false={hasAnyNotifications}>
+                                    <div class="state-empty">
+                                        <span class="state-empty-icon" aria-hidden="true">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                                <circle cx="12" cy="12" r="9"/>
+                                                <path d="M8 12l3 3 5-6"/>
+                                            </svg>
+                                        </span>
+                                        <p>Aucune notification en attente.</p>
+                                    </div>
+                            </template>
+                        </div>
+                    </div>
+
+                    <!-- ─── LIENS DIRECTS ─── -->
+                    <div class="bel-card">
+                        <div class="card-header">
+                            <span class="card-title">Liens Directs</span>
+                        </div>
+                        <div class="card-body no-padding">
+                            <ul class="direct-links-list">
+                                <!-- Site officiel BEL -->
+                                <li>
+                                    <a onclick={handleNavigateToBelWebsite} class="direct-link-item">
+                                        <span class="direct-link-icon" aria-hidden="true">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                                <circle cx="12" cy="12" r="9"/>
+                                                <path d="M3 12h18"/>
+                                                <path d="M12 3a14 14 0 0 1 0 18"/>
+                                                <path d="M12 3a14 14 0 0 0 0 18"/>
+                                            </svg>
+                                        </span>
+                                        <span>Site officiel Royal Air Maroc</span>
+                                        <span class="direct-link-arrow">→</span>
+                                    </a>
+                                </li>
+                                <!-- Mes Dossiers -->
+                                <li>
+                                    <a href="javascript:void(0);" class="direct-link-item">
+                                        <span class="direct-link-icon" aria-hidden="true">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M3 8a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                                            </svg>
+                                        </span>
+                                        <span>Mes Dossiers</span>
+                                        <span class="direct-link-arrow">→</span>
+                                    </a>
+                                </li>
+                                <!-- Profil Fournisseur -->
+                                <li>
+                                    <a href="javascript:void(0);" class="direct-link-item">
+                                        <span class="direct-link-icon" aria-hidden="true">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                                <circle cx="12" cy="8" r="3.5"/>
+                                                <path d="M5 19a7 7 0 0 1 14 0"/>
+                                            </svg>
+                                        </span>
+                                        <span>Profil Fournisseur</span>
+                                        <span class="direct-link-arrow">→</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                </lightning-layout-item>
+            </lightning-layout>
+        </div>
+    </div>
+</template>

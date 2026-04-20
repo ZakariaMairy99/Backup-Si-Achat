@@ -1,0 +1,114 @@
+<template>
+    <div class="app-container">
+        <div class="main-card">
+            <div class="brand-accent-bar"></div>
+
+            <header class="header-section">
+                <div class="header-titles">
+                    <h1 class="title-primary">Mapper les colonnes CSV</h1>
+                    <p class="title-secondary">Associez chaque colonne de votre fichier au champ Salesforce correspondant.</p>
+                </div>
+                <div class="header-status-group">
+                    <div class="status-badge">
+                        <span class="pulse-dot"></span> Étape 3 sur 3
+                    </div>
+                    <div class="columns-pill">
+                        <lightning-icon icon-name="utility:table" size="xx-small"></lightning-icon>
+                        <span>{headers.length} Colonnes</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Secondary Actions Row -->
+<div class="action-toolbar">
+    <!-- Improved Magic Button -->
+    <button class="btn-magic" onclick={handleAutoMap}>
+        <div class="magic-icon-wrapper">
+            <lightning-icon icon-name="utility:magicwand" size="xx-small" variant="inverse"></lightning-icon>
+        </div>
+        <span>Mapper automatiquement</span>
+    </button>
+
+    <!-- Improved Effacer Button -->
+    <button class="btn-clear-all" onclick={handleClearAll}>
+        <lightning-icon icon-name="utility:delete" size="xx-small" class="red-icon"></lightning-icon>
+        <span>Effacer tous les mappings</span>
+    </button>
+</div>
+
+            <div class="content-scroller">
+                <template if:true={errorMessage}>
+                    <div class="alert-banner">
+                        <lightning-icon icon-name="utility:error" size="x-small" variant="error"></lightning-icon>
+                        <span>{errorMessage}</span>
+                    </div>
+                </template>
+
+                <div class="mapping-container">
+                    <div class="mapping-header-row">
+                        <div class="col-header">COLONNE SOURCE (FICHIER)</div>
+                        <div class="col-header center"></div>
+                        <div class="col-header">CHAMP CIBLE (SALESFORCE)</div>
+                    </div>
+
+                    <template if:true={hasData}>
+                        <template for:each={headers} for:item="h" for:index="idx">
+                            <div key={h.name} class="mapping-row">
+                                <!-- Source -->
+                                <div class="source-item">
+                                    <span class="source-label">{h.name}</span>
+                                    <span class="csv-tag">CSV</span>
+                                </div>
+
+                                <!-- Connector -->
+                                <div class="connector">
+                                    <div class="connector-line"></div>
+                                    <lightning-icon icon-name="utility:forward" size="xx-small"></lightning-icon>
+                                </div>
+
+                                <!-- Target Select -->
+<div class="target-item">
+    <div class="select-box">
+        <lightning-combobox
+            data-idx={idx}
+            value={h.selectedApi}
+            options={h.options}
+            placeholder="Sélectionner un champ..."
+            onchange={handleChange}
+            variant="label-hidden"
+            dropdown-alignment="auto"
+            class="custom-combobox mapping-select">
+        </lightning-combobox>
+        
+        <!-- Clean Red X (No background, smaller) -->
+        <template if:true={h.selectedApi}>
+            <button class="cell-clear" data-idx={idx} onclick={handleClearMapping} title="Effacer">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+        </template>
+    </div>
+</div>
+                            </div>
+                        </template>
+                    </template>
+
+                    <template if:false={hasData}>
+                        <div class="empty-mapping">
+                            <p>Aucune donnée à mapper. Veuillez retourner à l'étape précédente.</p>
+                        </div>
+                    </template>
+                </div>
+            </div>
+
+            <footer class="footer-section">
+                <button class="btn-ghost" onclick={handlePrevClick}>Précédent</button>
+                <button class="btn-continue" onclick={handleNextClick}>
+                    <span>Finaliser</span>
+                    <div class="btn-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </div>
+                </button>
+            </footer>
+        </div>
+    </div>
+</template>

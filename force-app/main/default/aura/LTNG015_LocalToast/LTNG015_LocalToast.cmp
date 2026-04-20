@@ -1,0 +1,16 @@
+<aura:component>
+
+    <!--START attributes-->
+    <aura:attribute name="variant" type="String"/><!-- success | error | warning -->
+    <aura:attribute name="message" type="String"/>
+
+    <!--END attributes-->
+
+    <div class="{!'roundedCorner slds-theme--'+ v.variant + ' slds-m-bottom_xx-small ' + v.variant}">
+        <lightning:icon style="padding-left: 4px;" iconName="{!'utility:' + v.variant}" alternative-text="{!v.variant}" variant="{!v.variant == 'warning' ? '' : 'inverse'}"
+                title="icon"></lightning:icon>
+        <div class="slds-col slds-align-middle">
+            <h2 class="slds-text-heading_small">&nbsp;&nbsp;{!v.message}</h2>
+        </div>
+    </div>
+</aura:component>

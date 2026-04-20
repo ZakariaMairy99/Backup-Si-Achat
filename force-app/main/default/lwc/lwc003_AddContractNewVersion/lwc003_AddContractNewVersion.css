@@ -1,0 +1,34 @@
+/* .meter { 
+    height: 10px;
+    position: relative;
+    background: #d0ebf7;
+    overflow: hidden;
+}
+
+.meter span {
+    display: block;
+    height: 100%;
+}
+
+.progress {
+    background-color: #0ab2f5;
+    animation: progressBar 5s ease-in-out infinite;
+    animation-fill-mode:both; 
+}
+
+@keyframes progressBar {
+  0% { width: 0; }
+  100% { width: 100%; }
+} 
+.slds-modal__container {
+    width: 100% !important;
+    max-width: 100% !important;
+    transform: none !important;  
+
+  
+  
+  
+  }
+.closeIcon {
+    display:none !important;
+  }*/

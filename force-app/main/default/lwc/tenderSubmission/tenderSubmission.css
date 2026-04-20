@@ -1,0 +1,58 @@
+.submission-container {
+    padding: 2.5rem;
+    background-color: #f4f6f9;
+    min-height: calc(100vh - 100px);
+}
+
+.readonly-banner {
+    background-color: #0069B4;
+    color: white;
+    padding: 15px;
+    border-radius: 8px;
+    font-weight: 600;
+    text-align: center;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.section-card, .sidebar-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+.section-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #1b5297;
+    margin-bottom: 1rem;
+    border-bottom: 2px solid #f0f2f5;
+    padding-bottom: 0.5rem;
+}
+
+.header h1 {
+    color: #1b5297;
+}
+
+.font-bold {
+    font-weight: 800;
+}
+
+.submit-btn {
+    --slds-c-button-brand-color-background: #0069B4;
+    --slds-c-button-brand-color-border: #0069B4;
+}
+
+.file-item {
+    display: flex;
+    align-items: center;
+}
+
+.file-item a {
+    color: #0069B4;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.file-item a:hover {
+    text-decoration: underline;
+}

@@ -1,0 +1,201 @@
+<aura:component 
+    controller="LightningTableController"
+    implements="flexipage:availableForAllPageTypes,flexipage:availableForRecordHome,force:hasRecordId,forceCommunity:availableForAllPageTypes,force:lightningQuickAction"
+    access="global">
+
+    <!-- ATTRIBUTES -->
+    <aura:attribute name="sObjectName" type="String" />
+    <aura:attribute name="fieldSetName" type="String" />
+    <aura:attribute name="fieldSetNameInPreview" type="String" />
+    <aura:attribute name="fieldSetValues" type="List" />
+    <aura:attribute name="fieldSetValuesToDisplay" type="List" />
+    <aura:attribute name="tableRecords" type="List" />
+    <aura:attribute name="parentFieldName" type="String" />
+    <aura:attribute name="parentRecordId" type="String" />
+    <aura:attribute name="selectedId" type="Id" />
+    <aura:attribute name="isLocked" type="Boolean" />
+    <aura:attribute name="isLocked2" type="Boolean" />
+    <aura:attribute name="displayLock" type="Boolean" />
+    <aura:attribute name="afficherPopUp" type="Boolean" default="false" />
+    <aura:attribute name="showConfirmModel" type="Boolean" default="false" />
+    <aura:attribute name="approbationStatus" type="String" />
+    <aura:attribute name="childAttribute" type="String" />
+
+    <!-- modes -->
+    <aura:attribute name="mode" type="String" default="VIEW" />
+    <aura:attribute name="selectedLines" type="List" />
+
+    <aura:handler name="init" value="{! this }" action="{! c.doInit }" />
+
+    <!-- TABLE -->
+    <div class="slds-table--header-fixed_container height1">
+        <div class="slds-scrollable height2">
+            <table class="slds-table slds-table_cell-buffer slds-table_bordered slds-table--header-fixed slds-table--footer-fixed">
+                <thead class="slds-line-height_reset">
+                    <tr>
+                        <aura:if isTrue="{! v.mode == 'SELECT' }">
+                            <th></th>
+                        </aura:if>
+
+                        <aura:iteration items="{! v.fieldSetValues }" var="field">
+                            <aura:if isTrue="{! field.label == 'Ic' }">
+                                <th></th>
+                                <aura:set attribute="else">
+                                    <th>{! field.label }</th>
+                                </aura:set>
+                            </aura:if>
+                        </aura:iteration>
+
+                        <th></th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <aura:iteration items="{! v.tableRecords }" var="row">
+                        <tr>
+
+                            <!-- Checkbox in SELECT mode -->
+                            <aura:if isTrue="{! v.mode == 'SELECT' }">
+                                <td>
+                                    <ui:inputCheckbox 
+                                        aura:id="checkbox"
+                                        class="label-hidden"
+                                        name="{! row.Id }"
+                                        change="{! c.onRowSelection }" />
+                                </td>
+                            </aura:if>
+
+                            <!-- Fields -->
+                            <aura:iteration items="{! v.fieldSetValues }" var="field">
+                                <td>
+                                    <c:LightningCell record="{! row }" field="{! field }" />
+                                </td>
+                            </aura:iteration>
+
+                            <!-- Action buttons -->
+                            <td>
+                                <lightning:button class="buttonPreview"
+                                                  variant="brand"
+                                                  value="{! row.Id }"
+                                                  onclick="{! c.clickPreview }">
+                                    <lightning:icon iconName="utility:preview" size="xx-small" />
+                                </lightning:button>
+
+                                <aura:if isTrue="{! not(v.isLocked) }">
+                                    <aura:if isTrue="{! not(v.isLocked2) }">
+
+                                        <aura:if isTrue="{! v.displayLock }">
+                                            <aura:if isTrue="{! v.approbationStatus == 'En cours de création' }">
+                                                <lightning:button class="buttonClone"
+                                                                  variant="brand"
+                                                                  value="{! row.Id }"
+                                                                  onclick="{! c.clickClone }"
+                                                                  disabled="{! v.isLocked }">
+                                                    <lightning:icon iconName="utility:add" size="xx-small" />
+                                                </lightning:button>
+                                            </aura:if>
+                                        </aura:if>
+
+                                        <lightning:button class="buttonEdit"
+                                                          variant="brand"
+                                                          value="{! row.Id }"
+                                                          onclick="{! c.clickEdit }"
+                                                          disabled="{! v.isLocked }">
+                                            <lightning:icon iconName="utility:edit" size="xx-small" />
+                                        </lightning:button>
+
+                                        <aura:if isTrue="{! v.approbationStatus == 'En cours de création' }">
+                                            <lightning:button class="buttonDelete"
+                                                              variant="brand"
+                                                              value="{! row.Id }"
+                                                              onclick="{! c.clickDelete }"
+                                                              disabled="{! v.isLocked }">
+                                                <lightning:icon iconName="utility:delete" size="xx-small" />
+                                            </lightning:button>
+                                        </aura:if>
+
+                                    </aura:if>
+                                </aura:if>
+                            </td>
+                        </tr>
+                    </aura:iteration>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- WORKAROUND HIDDEN SECTION -->
+    <div class="slds-hidden">
+        <lightning:recordEditForm recordId="{! v.selectedId }"
+                                  objectApiName="{! v.sObjectName }"
+                                  onload="{! c.handleLoadPL }">
+            <lightning:inputField aura:id="lastModifiedDateId" fieldName="LastModifiedDate" />
+        </lightning:recordEditForm>
+    </div>
+
+    <!-- PREVIEW POPUP -->
+    <aura:if isTrue="{! v.afficherPopUp }">
+        <section class="slds-modal slds-fade-in-open slds-modal_medium"
+                 role="dialog"
+                 tabindex="-1"
+                 aria-modal="true">
+
+            <div class="slds-modal__container">
+                <div class="plan">
+                    <div class="inner">
+
+                        <!-- Title with close button -->
+                        <div class="title">
+                            <span class="title-text">Aperçu des détails</span>
+                            <button class="pricing" onclick="{! c.closeModal }" title="Close">
+   							 ✕
+							</button>
+                        </div>
+
+                        <!-- Scrollable record details -->
+                        <div class="slds-scrollable--y">
+                            <aura:if isTrue="{! not(empty(v.selectedId)) }">
+                                <lightning:recordViewForm recordId="{! v.selectedId }"
+                                                          objectApiName="{! v.sObjectName }">
+                                    <div class="slds-box">
+                                        <aura:iteration items="{! v.fieldSetValuesToDisplay }" var="field">
+                                            <lightning:outputField fieldName="{! field.name }" />
+                                        </aura:iteration>
+                                    </div>
+                                </lightning:recordViewForm>
+                            </aura:if>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </aura:if>
+
+    <!-- DELETE CONFIRMATION MODAL -->
+    <aura:if isTrue="{! v.showConfirmModel }">
+        <section class="slds-modal slds-fade-in-open" role="dialog" tabindex="-1" aria-modal="true">
+            <div class="modelClass">
+
+                <header class="slds-modal__header slds-modal__header_empty" style="height:120px;">
+                    <div style="margin-top:15px;">{! $Label.c.LTNG_Table_ConfirmDeleteLabel }</div>
+                </header>
+
+                <footer class="slds-modal__footer">
+                    <button class="slds-button slds-button_neutral" onclick="{! c.nonAction }">
+                        {! $Label.c.LTNG016_NoLabel }
+                    </button>
+                    <button class="slds-button slds-button_brand" onclick="{! c.ouiAction }">
+                        {! $Label.c.LTNG016_YesLabel }
+                    </button>
+                </footer>
+
+            </div>
+        </section>
+
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </aura:if>
+
+</aura:component>

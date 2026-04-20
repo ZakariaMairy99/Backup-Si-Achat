@@ -1,0 +1,46 @@
+<aura:component implements="flexipage:availableForAllPageTypes,flexipage:availableForRecordHome,force:hasRecordId"
+    access="global">
+
+    <aura:attribute name="EntityId" type="Id" />
+    <aura:attribute name="PurchaseOrderId" type="Id" />
+    <aura:attribute name="PoCurrencyCode" type="String" />
+    <aura:attribute name="PoCurrencyLabel" type="String" />
+
+
+    <aura:html tag="style">
+
+        .containerClass .slds-modal__container {
+        width : 94%;
+        max-width : 94%;
+        }
+
+        .containerClass .slds-modal__content{
+        overflow : auto;
+        min-height: 65%;
+        <!-- overflow-y : hidden; -->
+        }
+
+        .slds-scrollable_x{
+        overflow: visible;
+        }
+
+        .slds-scrollable_y{
+        overflow: visible;
+        }
+        .slds-accordion__summary-action{
+        cursor: default;
+        }
+        .searchSupplier .slds-dropdown-trigger .slds-dropdown {
+        max-height: calc(((0.8125rem * 1.5) + 1rem) * 5) !important;
+        }
+
+        .pillSize .slds-pill__action {
+        width: 240px !important;
+        }
+
+    </aura:html>
+    <div>
+        <c:lwc002_SearchProduct EntityId="{!v.EntityId}" PurchaseOrderId="{!v.PurchaseOrderId}"
+            PoCurrencyCode="{!v.PoCurrencyCode}" PoCurrencyLabel="{!v.PoCurrencyLabel}"></c:lwc002_SearchProduct>
+    </div>
+</aura:component>

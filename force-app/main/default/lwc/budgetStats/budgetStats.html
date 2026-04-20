@@ -1,0 +1,133 @@
+<template>
+    <lightning-card title="Rapport Budgétaire" icon-name="custom:custom17">
+        <div class="slds-p-around_medium">
+            
+            <!-- SECTION FILTRES : Top Aligned (Stable) -->
+            <div class="filter-box">
+                <div class="custom-grid">
+                    <!-- Année -->
+                    <div class="grid-item">
+                        <div class="custom-label">Année</div>
+                        <lightning-input type="text" value={filterYear} onchange={handleYearChange} 
+                            placeholder="Ex: 2024" variant="label-hidden">
+                        </lightning-input>
+                    </div>
+                    <!-- Entité -->
+                    <div class="grid-item">
+                        <div class="custom-label"><span class="required-star">*</span> Entité</div>
+                        <lightning-record-edit-form object-api-name="Budget__c" density="compact">
+                            <lightning-input-field field-name="Entity__c" onchange={handleEntityChange} variant="label-hidden">
+                            </lightning-input-field>
+                        </lightning-record-edit-form>
+                    </div>
+                    <!-- Bouton -->
+                    <div class="grid-item">
+                        <div class="custom-label invisible-label">Action</div>
+                        <lightning-button variant="brand" label="Appliquer" class="full-btn" 
+                            onclick={handleApplyFilters} disabled={isLoading}>
+                        </lightning-button>
+                    </div>
+                </div>
+            </div>
+
+            <template if:true={isLoading}>
+                <lightning-spinner alternative-text="Chargement" size="medium"></lightning-spinner>
+            </template>
+
+            <template if:true={stats}>
+                
+                <!-- SECTION KPIs CREATIVE (Grid 5 colonnes) -->
+                <div class="kpi-container slds-m-bottom_large">
+                    
+                    <!-- KPI 1 -->
+                    <div class="kpi-card">
+                        <div class="kpi-icon-wrapper icon-blue">
+                            <lightning-icon icon-name="utility:moneybag" size="small"></lightning-icon>
+                        </div>
+                        <div class="kpi-content">
+                            <div class="kpi-label">Budget Global</div>
+                            <div class="kpi-value">{displayBudget}</div>
+                        </div>
+                    </div>
+
+                    <!-- KPI 2 -->
+                    <div class="kpi-card">
+                        <div class="kpi-icon-wrapper icon-purple">
+                            <lightning-icon icon-name="utility:check" size="small"></lightning-icon>
+                        </div>
+                        <div class="kpi-content">
+                            <div class="kpi-label">Total Engagé</div>
+                            <div class="kpi-value">{displayCommitted}</div>
+                        </div>
+                    </div>
+
+                    <!-- KPI 3 -->
+                    <div class="kpi-card">
+                        <div class="kpi-icon-wrapper icon-orange">
+                            <lightning-icon icon-name="utility:clock" size="small"></lightning-icon>
+                        </div>
+                        <div class="kpi-content">
+                            <div class="kpi-label">Reste à Engager</div>
+                            <!-- clamp() gère la taille du texte ici -->
+                            <div class="kpi-value">{displayRemainingCommitted}</div>
+                        </div>
+                    </div>
+
+                    <!-- KPI 4 -->
+                    <div class="kpi-card">
+                        <div class="kpi-icon-wrapper icon-green">
+                            <lightning-icon icon-name="utility:currency" size="small"></lightning-icon>
+                        </div>
+                        <div class="kpi-content">
+                            <div class="kpi-label">Total Restant</div>
+                            <div class="kpi-value">{displayRemaining}</div>
+                        </div>
+                    </div>
+
+                    <!-- KPI 5: Cercle -->
+                    <div class="kpi-card circle-card">
+                        <div class="kpi-label slds-m-bottom_none">Taux d'Engagement</div>
+                        <div class="progress-ring-container">
+                            <div class="progress-ring" style={ringStyle}>
+                                <div class="progress-inner">
+                                    <span class="rate-text">
+                                        <lightning-formatted-number value={stats.engagementRate} maximum-fraction-digits="0"></lightning-formatted-number>
+                                        <span class="percent-sign">%</span>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- GRAPHIQUE -->
+                <div class="slds-box slds-m-bottom_large">
+                    <h3 class="slds-text-heading_small slds-m-bottom_small">Analyse Graphique</h3>
+                    <div class="chart-container">
+                        <canvas lwc:dom="manual" class="budgetChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- TABLEAU -->
+                <div class="slds-box">
+                    <div class="slds-grid slds-pack_justify slds-m-bottom_small">
+                        <h3 class="slds-text-heading_small">Détail des Budgets</h3>
+                        <lightning-button label="Exporter CSV" icon-name="utility:download" onclick={downloadCSV}></lightning-button>
+                    </div>
+                    <div style="height: 300px;">
+                        <lightning-datatable key-field="Id" data={pagedData} columns={columns} hide-checkbox-column></lightning-datatable>
+                    </div>
+                    <div class="slds-grid slds-grid_align-center slds-m-top_small">
+                        <lightning-button label="Précédent" icon-name="utility:chevronleft" onclick={handlePrevPage} disabled={isFirstPage}></lightning-button>
+                        <span class="slds-p-horizontal_medium slds-align_absolute-center">Page {currentPage} / {totalPages}</span>
+                        <lightning-button label="Suivant" icon-name="utility:chevronright" icon-position="right" onclick={handleNextPage} disabled={isLastPage}></lightning-button>
+                    </div>
+                </div>
+            </template>
+            <template if:true={error}>
+                <div class="slds-text-color_error slds-p-around_medium">Erreur : {error}</div>
+            </template>
+        </div>
+    </lightning-card>
+</template>

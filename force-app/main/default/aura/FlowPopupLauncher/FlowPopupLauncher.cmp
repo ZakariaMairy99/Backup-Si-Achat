@@ -1,0 +1,10 @@
+<aura:component implements="force:appHostable,flexipage:availableForAllPageTypes"
+                access="global">
+
+    <!-- receives sobjectName from URL -->
+    <aura:attribute name="sobjectName" type="String"/>
+
+    <lightning:overlayLibrary aura:id="overlayLib"/>
+
+    <aura:handler name="init" value="{!this}" action="{!c.openModal}"/>
+</aura:component>

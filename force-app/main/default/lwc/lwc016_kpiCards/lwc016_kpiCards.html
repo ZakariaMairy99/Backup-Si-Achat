@@ -1,0 +1,38 @@
+<template>
+  <div class="kpi-container">
+    <!-- Loading -->
+    <div if:true={isLoading} class="loading-spinner">
+      <lightning-spinner alternative-text="Chargement..."></lightning-spinner>
+    </div>
+
+    <!-- Error -->
+    <div if:true={error} class="error-message">
+      <p>Erreur: {error.body.message}</p>
+    </div>
+
+    <!-- KPI Grid -->
+    <div if:true={recordData} class="kpi-grid">
+      <template for:each={kpiList} for:item="kpi">
+        <div key={kpi.id} class="kpi-card" data-color={kpi.couleur}>
+          
+          <!-- Animation arrière-plan -->
+          <div class="kpi-shine-overlay" style={kpi.shineStyle}></div>
+
+          <div class="kpi-content">
+            <div class="kpi-icon">{kpi.icon}</div>
+
+            <div class="kpi-info">
+              <div class="kpi-label">{kpi.label}</div>
+              
+              <div class="kpi-value-row">
+                <span class="kpi-value" style={kpi.valueStyle}>{kpi.value}</span>
+                <span class="kpi-unit-inline">{kpi.unit}</span>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </template>
+    </div>
+  </div>
+</template>

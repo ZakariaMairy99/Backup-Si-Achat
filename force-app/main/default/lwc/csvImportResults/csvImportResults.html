@@ -1,0 +1,154 @@
+<template>
+    <div class="app-container">
+        <div class="main-card">
+            <!-- Brand Accent Bar -->
+            <div class="brand-accent-bar"></div>
+
+            <header class="header-section">
+                <div class="header-titles">
+                    <h1 class="title-primary">Résultats de l'import</h1>
+                    <p class="title-secondary">Le traitement est terminé. Voici le résumé des opérations effectuées.</p>
+                </div>
+                <div class="header-status-group">
+                    <div class="status-badge success-theme">
+                        <span class="pulse-dot green"></span> Importation Terminée
+                    </div>
+                </div>
+            </header>
+
+            <div class="content-scroller">
+                <template if:true={hasData}>
+                    <!-- Stats Dashboard using the Tile Logic -->
+<!-- Stats Dashboard using Elevated Cards -->
+<div class="stats-grid">
+    <!-- Card 1: Total -->
+    <div class="stat-card-container">
+        <div class="stat-card total-border">
+            <div class="stat-icon-wrapper blue-bg">
+                <lightning-icon icon-name="utility:layers" size="small" variant="inverse"></lightning-icon>
+            </div>
+            <div class="stat-content">
+                <span class="stat-label">Total Traité</span>
+                <span class="stat-value">{totalCount}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card 2: Success -->
+    <div class="stat-card-container">
+        <div class="stat-card success-border">
+            <div class="stat-icon-wrapper green-bg">
+                <lightning-icon icon-name="utility:check" size="small" variant="inverse"></lightning-icon>
+            </div>
+            <div class="stat-content">
+                <span class="stat-label">Succès</span>
+                <span class="stat-value">{successCount}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card 3: Failure -->
+    <div class="stat-card-container">
+        <div class="stat-card failure-border">
+            <div class="stat-icon-wrapper red-bg">
+                <lightning-icon icon-name="utility:error" size="small" variant="inverse"></lightning-icon>
+            </div>
+            <div class="stat-content">
+                <span class="stat-label">Échecs</span>
+                <span class="stat-value">{failureCount}</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+                    <!-- Detailed Tables Section -->
+                    <div class="details-stack">
+                        
+                        <!-- Failed Rows Table -->
+                        <template if:true={hasFailedRows}>
+                            <div class="preview-container slds-m-bottom_x-large">
+                                <div class="preview-header">
+                                    <div class="title-group">
+                                        <div class="dot red-dot"></div>
+                                        <h3 class="preview-title">Lignes en échec</h3>
+                                    </div>
+                                    <button class="action-secondary-sm" onclick={handleExportFailed}>
+                                        <lightning-icon icon-name="utility:download" size="xx-small" class="red-icon"></lightning-icon>
+                                        <span>Exporter les erreurs (.csv)</span>
+                                    </button>
+                                </div>
+                                <div class="table-wrapper border-red">
+                                    <table class="modern-table">
+                                        <thead>
+                                            <tr>
+                                                <th width="100px">Ligne</th>
+                                                <th>Message d'erreur technique</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <template for:each={failedRows} for:item="row">
+                                                <tr key={row.id}>
+                                                    <td><span class="index-tag red-tag">{row.lineNumber}</span></td>
+                                                    <td class="text-error">{row.errors}</td>
+                                                </tr>
+                                            </template>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </template>
+
+                        <!-- Success Rows Table -->
+                        <template if:true={hasSuccessRows}>
+                            <div class="preview-container">
+                                <div class="preview-header">
+                                    <div class="title-group">
+                                        <div class="dot green-dot"></div>
+                                        <h3 class="preview-title">Lignes importées</h3>
+                                    </div>
+                                </div>
+                                <div class="table-wrapper">
+                                    <table class="modern-table">
+                                        <thead>
+                                            <tr>
+                                                <th width="100px">Ligne</th>
+                                                <th>Identifiant Salesforce</th>
+                                                <th width="150px">Statut</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <template for:each={successRows} for:item="row">
+                                                <tr key={row.id}>
+                                                    <td><span class="index-tag blue-tag">{row.lineNumber}</span></td>
+                                                    <td>
+                                                        <a href={row.url} target="_blank" class="record-link">{row.recordId}</a>
+                                                    </td>
+                                                    <td><span class="status-pill-success">Créé</span></td>
+                                                </tr>
+                                            </template>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </template>
+
+                <template if:false={hasData}>
+                    <div class="empty-mapping">
+                        <p>Aucun résultat disponible pour le moment.</p>
+                    </div>
+                </template>
+            </div>
+
+            <footer class="footer-section">
+                <button class="btn-continue" onclick={handleFinishClick}>
+                    <span>Terminer le processus</span>
+                    <div class="btn-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg>
+                    </div>
+                </button>
+            </footer>
+        </div>
+    </div>
+</template>

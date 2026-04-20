@@ -1,0 +1,13 @@
+<template>
+    <section>
+        <nav>
+            <ol class="cd-breadcrumb triangle">
+                <template for:each={steps} for:item="step"
+                    for:index="index">
+                    <li key={step} class="current"><a
+                            href="javascript:void(0)">{step}</a></li>
+                </template>
+            </ol>
+        </nav>
+    </section>
+</template>

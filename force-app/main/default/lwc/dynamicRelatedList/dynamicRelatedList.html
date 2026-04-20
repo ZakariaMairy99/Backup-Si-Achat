@@ -1,0 +1,113 @@
+<template>
+    <div class="luxury-container">
+        <!-- EN-TÊTE -->
+        <header class="header">
+            <div class="brand">
+                <lightning-icon icon-name={titleIconName} size="small" class="header-icon" alternative-text="Related list"></lightning-icon>
+                <div class="title-group">
+                    <h1>{cardTitle}</h1>
+                </div>
+            </div>
+            <div class="header-actions">
+                <lightning-button-icon
+                    icon-name="utility:settings"
+                    alternative-text="Configurer les champs"
+                    title="Configurer les champs"
+                    onclick={openSettingsModal}
+                    disabled={isLoading}
+                    class="settings-button"
+                ></lightning-button-icon>
+            </div>
+        </header>
+
+        <!-- ZONE TABLEAU -->
+        <div class="content-padding">
+            <template if:true={hasData}>
+                <table class="luxury-table">
+                    <thead>
+                        <tr>
+                            <template for:each={processedColumns} for:item="col">
+                                <th key={col.fieldName} 
+                                    onclick={handleSort} 
+                                    data-field={col.fieldName} 
+                                    class={col.headerClass}>
+                                    <div class="th-content">
+                                        <span>{col.label}</span>
+                                        <template if:true={col.isSorted}>
+                                            <lightning-icon icon-name={col.sortIconName} size="xx-small"></lightning-icon>
+                                        </template>
+                                    </div>
+                                </th>
+                            </template>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Données du tableau -->
+                        <template for:each={tableData} for:item="row">
+                            <tr key={row.Id} class="luxury-row">
+                                <template for:each={row.fields} for:item="field">
+                                    <td key={field.key} title={field.value}>
+                                        <template if:true={field.isLink}>
+                                            <a href={field.url} class="record-link" target="_self">{field.value}</a>
+                                        </template>
+                                        <template if:false={field.isLink}>
+                                            {field.value}
+                                        </template>
+                                    </td>
+                                </template>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+            </template>
+
+            <template if:true={hasError}>
+                <div class="empty-state">
+                    <span class="add-text">{errorMessage}</span>
+                </div>
+            </template>
+
+            <!-- ÉTAT VIDE -->
+            <template if:true={showEmptyState}>
+                <div class="empty-state">
+                    <span class="add-text">Aucun enregistrement trouvé</span>
+                </div>
+            </template>
+
+            <template if:true={isLoading}>
+                <div class="loading-overlay" role="status" aria-live="polite">
+                    <div class="loading-modal">
+                        <lightning-spinner size="small" alternative-text="Chargement"></lightning-spinner>
+                        <span class="loading-text">Chargement des données...</span>
+                    </div>
+                </div>
+            </template>
+        </div>
+
+        <template if:true={isSettingsOpen}>
+            <section role="dialog" tabindex="-1" aria-modal="true" aria-label="Configurer les colonnes" class="slds-modal slds-fade-in-open">
+                <div class="slds-modal__container">
+                    <header class="slds-modal__header">
+                        <h2 class="slds-text-heading_medium">Configurer les colonnes</h2>
+                    </header>
+                    <div class="slds-modal__content slds-p-around_medium">
+                        <lightning-dual-listbox
+                            name="fieldSelector"
+                            label="Champs"
+                            source-label="Champs disponibles"
+                            selected-label="Champs affichés"
+                            options={availableFieldOptions}
+                            value={selectedFieldDraft}
+                            onchange={handleFieldSelectionChange}
+                        ></lightning-dual-listbox>
+                    </div>
+                    <footer class="slds-modal__footer">
+                        <lightning-button label="Annuler" onclick={closeSettingsModal}></lightning-button>
+                        <lightning-button variant="brand" label="Enregistrer" onclick={handleSaveFieldSelection} disabled={isSaveDisabled}></lightning-button>
+                    </footer>
+                </div>
+            </section>
+            <div class="slds-backdrop slds-backdrop_open"></div>
+        </template>
+    </div>
+</template>

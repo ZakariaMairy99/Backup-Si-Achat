@@ -1,0 +1,173 @@
+/* =========================================
+   1. GLOBAL VARIABLES & ANIMATION SETUP
+   ========================================= */
+.THIS {
+    --primary-blue: #006fb6;
+    --accent-pink: #b9123a;
+    --white: #ffffff;
+    --spinner-color: teal; /* Color of the spinning border */
+    
+    margin-top: 2px;
+    margin-bottom: 2px;
+    padding: 8px; 
+}
+
+/* Definition for the rotating angle property */
+@property --angle {
+    syntax: "<angle>";
+    initial-value: 0deg;
+    inherits: false;
+}
+
+@keyframes move1 { from { --angle: 0deg; } to { --angle: 360deg; } }
+@keyframes move2 { from { --angle: 0deg; } to { --angle: 360deg; } }
+
+/* =========================================
+   2. SPINNER ANIMATION CONTAINER
+   ========================================= */
+.THIS .card-animation {
+    position: relative;
+    width: 100%;
+    border-radius: 12px;
+    z-index: 0;
+    padding: 2px; /* Gap for the spinner border */
+    background: transparent;
+}
+
+/* Layer 1: Main Spinner */
+.THIS .card-animation::before {
+    content: "";
+    position: absolute;
+    background-image: conic-gradient(from var(--angle), transparent 70%, var(--spinner-color));
+    width: 100%;
+    height: 100%;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: -1; 
+    padding: 3px; 
+    border-radius: inherit;
+    /* UPDATED SPEED: 2.5s */
+    animation: move1 10s linear infinite; 
+}
+
+/* Layer 2: Trail Spinner */
+.THIS .card-animation::after {
+    content: "";
+    position: absolute;
+    background-image: conic-gradient(from var(--angle), transparent 70%, var(--spinner-color));
+    width: 100%;
+    height: 100%;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: -1; 
+    padding: 3px;
+    border-radius: inherit;
+    /* UPDATED SPEED: 2.5s with calculated delay */
+    animation: move2 10s linear infinite;
+    animation-delay: 5s; 
+}
+
+/* =========================================
+   3. CARD DESIGN (Blue & Pink Theme)
+   ========================================= */
+.THIS .my-card {
+    width: 100%;
+    padding: 12px 15px;
+    
+    /* Background must be opaque */
+    background: linear-gradient(135deg, var(--primary-blue) 0%, #004a7c 100%);
+    
+    /* Pink Accent Border */
+    border-left: 4px solid var(--accent-pink);
+    border-radius: 12px;
+    
+    /* Layout */
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    
+    box-shadow: 0 4px 12px rgba(0, 111, 182, 0.3);
+    cursor: pointer;
+    position: relative;
+    z-index: 1;
+    transition: transform 0.3s ease;
+}
+
+.THIS .my-card:hover {
+    transform: translateY(-2px);
+    background: linear-gradient(135deg, #007bd1 0%, var(--primary-blue) 90%);
+}
+
+/* =========================================
+   4. CONTENT LAYOUT (Icon & Text)
+   ========================================= */
+
+.THIS .img-card {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.THIS .my-textBox {
+    flex: 1;
+    margin-left: 15px;
+    text-align: left;
+    min-width: 0; 
+    color: var(--white);
+}
+
+.THIS .my-textContent {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+}
+
+.THIS .my-h1 { 
+    font-size: 16px; 
+    font-weight: bold; 
+    color: var(--white);
+    margin-bottom: 2px;
+    line-height: 1.2;
+}
+
+.THIS .my-p { 
+    font-size: 12px; 
+    font-weight: lighter; 
+    color: var(--white);
+    opacity: 0.9;
+}
+
+/* Badge Wrapper - UPDATED SIZE */
+.THIS .my-span {
+    margin-left: 10px;
+    flex-shrink: 0;
+    /* Scale down the badge to 85% size */
+    transform: scale(0.85); 
+    /* Ensure it shrinks towards the right edge */
+    transform-origin: right center; 
+}
+
+/* =========================================
+   5. UTILITIES
+   ========================================= */
+.THIS .checkbox {
+    height: 20px;
+    width: 20px;
+    margin-left: 10px;
+}
+
+.THIS .cLTNG008_StatusBadge.En {
+    color: var(--white) !important;
+}
+
+.THIS.selected .my-card {
+    border-right: 4px solid var(--accent-pink);
+}

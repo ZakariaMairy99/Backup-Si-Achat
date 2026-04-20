@@ -1,0 +1,37 @@
+:host { display: inline-block; }
+.catalog-btn-wrap { display: inline-flex; }
+
+/* Reuse the same button visual as catalog CTA */
+.cta-ecom{
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+
+  height:36px;
+  padding: 0 14px 0 12px;
+  border-radius:999px;
+
+  border:1px solid rgba(239,68,68,.70);
+  background: linear-gradient(135deg, #2068B8 0%, #1B57A0 60%, #164785 100%);
+  color:#fff;
+
+  font-weight:800;
+  letter-spacing:-.01em;
+
+  box-shadow:
+    0 18px 34px rgba(32,104,184,.18),
+    0 10px 18px rgba(15,23,42,.08);
+
+  cursor:pointer;
+  transition: transform .14s ease, box-shadow .14s ease, filter .14s ease;
+}
+.cta-ecom:hover{
+  transform: translateY(-1px);
+  filter: brightness(1.05);
+}
+.cta-ecom:active{
+  transform: translateY(0) scale(.99);
+}
+.cta-ecom__icon{ --slds-c-icon-color-foreground-default:#fff; }
+.cta-ecom__label{ white-space:nowrap; }

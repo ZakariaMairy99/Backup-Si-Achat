@@ -1,0 +1,97 @@
+:host {
+    display: block;
+    width: 100%;
+}
+
+.footer-section {
+    background-color: #333;
+    padding: 15px 40px;
+}
+
+.footer-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.footer-title {
+    color: white;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.footer-description {
+    color: #ccc;
+    font-size: 0.95rem;
+}
+
+.btn-consult {
+    --slds-c-button-neutral-color-background: transparent;
+    --slds-c-button-neutral-color-border: white;
+    --slds-c-button-neutral-color-text: white;
+    --slds-c-button-spacing-block-start: 8px;
+    --slds-c-button-spacing-block-end: 8px;
+    --slds-c-button-spacing-inline-start: 20px;
+    --slds-c-button-spacing-inline-end: 20px;
+}
+
+.btn-register {
+    --slds-c-button-brand-color-background: #0069B4;
+    --slds-c-button-brand-color-border: #0069B4;
+    --slds-c-button-spacing-block-start: 8px;
+    --slds-c-button-spacing-block-end: 8px;
+    --slds-c-button-spacing-inline-start: 20px;
+    --slds-c-button-spacing-inline-end: 20px;
+}
+
+.max-width-container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.cta-text {
+    font-size: 0.9rem;
+    font-weight: 400;
+}
+
+.atlanta-btn-red {
+    background-color: #E2001A;
+    color: #ffffff;
+    border: none;
+    padding: 10px 20px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    border-radius: 0; /* Rectangular as requested */
+}
+
+.atlanta-btn-red:hover {
+    background-color: #b30014;
+}
+
+.link-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.footer-link {
+    color: #ffffff;
+    text-decoration: none;
+    font-style: italic;
+    font-size: 0.85rem;
+}
+
+.footer-link:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 767px) {
+    .right-side {
+        text-align: left !important;
+        margin-top: 1.5rem;
+    }
+}

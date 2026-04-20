@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>65.0</apiVersion>
+    <isExposed>true</isExposed>
+    <masterLabel>Indigo Criteria Screen</masterLabel>
+    <description>Screen component to select import criteria (Cost Center, Family, Entity, Department)</description>
+    <targets>
+        <target>lightning__FlowScreen</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightning__FlowScreen">
+            <!-- Inputs: JSON arrays of options for each picklist -->
+            <property name="jsonCostCenter" type="String" label="Cost Center Options JSON" description="JSON array of {label,value} objects for Cost Center" />
+            <property name="jsonFamille" type="String" label="Family Code Options JSON" description="JSON array of {label,value} objects for Family Code" />
+            <property name="jsonEntite" type="String" label="Entity Options JSON" description="JSON array of {label,value} objects for Entity" />
+            <property name="jsonDept" type="String" label="Department Options JSON" description="JSON array of {label,value} objects for Department" />
+
+            <!-- Outputs: selected values sent back to Flow -->
+            <property name="valCostCenter" type="String" label="Selected Cost Center" description="Selected Cost Center value (ID or value)" role="outputOnly" />
+            <property name="valFamille" type="String" label="Selected Family Code" description="Selected Family Code value" role="outputOnly" />
+            <property name="valEntite" type="String" label="Selected Entity" description="Selected Entity value (ID)" role="outputOnly" />
+            <property name="valDept" type="String" label="Selected Department" description="Selected Department value" role="outputOnly" />
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>

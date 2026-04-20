@@ -1,0 +1,50 @@
+<template>
+    <div class="slds-card">
+        <div class="slds-card__header slds-grid">
+            <header class="slds-media slds-media_center slds-has-flexi-truncate">
+                <div class="slds-media__body">
+                    <h2 class="slds-card__header-title">
+                        <span class="slds-text-heading_large">{supplier.name}</span>
+                    </h2>
+                     <p class="slds-card__header-subtitle slds-text-body_small">
+                        ID Fournisseur: {supplier.id} | Membre Depuis: {supplier.memberSince}
+                    </p>
+                </div>
+                <div class="slds-no-flex">
+                    <lightning-button variant="brand" label="Modifier le Profil" title="Modifier le Profil"></lightning-button>
+                </div>
+            </header>
+        </div>
+
+        <div class="slds-card__body slds-card__body_inner">
+            <div class="slds-grid slds-wrap slds-gutters">
+                <div class="slds-col slds-size_1-of-1 slds-large-size_2-of-3 slds-p-bottom_medium">
+                    <h3 class="slds-text-heading_medium slds-m-bottom_medium">Adresse de l'entreprise</h3>
+                    <dl class="slds-list_horizontal slds-wrap">
+                        <dt class="slds-item_label slds-text-color_weak slds-truncate" title="Adresse">Adresse:</dt>
+                        <dd class="slds-item_detail slds-truncate">{supplier.address.street}</dd>
+                        <dt class="slds-item_label slds-text-color_weak slds-truncate" title="Ville">Ville:</dt>
+                        <dd class="slds-item_detail slds-truncate">{supplier.address.city}</dd>
+                        <dt class="slds-item_label slds-text-color_weak slds-truncate" title="État / Province">État / Province:</dt>
+                        <dd class="slds-item_detail slds-truncate">{supplier.address.state}</dd>
+                        <dt class="slds-item_label slds-text-color_weak slds-truncate" title="Code Postal">Code Postal:</dt>
+                        <dd class="slds-item_detail slds-truncate">{supplier.address.zip}</dd>
+                         <dt class="slds-item_label slds-text-color_weak slds-truncate" title="Pays">Pays:</dt>
+                        <dd class="slds-item_detail slds-truncate">{supplier.address.country}</dd>
+                    </dl>
+                </div>
+                 <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-3 slds-p-bottom_medium">
+                    <h3 class="slds-text-heading_medium slds-m-bottom_medium">Contact Principal</h3>
+                    <dl class="slds-list_horizontal slds-wrap">
+                        <dt class="slds-item_label slds-text-color_weak slds-truncate" title="Nom Complet">Nom Complet:</dt>
+                        <dd class="slds-item_detail slds-truncate">{supplier.primaryContact.name}</dd>
+                        <dt class="slds-item_label slds-text-color_weak slds-truncate" title="Adresse E-mail">Adresse E-mail:</dt>
+                        <dd class="slds-item_detail slds-truncate">{supplier.primaryContact.email}</dd>
+                         <dt class="slds-item_label slds-text-color_weak slds-truncate" title="Numéro de Téléphone">Numéro de Téléphone:</dt>
+                        <dd class="slds-item_detail slds-truncate">{supplier.primaryContact.phone}</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>

@@ -1,0 +1,47 @@
+<template>
+    <div class="app-container">
+        <div class="glass-card">
+            <!-- Header -->
+            <header class="main-header">
+                <div class="title-group">
+                    <span class="badge">{stepLabel}</span>
+                    <h1 class="text-gradient">{title}</h1>
+                    <p class="subtitle">{subtitle}</p>
+                </div>
+            </header>
+
+            <div class="form-body">
+                <!-- Dynamic Grid Layout -->
+                <div class="dynamic-grid" style={gridStyle}>
+                    <template for:each={fields} for:item="f">
+                        <div key={f.key} class="input-container">
+                            <label class="premium-label">
+                                {f.label}
+                                <span if:true={f.required} class="req">*</span>
+                            </label>
+                            
+                            <lightning-combobox
+                                name={f.key}
+                                value={f.value}
+                                placeholder={f.placeholder}
+                                options={f.options}
+                                onchange={handleFieldChange}
+                                variant="label-hidden"
+                                class="indigo-combo">
+                            </lightning-combobox>
+                        </div>
+                    </template>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <footer class="navigation-bar">
+                <button class="btn btn-ghost" onclick={handleBack}>Précédent</button>
+                <button class="btn btn-next" onclick={handleNext}>
+                    {nextButtonLabel}
+                    <lightning-icon icon-name="utility:chevronright" size="xx-small" variant="inverse" class="slds-m-left_x-small"></lightning-icon>
+                </button>
+            </footer>
+        </div>
+    </div>
+</template>

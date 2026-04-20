@@ -1,0 +1,27 @@
+<aura:component controller="RollbackController" implements="force:hasRecordId,force:lightningQuickActionWithoutHeader">
+
+    <aura:html tag="style">
+        .cuf-content {
+        padding: 0 0rem !important;
+        }
+        .slds-p-around–medium {
+        padding: 0rem !important;
+        }
+        .slds-modal__content{
+        overflow-y:hidden !important;
+        height:unset !important;
+        max-height:unset !important;
+        }
+    </aura:html>
+
+    <div class="modal-header slds-modal__Header slds-size_1-of-1">
+        Êtes-vous sûr de vouloir renvoyer cet enregistrement à SAP?
+        <br />
+        <br />
+    </div>
+
+    <div class="slds-col modal-Header  slds-float_right">
+        <button class="slds-col slds-button slds-button_neutral " onclick="{!c.onClickCancelAction}">Annuler</button>
+        <button class="slds-col slds-button slds-button_brand btnCustomStyle" onclick="{!c.onClickSubmitAction}">Confirmer</button>
+    </div>
+</aura:component>

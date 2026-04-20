@@ -1,0 +1,67 @@
+<aura:component controller="ValidatePerObjectController" implements="force:lightningQuickActionWithoutHeader">
+	<!-- START style -->
+    <aura:html tag="style">
+        .slds-modal__content {
+        	height: 100% !important;
+        }
+        .slds-modal__container {
+            width: 90% !important;
+            max-width: 100% !important;
+            transform: none !important;
+        }
+        .panelTitle{
+        	text-align: center !important;
+        }
+    </aura:html>
+    <!-- END style -->
+    <!--START attributes-->
+    <aura:attribute name="spinner" type="String"/>
+    <aura:attribute name="refreshHelper" type="Boolean" default="true"/>
+    <aura:attribute name="componentReady" type="Boolean" default="false"/>
+    
+    <aura:attribute name="user" type="Object"/>
+    
+    <aura:attribute name="objList" type="List"/>
+    <aura:attribute name="currentObjStep" type="Integer" default="0"/>
+    <aura:attribute name="totalObjs" type="Integer"/>
+    
+    <aura:attribute name="currentObj" type="Object"/>
+    <aura:attribute name="currentPdf" type="String"/>
+    <aura:attribute name="currentObjLastAction" type="String"/>
+    
+    <!--END attributes-->
+    
+    <!--START handlers-->
+    <aura:handler value="this" name="init" action="{!c.doInit}"/>
+    <!-- <aura:handler name="selectStep" event="c:EVENT001_UpdateSteps" action="{!c.handleStepChanged}"/> -->
+    <!--END handlers-->
+    
+    <!--START view-->
+    <lightning:spinner alternativeText="Chargement..." aura:id="spinner" size="medium" class="{!v.spinner}"/>
+   
+      <aura:if isTrue="{!v.componentReady}">
+        <aura:if isTrue="{!not(empty(v.objList))}">
+            <aura:if isTrue="{!v.refreshHelper}">
+                <span class="slds-truncate slds-p-horizontal_small" title="Formulaire">
+                    {!format($Label.c.LTNG012_FactureTitle, v.currentObjStep, v.totalObjs)} 
+                </span>
+
+            </aura:if>
+            <aura:set attribute="else">
+                <div class="slds-p-top_medium">
+                    <c:LTNG015_LocalToast message="{!$Label.c.LTNG011_NoInvoiceToIndex}" variant="warning"/>
+                </div>
+            </aura:set>
+        </aura:if>
+    </aura:if> 
+    <!-- <iframe src="https://axadomain-dev.lightning.force.com/lightning/r/PurchaseOrder__c/a053G000000MkG5QAK/view"
+
+    width="100%"
+
+    height="500px"
+
+    sandbox="allow-same-origin allow-scripts allow-forms "
+
+        scrolling="auto" /> -->
+    <!--END view-->
+</aura:component>

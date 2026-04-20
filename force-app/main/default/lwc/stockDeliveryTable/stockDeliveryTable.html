@@ -1,0 +1,83 @@
+<template>
+    <div class="ecommerce-container">
+        <!-- SECTION 1 : DISPONIBLE -->
+        <div class="section-title available">
+            <lightning-icon icon-name="utility:layers" size="x-small" class="slds-m-right_small blue-icon"></lightning-icon>
+            <h2>Articles disponibles en stock</h2>
+        </div>
+        
+        <header class="table-header">
+            <div class="col-img">Produit</div>
+            <div class="col-info">Désignation</div>
+            <div class="col-stat">Demande initiale</div>
+            <div class="col-stat">À livrer</div>
+            <div class="col-stat">En Stock</div>
+            <div class="col-input">Qté Livrée</div>
+        </header>
+
+        <template for:each={availableLines} for:item="line">
+            <div key={line.lineId} class="product-card">
+                <div class="col-img">
+                    <img if:true={line.photoUrl} src={line.photoUrl} class="product-img">
+                    <div if:false={line.photoUrl} class="img-placeholder">
+                        <lightning-icon icon-name="utility:image" size="small"></lightning-icon>
+                    </div>
+                </div>
+                <div class="col-info">
+                    <span class="p-brand">{line.brand}</span>
+                    <h3 class="p-name">{line.productName}</h3>
+                </div>
+                <div class="col-stat">
+                    <span class="qty-pill gray">{line.qtyInitial}</span>
+                </div>
+                <div class="col-stat">
+                    <span class="qty-pill blue">{line.qtyRequested}</span>
+                </div>
+                <div class="col-stat">
+                    <span class="qty-pill success">{line.qtyInStock}</span>
+                </div>
+                <div class="col-input">
+                    <input type="number" 
+                           class="premium-input" 
+                           value={line.qtyToDeliver} 
+                           data-id={line.lineId} 
+                           oninput={handleQtyChange}
+                           min="1"
+                           max={line.maxQty}>
+                    <template if:true={line.hasError}>
+                        <div class="error-popover">{line.errorMessage}</div>
+                    </template>
+                </div>
+            </div>
+        </template>
+
+        <!-- SECTION 2 : INDISPONIBLE -->
+        <template if:true={hasUnavailable}>
+            <div class="section-title alert slds-m-top_xx-large">
+                <lightning-icon icon-name="utility:warning" size="x-small" variant="error" class="slds-m-right_small"></lightning-icon>
+                <h2>Articles non disponibles (Reportés en reliquat)</h2>
+            </div>
+            
+            <template for:each={unavailableLines} for:item="line">
+                <div key={line.lineId} class="product-card unavailable">
+                    <div class="col-img">
+                        <img if:true={line.photoUrl} src={line.photoUrl} class="product-img grayscale">
+                    </div>
+                    <div class="col-info">
+                        <span class="p-brand">{line.brand}</span>
+                        <h3 class="p-name">{line.productName}</h3>
+                    </div>
+                    <div class="col-stat">
+                        <span class="qty-pill gray">{line.qtyRequested}</span>
+                    </div>
+                    <div class="col-stat">
+                        <span class={line.statusClass}>{line.statusLabel}</span>
+                    </div>
+                    <div class="col-input">
+                        <span class="status-badge pending">Reliquat</span>
+                    </div>
+                </div>
+            </template>
+        </template>
+    </div>
+</template>

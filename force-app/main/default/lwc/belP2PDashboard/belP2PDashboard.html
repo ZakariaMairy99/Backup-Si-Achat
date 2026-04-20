@@ -1,0 +1,360 @@
+<template>
+    <!-- Spinner -->
+    <template if:true={isLoading}>
+        <div class="spinner-container">
+            <lightning-spinner alternative-text="Chargement en cours..." size="large" variant="brand"></lightning-spinner>
+            <p class="loading-text">Chargement du tableau de bord P2P...</p>
+        </div>
+    </template>
+
+    <!-- Main Dashboard -->
+    <template if:false={isLoading}>
+        <div class="dashboard-wrapper">
+
+            <!-- Header -->
+            <header class="dashboard-header">
+                <div class="header-content">
+                    <lightning-icon icon-name="standard:dashboard" size="medium" class="header-icon"></lightning-icon>
+                    <div class="header-text">
+                        <h1 class="header-title">Vue 360° - Achats &amp; Engagements</h1>
+                        <p class="header-subtitle">Tableau de bord Procure-to-Pay</p>
+                    </div>
+                </div>
+            </header>
+
+            <!-- KPI Cards Grid -->
+            <section class="kpi-section">
+                <div class="slds-grid slds-wrap slds-gutters_small">
+
+                    <!-- KPI 1 - Total Dépenses -->
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-5 kpi-col card-animate card-delay-1">
+                        <div class="kpi-card">
+                            <div class="kpi-icon-wrapper kpi-icon-green">
+                                <lightning-icon icon-name="utility:moneybag" size="medium" variant="inverse"></lightning-icon>
+                            </div>
+                            <div class="kpi-info">
+                                <span class="kpi-label">Total Dépenses</span>
+                                <span class="kpi-value kpi-value-highlight">{kpis.totalDepensesFormatted}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- KPI 2 - DA En Attente -->
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-5 kpi-col card-animate card-delay-2">
+                        <div class="kpi-card">
+                            <div class="kpi-icon-wrapper kpi-icon-orange">
+                                <lightning-icon icon-name="utility:clock" size="medium" variant="inverse"></lightning-icon>
+                            </div>
+                            <div class="kpi-info">
+                                <span class="kpi-label">DA en Attente</span>
+                                <span class="kpi-value">{kpis.daEnAttente}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- KPI 3 - Fournisseurs Qualifiés -->
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-5 kpi-col card-animate card-delay-3">
+                        <div class="kpi-card">
+                            <div class="kpi-icon-wrapper kpi-icon-blue">
+                                <lightning-icon icon-name="utility:groups" size="medium" variant="inverse"></lightning-icon>
+                            </div>
+                            <div class="kpi-info">
+                                <span class="kpi-label">Fournisseurs Qualifiés</span>
+                                <span class="kpi-value">{kpis.fournisseursQualif}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- KPI 4 - Factures en Retard -->
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-5 kpi-col card-animate card-delay-4">
+                        <div class="kpi-card">
+                            <div class="kpi-icon-wrapper kpi-icon-red">
+                                <lightning-icon icon-name="utility:warning" size="medium" variant="inverse"></lightning-icon>
+                            </div>
+                            <div class="kpi-info">
+                                <span class="kpi-label">Factures en Retard</span>
+                                <span class="kpi-value kpi-value-danger">{kpis.facturesRetard}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- KPI 5 - Budget Consommé -->
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-5 kpi-col card-animate card-delay-5">
+                        <div class="kpi-card">
+                            <div class="kpi-icon-wrapper kpi-icon-navy">
+                                <lightning-icon icon-name="utility:chart" size="medium" variant="inverse"></lightning-icon>
+                            </div>
+                            <div class="kpi-info">
+                                <span class="kpi-label">Budget Consommé</span>
+                                <span class="kpi-value">{kpis.budgetPercent}%</span>
+                                <div class="progress-wrapper">
+                                    <lightning-progress-bar value={kpis.budgetPercent} size="medium" variant="circular"></lightning-progress-bar>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- Bottom Section: Timeline + Categories -->
+            <section class="bottom-section">
+                <div class="slds-grid slds-wrap slds-gutters">
+
+                    <!-- Left Column: Timeline -->
+                    <div class="slds-col slds-size_1-of-1 slds-large-size_7-of-12">
+                        <div class="panel-card card-animate card-delay-6">
+                            <div class="panel-header">
+                                <lightning-icon icon-name="utility:activity" size="small" class="panel-header-icon"></lightning-icon>
+                                <h2 class="panel-title">Activité Récente</h2>
+                            </div>
+                            <div class="timeline-container">
+                                <template for:each={recentActions} for:item="action">
+                                    <div key={action.id} class="timeline-item">
+                                        <div class="timeline-dot"></div>
+                                        <div class="timeline-line"></div>
+                                        <div class="timeline-content">
+                                            <div class="timeline-header-row">
+                                                <lightning-icon icon-name={action.iconName} size="x-small" class="timeline-type-icon"></lightning-icon>
+                                                <span class="timeline-type">{action.type}</span>
+                                                <span class="timeline-ref">{action.ref}</span>
+                                                <template if:true={action.isUrgent}>
+                                                    <span class="badge-urgent">URGENT</span>
+                                                </template>
+                                            </div>
+                                            <div class="timeline-details-row">
+                                                <span class={action.statusClass}>{action.status}</span>
+                                                <span class="timeline-montant">{action.montant}</span>
+                                                <span class="timeline-date">{action.date}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Categories -->
+                    <div class="slds-col slds-size_1-of-1 slds-large-size_5-of-12">
+                        <div class="panel-card card-animate card-delay-7">
+                            <div class="panel-header">
+                                <lightning-icon icon-name="utility:chart" size="small" class="panel-header-icon"></lightning-icon>
+                                <h2 class="panel-title">Répartition par Catégorie</h2>
+                            </div>
+                            <div class="categories-container">
+                                <template for:each={categories} for:item="cat">
+                                    <div key={cat.id} class="category-item">
+                                        <div class="category-header">
+                                            <span class="category-name">{cat.nom}</span>
+                                            <span class="category-percent">{cat.percent}%</span>
+                                        </div>
+                                        <div class="category-bar-bg">
+                                            <div class="category-bar-fill" style={cat.style}></div>
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- ===== SECTION: Pipeline P2P ===== -->
+            <section class="pipeline-section card-animate card-delay-8">
+                <div class="panel-card">
+                    <div class="panel-header">
+                        <lightning-icon icon-name="utility:flow" size="small" class="panel-header-icon"></lightning-icon>
+                        <h2 class="panel-title">Suivi du Cycle P2P</h2>
+                    </div>
+                    <div class="pipeline-container">
+                        <template for:each={pipelineSteps} for:item="step">
+                            <div key={step.id} class={step.stepClass}>
+                                <div class="pipeline-icon-circle">
+                                    <lightning-icon icon-name={step.icon} size="small" variant="inverse"></lightning-icon>
+                                </div>
+                                <span class="pipeline-count">{step.count}</span>
+                                <span class="pipeline-label">{step.label}</span>
+                            </div>
+                        </template>
+                        <!-- Arrows between steps (decorative) -->
+                        <div class="pipeline-arrows">
+                            <div class="pipeline-arrow"></div>
+                            <div class="pipeline-arrow"></div>
+                            <div class="pipeline-arrow"></div>
+                            <div class="pipeline-arrow"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== SECTION: Contrats + Top Fournisseurs ===== -->
+            <section class="mid-section">
+                <div class="slds-grid slds-wrap slds-gutters">
+
+                    <!-- Contrats Expirant Bientôt -->
+                    <div class="slds-col slds-size_1-of-1 slds-large-size_7-of-12">
+                        <div class="panel-card card-animate card-delay-9">
+                            <div class="panel-header">
+                                <lightning-icon icon-name="utility:date_time" size="small" class="panel-header-icon panel-header-icon-warning"></lightning-icon>
+                                <h2 class="panel-title">Contrats Expirant Bientôt</h2>
+                            </div>
+                            <div class="contrats-container">
+                                <template for:each={contratsExpirants} for:item="contrat">
+                                    <div key={contrat.id} class="contrat-item">
+                                        <div class="contrat-left">
+                                            <div class="contrat-title-row">
+                                                <span class="contrat-nom">{contrat.nom}</span>
+                                                <span class={contrat.badgeClass}>{contrat.badgeLabel}</span>
+                                            </div>
+                                            <div class="contrat-meta">
+                                                <span class="contrat-ref">{contrat.ref}</span>
+                                                <span class="contrat-separator">•</span>
+                                                <span class="contrat-fournisseur">{contrat.fournisseur}</span>
+                                            </div>
+                                        </div>
+                                        <div class="contrat-right">
+                                            <span class="contrat-montant">{contrat.montant}</span>
+                                            <span class="contrat-date-exp">Exp. {contrat.dateExpiration}</span>
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Top 5 Fournisseurs -->
+                    <div class="slds-col slds-size_1-of-1 slds-large-size_5-of-12">
+                        <div class="panel-card card-animate card-delay-10">
+                            <div class="panel-header">
+                                <lightning-icon icon-name="utility:priority" size="small" class="panel-header-icon"></lightning-icon>
+                                <h2 class="panel-title">Top 5 Fournisseurs</h2>
+                            </div>
+                            <div class="fournisseurs-container">
+                                <template for:each={topFournisseurs} for:item="fourn">
+                                    <div key={fourn.id} class="fournisseur-item">
+                                        <div class="fournisseur-rank">#{fourn.rang}</div>
+                                        <div class="fournisseur-info">
+                                            <div class="fournisseur-header-row">
+                                                <span class="fournisseur-nom">{fourn.nom}</span>
+                                                <span class="fournisseur-montant">{fourn.montant}</span>
+                                            </div>
+                                            <div class="category-bar-bg">
+                                                <div class="fournisseur-bar-fill" style={fourn.style}></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- ===== SECTION: Budget Détaillé ===== -->
+            <section class="budget-section card-animate card-delay-11">
+                <div class="panel-card">
+                    <div class="panel-header">
+                        <lightning-icon icon-name="utility:budget_period" size="small" class="panel-header-icon"></lightning-icon>
+                        <h2 class="panel-title">Suivi Budgétaire par Direction</h2>
+                    </div>
+                    <div class="budget-table">
+                        <div class="budget-table-header">
+                            <span class="budget-col-direction">Direction</span>
+                            <span class="budget-col-alloue">Alloué</span>
+                            <span class="budget-col-consomme">Consommé</span>
+                            <span class="budget-col-progress">Progression</span>
+                            <span class="budget-col-restant">Restant</span>
+                        </div>
+                        <template for:each={budgetDetails} for:item="budget">
+                            <div key={budget.id} class="budget-table-row">
+                                <span class="budget-col-direction budget-direction-name">{budget.direction}</span>
+                                <span class="budget-col-alloue">{budget.alloue}</span>
+                                <span class="budget-col-consomme">{budget.consomme}</span>
+                                <span class="budget-col-progress">
+                                    <div class="budget-progress-wrapper">
+                                        <lightning-progress-bar value={budget.percent} size="small" variant="circular"></lightning-progress-bar>
+                                        <span class={budget.statusClass}>{budget.percent}%</span>
+                                    </div>
+                                </span>
+                                <span class="budget-col-restant">{budget.restant}</span>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== SECTION: Factures & Paiements + Réceptions ===== -->
+            <section class="bottom-section-2">
+                <div class="slds-grid slds-wrap slds-gutters">
+
+                    <!-- Factures & Paiements -->
+                    <div class="slds-col slds-size_1-of-1 slds-large-size_6-of-12">
+                        <div class="panel-card card-animate card-delay-12">
+                            <div class="panel-header">
+                                <lightning-icon icon-name="utility:money" size="small" class="panel-header-icon"></lightning-icon>
+                                <h2 class="panel-title">Factures &amp; Paiements</h2>
+                            </div>
+                            <div class="factures-summary">
+                                <div class="factures-total-row">
+                                    <span class="factures-total-label">{facturesSummary.total} factures</span>
+                                    <span class="factures-total-montant">{facturesSummary.montantTotal}</span>
+                                </div>
+                                <!-- Stacked bar -->
+                                <div class="factures-stacked-bar">
+                                    <template for:each={facturesStatuts} for:item="fs">
+                                        <div key={fs.id} class={fs.barClass} style={fs.barStyle}></div>
+                                    </template>
+                                </div>
+                                <!-- Legend -->
+                                <div class="factures-legend">
+                                    <template for:each={facturesStatuts} for:item="fs">
+                                        <div key={fs.id} class="factures-legend-item">
+                                            <span class={fs.colorClass}></span>
+                                            <div class="factures-legend-info">
+                                                <span class="factures-legend-label">{fs.label}</span>
+                                                <span class="factures-legend-count">{fs.count}</span>
+                                                <span class="factures-legend-montant">{fs.montant}</span>
+                                            </div>
+                                        </div>
+                                    </template>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Réceptions en Attente -->
+                    <div class="slds-col slds-size_1-of-1 slds-large-size_6-of-12">
+                        <div class="panel-card card-animate card-delay-13">
+                            <div class="panel-header">
+                                <lightning-icon icon-name="utility:package" size="small" class="panel-header-icon panel-header-icon-warning"></lightning-icon>
+                                <h2 class="panel-title">Réceptions en Attente</h2>
+                            </div>
+                            <div class="receptions-container">
+                                <template for:each={receptionsEnAttente} for:item="rec">
+                                    <div key={rec.id} class="reception-item">
+                                        <div class="reception-left">
+                                            <div class="reception-title-row">
+                                                <span class="reception-bc-ref">{rec.bcRef}</span>
+                                                <span class={rec.statusClass}>{rec.statusLabel}</span>
+                                            </div>
+                                            <span class="reception-description">{rec.description}</span>
+                                            <span class="reception-fournisseur">{rec.fournisseur}</span>
+                                        </div>
+                                        <div class="reception-right">
+                                            <span class="reception-montant">{rec.montant}</span>
+                                            <span class="reception-date">Prévue: {rec.datePrevue}</span>
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+        </div>
+    </template>
+</template>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>65.0</apiVersion>
+    <isExposed>true</isExposed>
+    
+    <!-- 2. LE LABEL QUE VOUS VEREZ DANS LE MENU -->
+    <masterLabel>Flow Toast Notification</masterLabel>
+    
+    <description>Notification Toast pour Flow</description>
+    
+    <!-- 3. LA CIBLE DOIT ETRE PRESENTE -->
+    <targets>
+        <target>lightning__FlowScreen</target>
+    </targets>
+
+    <!-- 4. LES CONFIGS DOIVENT ETRE LA AUSSI -->
+    <targetConfigs>
+        <targetConfig targets="lightning__FlowScreen">
+            <property name="message" type="String" label="Message"/>
+            <property name="title" type="String" label="Titre"/>
+            <property name="variant" type="String" label="Type" default="success"/>
+            <property name="autoFinish" type="Boolean" label="Auto Finish" default="true"/>
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>

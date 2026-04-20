@@ -1,0 +1,166 @@
+<aura:component controller="LightningTableController"
+                implements="flexipage:availableForAllPageTypes,flexipage:availableForRecordHome,force:hasRecordId" access="global">
+    
+    <!-- START style -->
+    <ltng:require styles="/resource/HideSaveAndNewButton"/>
+    <!-- END style -->
+    
+    <aura:attribute name="recordIdd" type="Id" />
+    <aura:attribute name="sObjectName" type="string" access="global" />
+    <aura:attribute name="parentFieldName" type="string" access="global" />
+    <aura:attribute name="fieldSetName" type="string" access="global" />
+    <aura:attribute name="fieldSetNameInPreview" type="string" access="global" />
+    <aura:attribute name="parentFieldSetName" type="string" access="global" />
+    <aura:attribute name="AddProductWithCatalog" type="Boolean" access="global" />
+    <aura:attribute name="AddProductWithOutCatalog" type="Boolean" access="global" />
+    <aura:attribute name="approbationStatus" type="String"/>
+    <aura:attribute name="isLocked" type="Boolean" default="true" />
+    <aura:attribute name="isLocked2" type="Boolean" />
+    
+    <aura:attribute name="firstTitle" type="String" default="Ajouter les lignes hors catalogue" />
+    <aura:attribute name="lineRecordTypeName" type="String" />
+    <aura:attribute name="lineRecordTypeId" type="Id" />
+    
+    <aura:attribute name="displayLock" type="Boolean" default="true" />
+    <aura:handler event="force:refreshView" action="{!c.doInit}" />
+    
+    <aura:attribute name="headerFieldSet" type="List" />
+    <aura:attribute name="valuesFieldSet" type="List" />
+    
+    <aura:attribute name="isoCode" type="string" />
+    <aura:attribute name="isoCodeLabel" type="string" />
+    <aura:attribute name="EntityId" type="Id" />
+    
+    <aura:attribute name="refreshCmp" type="boolean" default="false" access="global" />
+    <aura:attribute name="parentAttribute" type="String"/> 
+
+    <aura:handler name="change" value="{!v. parentAttribute}" action="{!c.changeToRefresh}" />
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}" />
+
+    <aura:if isTrue="{!v. refreshCmp}">
+        <!-- HEADER CARD - Informations générales -->
+        <!--lightning:card>
+            
+            <div class="title">
+                <lightning:icon iconName="standard:account" size="small" alternativeText="Info"/>
+                <h2>Informations générales</h2>
+            </div> >
+            
+            <div class="kpi-container">
+                <aura:iteration items="{!v.valuesFieldSet}" var="field">
+                    <div class="kpi-card">
+                        <div class="kpi-card-label">
+                            {!field.label}
+                        </div>
+                        <div class="kpi-card-value">
+                            <aura:if isTrue="{! field.type == 'CURRENCY'}">
+                                {! v.isoCode + ' ' + field.value}
+                                <aura:set attribute="else">
+                                    {!field.value}
+                                </aura:set>
+                            </aura:if>
+                        </div>
+                    </div>
+                </aura:iteration>
+            </div>
+        </lightning:card-->
+              
+        <!-- ACTION CARDS -->
+        <aura:if isTrue="{! not(v.isLocked)}">
+            <aura:if isTrue="{!not(v.isLocked2)}">
+                <aura:if isTrue="{! v.AddProductWithOutCatalog}">
+                    <aura:if isTrue="{! v.approbationStatus == 'En cours de création'}">
+                        <lightning:card>
+                            <div class="title">
+                                <lightning:icon iconName="utility:add" size="small" alternativeText="Add"/>
+                                <h2>{!v.firstTitle}</h2>
+                            </div>
+                            <div class="action-section">
+                                <lightning:button 
+                                    iconName="utility:add" 
+                                    onclick="{! c.newSalesline}" 
+                                    variant="brand"
+                                    label="Nouvelle ligne" 
+                                    iconPosition="left">
+                                </lightning:button>
+                            </div>
+                        </lightning:card>
+                    </aura:if>
+                </aura:if>
+                
+                <aura:if isTrue="{!v.AddProductWithCatalog}">
+                    <lightning:card>
+                        <!--
+                        <div class="title">
+                            <lightning:icon iconName="standard:product" size="small" alternativeText="Catalog"/>
+                            <h2>Ajouter les lignes avec catalogue</h2>
+                        </div> 
+                        <div class="catalog-section">
+                            <c:searchCatalog 
+                                EntityId="{!v. EntityId}" 
+                                PurchaseOrderId="{!v.recordIdd}" 
+                                PoCurrencyCode="{!v.isoCode}" 
+                                PoCurrencyLabel="{!v.isoCodeLabel}" />
+                        </div-->
+                    </lightning:card>
+                </aura:if>
+            </aura:if>
+        </aura:if>
+
+        <!-- TABLE CARD -->
+        <lightning:card>
+            <!--
+            <div class="title">
+                <lightning:icon iconName="standard:product_item" size="small" alternativeText="Lines"/>
+                <h2>{!'Information sur les lignes (' + v.isoCodeLabel +')'}</h2>
+            </div>-->
+            <div class="tableLigneAchat">
+                
+                <!--c:LightningTable 
+                    sObjectName="{!v.sObjectName}" 
+                    fieldSetName="{!v.fieldSetName}" 
+                    fieldSetNameInPreview="{!v. fieldSetNameInPreview}"
+                    parentFieldName="{!v.parentFieldName}" 
+                    parentRecordId="{!v.recordIdd}" 
+                    isLocked="{!v.isLocked}"
+                    isLocked2="{!v.isLocked2}" 
+                    displayLock="{!v.displayLock}" 
+                    approbationStatus="{!v.approbationStatus}" 
+                    childAttribute="{!v.parentAttribute}"/>
+                   <c:ligneachatcatalogue
+                        recordId="{!v.recordIdd}"
+                        parentRecordId="{!v.recordIdd}"
+                        parentFieldName="{!v.parentFieldName}"
+                        isLocked="{!v.isLocked}"
+                        isLocked2="{!v.isLocked2}"
+                    /-->
+                    <c:genericLightningTable
+                        entityId="{!v.EntityId}"
+                        poCurrencyCode="{!v.isoCode}"
+                        poCurrencyLabel="{!v.isoCodeLabel}"
+                        sObjectApiName="{!v.sObjectName}"
+                        fieldSetName="{!v.fieldSetName}"
+                        parentFieldName="{!v.parentFieldName}"
+                        parentRecordId="{!v.recordIdd}"
+                        isLocked="{!v.isLocked}"
+                        isLocked2="{!v.isLocked2}"
+                    />
+
+
+            </div>
+        </lightning:card> 
+    </aura:if>
+    
+    <!-- DON'T REMOVE THIS BLOCK.  WE ARE USING IT AS A WORKAROUND TO REFRESH THE PURCHASE ORDER ITEMS DATATABLE -->
+    <div class="slds-hidden">
+        <lightning:recordEditForm recordId="{! v.recordIdd}" objectApiName="{!v.parentFieldName}"
+                                  onload="{!c.handleLoad}">
+            <lightning:inputField aura:id="lastModDateId" fieldName="LastModifiedDate" />
+            <aura:if isTrue="{! v.parentFieldName == 'PurchaseOrder__c' || v.parentFieldName == 'Contract__c' || v.parentFieldName == 'Invoice__c'}">
+                <lightning:inputField aura:id="entityId" fieldName="Entity__c"/>
+            </aura:if>
+            <lightning:inputField aura:id="status" fieldName="Status__c"/>
+        </lightning:recordEditForm>
+    </div>
+    <!-- END OF THE WORKAROUND -->
+</aura:component>

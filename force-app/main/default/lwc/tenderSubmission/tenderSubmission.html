@@ -1,0 +1,81 @@
+<template>
+    <div class="submission-container">
+        <!-- Banner Alert for Read-Only Mode -->
+        <template if:true={isReadOnly}>
+            <div class="readonly-banner slds-m-bottom_medium">
+                Cette soumission a été envoyée le 
+                <lightning-formatted-date-time value={submissionDate} year="numeric" month="long" day="2-digit"></lightning-formatted-date-time> 
+                et n'est plus modifiable.
+            </div>
+        </template>
+
+        <template if:true={tender}>
+            <!-- Header -->
+            <header class="header slds-p-around_large slds-m-bottom_medium">
+                <h1 class="slds-text-heading_large font-bold">{tender.Name}</h1>
+                <p class="slds-text-body_medium slds-m-top_xx-small">Récapitulatif de votre dossier de soumission</p>
+            </header>
+
+            <div class="slds-grid slds-wrap slds-gutters">
+                <!-- Left Column: Form / Files -->
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_8-of-12">
+                    <div class="section-card slds-p-around_medium slds-m-bottom_medium">
+                        <h2 class="section-title">Documents de votre offre</h2>
+                        <div class="slds-m-top_medium">
+                            <template if:true={isReadOnly}>
+                                <div class="slds-notify slds-notify_alert slds-theme_info slds-m-bottom_small" role="alert">
+                                    Les documents sont en lecture seule.
+                                </div>
+                                <!-- List files as simple links -->
+                                <template for:each={submissionFiles} for:item="file">
+                                    <div key={file.Id} class="file-item slds-p-around_small slds-m-bottom_x-small slds-box slds-box_xx-small">
+                                        <lightning-icon icon-name="doctype:attachment" size="x-small" class="slds-m-right_small"></lightning-icon>
+                                        <a href={file.downloadUrl} target="_blank">{file.Title}</a>
+                                    </div>
+                                </template>
+                            </template>
+                            <template if:false={isReadOnly}>
+                                <div class="upload-section slds-p-around_small slds-m-bottom_small">
+                                    <p class="slds-m-bottom_small">Veuillez uploader les pièces de votre dossier (Offre technique, administrative, financière) :</p>
+                                    <lightning-file-upload
+                                        label="Ajouter des documents"
+                                        name="fileUploader"
+                                        accept={acceptedFormats}
+                                        record-id={recordId}
+                                        onuploadfinished={handleUploadFinished}
+                                        multiple>
+                                    </lightning-file-upload>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Info & Submit -->
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_4-of-12">
+                    <div class="sidebar-card slds-p-around_medium">
+                        <h2 class="section-title">Statut</h2>
+                        <div class="slds-m-vertical_medium">
+                            <span class={statusBadgeClass}>{submissionStatus}</span>
+                        </div>
+                        
+                        <template if:false={isReadOnly}>
+                            <lightning-button 
+                                variant="brand" 
+                                label="Soumettre le dossier final" 
+                                onclick={handleSubmit}
+                                class="slds-size_full submit-btn"
+                                icon-name="utility:send">
+                            </lightning-button>
+                        </template>
+                    </div>
+                </div>
+            </div>
+        </template>
+
+        <!-- Loading / Error -->
+        <template if:true={isLoading}>
+            <lightning-spinner alternative-text="Chargement..." size="medium"></lightning-spinner>
+        </template>
+    </div>
+</template>

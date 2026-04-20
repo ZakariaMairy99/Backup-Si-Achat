@@ -1,0 +1,69 @@
+<template>
+    <div class="main-container slds-card">
+        <header class="header-section slds-p-around_large">
+            <h1 class="header-title">Définir les documents</h1>
+        </header>
+
+        <!-- Search and Custom Add -->
+        <div class="quick-add-box">
+            <div class="slds-grid slds-gutters_small slds-grid_vertical-align-center">
+                <div class="slds-col slds-size_1-of-2">
+                    <lightning-input variant="label-hidden" placeholder="Ajouter un document personnalisé..." value={newCustomLabel} onchange={handleNewCustomLabel}></lightning-input>
+                </div>
+                <div class="slds-col slds-size_1-of-4">
+                    <lightning-combobox variant="label-hidden" placeholder="Type de document" options={docTypeOptions} value={newCustomDocType} onchange={handleNewCustomDocType}></lightning-combobox>
+                </div>
+                <div class="slds-col">
+                    <lightning-button label="Ajouter" variant="brand" onclick={addCustomEntry} icon-name="utility:add"></lightning-button>
+                </div>
+            </div>
+            <div class="slds-m-top_small">
+                <lightning-input type="search" variant="label-hidden" placeholder="Rechercher..." onchange={setSearchTerm}></lightning-input>
+            </div>
+        </div>
+
+        <!-- Groups Area -->
+        <div class="slds-p-around_medium">
+            <template if:true={loading}>
+                <lightning-spinner size="small"></lightning-spinner>
+            </template>
+
+            <template for:each={visibleGroups} for:item="grp">
+                <div key={grp.docType} class="group-wrapper">
+                    <div class="group-header" onclick={toggleGroup} data-doctype={grp.docTypeLabel}>
+                        <lightning-icon icon-name={grp.openIcon} size="xx-small" class="slds-m-right_small"></lightning-icon>
+                        <span class="group-label">{grp.docTypeLabel}</span>
+                        <span class={grp.counterClass}>{grp.selectedCount}</span>
+                        
+                        <div class="slds-col_bump-left">
+                            <button class="action-link-btn" onclick={selectAllGroup} data-doctype={grp.docTypeLabel}>{grp.selectLabel}</button>
+                        </div>
+                    </div>
+
+                    <template if:true={grp.open}>
+                        <div class="slds-grid slds-wrap slds-p-around_small slds-gutters_x-small">
+                            <template for:each={grp.items} for:item="it">
+                                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-bottom_x-small" key={it.value}>
+                                    <div class={it.cardClass} onclick={handleRowClick} data-value={it.value}>
+                                        <div class="slds-grid slds-grid_vertical-align-center">
+                                            <lightning-input type="checkbox" checked={it.checked} variant="label-hidden"></lightning-input>
+                                            <span class="slds-truncate slds-m-left_x-small slds-grow">{it.displayLabel}</span>
+                                            <span class="doc-type-pill slds-m-left_x-small">{it.displayDocType}</span>
+                                            <template if:true={it.custom}>
+                                                <lightning-button-icon icon-name="utility:close" size="xx-small" variant="bare" class="slds-m-left_x-small" onclick={handleRemoveCustom} data-value={it.value}></lightning-button-icon>
+                                            </template>
+                                        </div>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+                </div>
+            </template>
+        </div>
+
+        <footer class="footer-actions">
+            <button class="btn-finalize" onclick={handleFinalize}>Finaliser la sélection &nbsp; →</button>
+        </footer>
+    </div>
+</template>

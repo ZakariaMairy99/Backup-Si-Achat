@@ -1,0 +1,69 @@
+<aura:component access="global">
+    
+    <!-- Attributes -->
+    <aura:attribute name="category" type="Object" description="File category object with name, label, required"/>
+    <aura:attribute name="recordId" type="String" description="Record ID for initial file upload"/>
+    <aura:attribute name="acceptedFormats" type="String" default=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx"/>
+    <aura:attribute name="uploadedFiles" type="List" default="[]"/>
+    <aura:attribute name="showDeleteButton" type="Boolean" default="false"/>
+    
+    <!-- Events -->
+    <aura:registerEvent name="filesuploaded" type="c:LTNG028_FileUploadEvent"/>
+    
+    <!-- View -->
+    <lightning:card class="slds-card_boundary">
+        <div class="slds-p-around_small">
+            <!-- Category Header -->
+            <div class="slds-text-heading_small slds-m-bottom_small">
+                {!v.category.label}
+                <aura:if isTrue="{!v.category.required}">
+                    <abbr class="slds-required" title="required">*</abbr>
+                </aura:if>
+            </div>
+            
+            <!-- File Upload Area -->
+            <div class="slds-box slds-box_x-small slds-theme_shade slds-m-bottom_small" style="min-height: 120px; text-align: center;">
+                <lightning:fileUpload 
+                    name="{!v.category.name}"
+                    label=""
+                    accept="{!v.acceptedFormats}"
+                    recordId="{!v.recordId}"
+                    onuploadfinished="{!c.handleUploadFinished}"
+                    multiple="true"/>
+                
+                <div class="slds-text-body_small slds-text-color_weak slds-m-top_small">
+                    Faites glisser et déposer votre fichier ici
+                </div>
+            </div>
+            
+            <!-- Uploaded Files List -->
+            <aura:if isTrue="{!v.uploadedFiles.length > 0}">
+                <div class="slds-m-top_small">
+                    <ul class="slds-list_vertical slds-has-dividers_top-space">
+                        <aura:iteration items="{!v.uploadedFiles}" var="file">
+                            <li class="slds-item slds-p-vertical_xx-small">
+                                <div class="slds-grid slds-grid_align-spread">
+                                    <div class="slds-col slds-truncate">
+                                        <lightning:icon iconName="doctype:attachment" size="x-small" class="slds-m-right_xx-small"/>
+                                        <span title="{!file.name}">{!file.name}</span>
+                                    </div>
+                                    <aura:if isTrue="{!v.showDeleteButton}">
+                                        <div class="slds-col_bump-left">
+                                            <lightning:buttonIcon 
+                                                iconName="utility:delete" 
+                                                variant="bare" 
+                                                size="small"
+                                                alternativeText="Supprimer"
+                                                onclick="{!c.handleDeleteFile}"
+                                                value="{!file.documentId}"/>
+                                        </div>
+                                    </aura:if>
+                                </div>
+                            </li>
+                        </aura:iteration>
+                    </ul>
+                </div>
+            </aura:if>
+        </div>
+    </lightning:card>
+</aura:component>

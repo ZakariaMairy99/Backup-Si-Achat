@@ -1,0 +1,117 @@
+<template>
+    <div class={cardClass} style="position: relative;">
+
+        <!-- SPINNER DE CHARGEMENT -->
+        <template if:true={isLoading}>
+            <lightning-spinner
+                alternative-text="Mise à jour en cours..."
+                size="medium"
+                variant="brand">
+            </lightning-spinner>
+        </template>
+
+        <div class="card-stripe"></div>
+
+        <!-- HEADER -->
+        <div class="card-header">
+            <div class="header-left">
+                <div class="header-icon">
+                    <lightning-icon icon-name="standard:decision" size="small" variant="inverse"></lightning-icon>
+                </div>
+                <div class="header-text">
+                    <h2 class="header-title">Guide de Progression</h2>
+                    <template if:false={isCollapsed}>
+                        <p class="header-sub">Appel d'Offres · Processus structuré</p>
+                    </template>
+                </div>
+            </div>
+            <div class="header-right">
+                <template if:false={isCollapsed}>
+                    <div class="ring-wrap">
+                        <svg width="36" height="36" viewBox="0 0 36 36">
+                            <circle class="ring-bg" cx="18" cy="18" r="14"/>
+                            <circle class="ring-fill" style={ringStyle} cx="18" cy="18" r="14"/>
+                        </svg>
+                        <div class="ring-label">{progressValue}%</div>
+                    </div>
+                    <span class={headerBadgeClass}>{headerBadgeLabel}</span>
+                </template>
+                <!-- ✅ FIX: collapseLabel était utilisé dans le template mais le getter manquait dans le JS -->
+                <button class="collapse-btn" onclick={toggleCollapse} title={collapseLabel}>
+                    <lightning-icon icon-name={collapseIcon} size="xx-small" variant="brand"></lightning-icon>
+                </button>
+            </div>
+        </div>
+
+        <!-- STEPPER — toujours visible -->
+        <div class="stepper-wrap">
+            <div class="stepper-container">
+                <template for:each={enrichedSteps} for:item="step">
+                    <div key={step.Step_API_Name__c} class={step.wrapperClass}>
+                        <div class="step-node-row">
+                            <div class="step-node">
+                                <template if:true={step.isDone}>
+                                    <lightning-icon icon-name="utility:check" size="xx-small" variant="inverse"></lightning-icon>
+                                </template>
+                                <template if:false={step.isDone}>
+                                    <span class="step-num">{step.stepNumber}</span>
+                                </template>
+                            </div>
+                            <div class="step-connector"></div>
+                        </div>
+                        <template if:false={isCollapsed}>
+                            <span class="step-label">{step.Step_Label__c}</span>
+                        </template>
+                    </div>
+                </template>
+            </div>
+        </div>
+
+        <!-- CONTENT — masqué si réduit -->
+        <template if:false={isCollapsed}>
+            <div class="card-content">
+                <div class="info-panel">
+                    <div class="info-eyebrow">
+                        <span class="eyebrow-dot"></span>
+                        <span>{currentStepTag}</span>
+                    </div>
+                    <p class="info-title">{currentStepLabel}</p>
+                    <p class="info-desc">{currentStepInstruction}</p>
+                </div>
+                <div class="action-col">
+                    <span class="step-counter">
+                        Étape&nbsp;<strong>{currentIndex}</strong>&nbsp;sur&nbsp;<strong>{totalSteps}</strong>
+                    </span>
+                    <template if:true={isNextVisible}>
+                        <lightning-button
+                            variant="brand"
+                            label="Valider cette étape"
+                            icon-name="utility:forward"
+                            onclick={handleNextStep}
+                            class="slds-m-left_x-small">
+                        </lightning-button>
+                    </template>
+                    <template if:false={isNextVisible}>
+                        <div class="success-pill">
+                            <span>🎉</span><span>Processus complété !</span>
+                        </div>
+                    </template>
+                </div>
+            </div>
+
+            <div class="step-trail">
+                <span class="trail-label">Parcours :</span>
+                <template for:each={enrichedSteps} for:item="step">
+                    <!-- ✅ FIX: trailClass était utilisé mais jamais défini dans enrichedSteps — ajouté dans le JS -->
+                    <span key={step.Step_API_Name__c} class={step.trailClass}>
+                        <template if:true={step.isDone}>
+                            <lightning-icon icon-name="utility:check" size="xx-small" variant="success" class="slds-m-right_xx-small"></lightning-icon>
+                        </template>
+                        {step.Step_Label__c}
+                    </span>
+                </template>
+            </div>
+        </template>
+
+    </div>
+</template>

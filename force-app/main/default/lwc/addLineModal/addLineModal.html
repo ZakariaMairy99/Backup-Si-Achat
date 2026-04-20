@@ -1,0 +1,215 @@
+<template>
+    <!-- BANDEAU APPEL (BANNER) -->
+    <div class="main-banner">
+        <div class="banner-left">
+            <div class="icon-circle">
+                <lightning-icon icon-name="standard:product_item" size="small" variant="inverse"></lightning-icon>
+            </div>
+            <h1>Ajouter les lignes avec catalogue</h1>
+        </div>
+        <button class="btn-pill btn-primary-large" onclick={openModal}>
+            <lightning-icon icon-name="utility:cart" size="x-small" class="slds-m-right_small" variant="inverse"></lightning-icon>
+            Ouvrir catalogue
+        </button>
+    </div>
+
+    <!-- MODAL E-COMMERCE EXPERIENCE -->
+    <template if:true={isModalOpen}>
+        <div class="modal-overlay">
+            <div class="modal-window">
+                
+                <!-- NAVIGATION TABS MODERNES -->
+                <nav class="modal-nav">
+                    <button class={catalogTabClass} onclick={showCatalog}>Catalogue Général</button>
+                    <button class={manualTabClass} onclick={showManualForm}>Demande Spécifique</button>
+                    <button class={cartTabClass} onclick={showCart}>Mon Panier ({cartCount})</button>
+                </nav>
+
+                <div class="scroll-content">
+                    
+                    <!-- VUE 1 : CATALOGUE -->
+                    <template if:true={viewCatalog}>
+                        <div class="search-bar-section">
+                            <div class="search-input-wrapper">
+                                <lightning-icon icon-name="utility:search" size="xx-small" class="search-icon" style="position:absolute; left:20px; top:18px;"></lightning-icon>
+                                <input type="text" class="ecommerce-search" placeholder="Rechercher par nom d'article ou marque..." oninput={handleSearch}>
+                            </div>
+                            <button class="btn-pill btn-outline" onclick={showManualForm}>
+                                Besoin d'un produit spécifique ?
+                            </button>
+                        </div>
+
+                        <div class="ux-header slds-m-bottom_large" style="padding: 0 20px;">
+                            <h2 style="font-size: 26px; font-weight: 800;">Articles en stock</h2>
+                            <p style="color: var(--text-light);">Sélectionnez les articles disponibles pour votre demande immédiate.</p>
+                        </div>
+
+                        <div class="ecommerce-grid">
+                            <template for:each={enrichedPagedResults} for:item="p">
+                                <div key={p.Id} class="product-card">
+                                    <template if:true={p.cartQuantity}>
+                                        <div class="cart-badge-new">
+                                            <svg class="cart-svg" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                                                <circle cx="9" cy="21" r="1"></circle>
+                                                <circle cx="20" cy="21" r="1"></circle>
+                                                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                                            </svg>
+                                            <span class="cart-number">{p.cartQuantity}</span>
+                                        </div>
+                                    </template>
+                                    <div class="image-box">
+                                        <img src={p.displayPhoto} alt={p.Name}>
+                                    </div>
+                                    <div class="product-info">
+                                        <p class="p-brand">{p.Marque__c}</p>
+                                        <h3 class="p-name">{p.Name}</h3>
+                                        <span class="p-unit">Conditionnement: {p.Unit__c}</span>
+                                    </div>
+                                    <div class="quantity-management">
+                                        <div class="qty-selector">
+                                            <button class="qty-btn" data-id={p.Id} onclick={handleDecrement}>
+                                                <lightning-icon icon-name="utility:dash" size="xx-small"></lightning-icon>
+                                            </button>
+                                            <input type="number" class="qty-input" value={p.selectedQuantity} data-id={p.Id} oninput={handleQuantityChange}>
+                                            <button class="qty-btn" data-id={p.Id} onclick={handleIncrement}>
+                                                <lightning-icon icon-name="utility:add" size="xx-small"></lightning-icon>
+                                            </button>
+                                        </div>
+                                        <button class="btn-add-cart-new" data-id={p.Id} onclick={handleAddToCart}>
+                                            Ajouter au Panier
+                                        </button>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+
+                        <!-- PAGINATION -->
+                        <div class="slds-m-top_xx-large slds-grid slds-grid_align-center slds-grid_vertical-align-center">
+                            <button class="btn-pill btn-outline slds-m-right_medium" onclick={prevPage} disabled={isFirstPage}>❮ Précédent</button>
+                            <span style="font-weight: 800; font-size: 16px;">{currentPage} / {totalPages}</span>
+                            <button class="btn-pill btn-outline slds-m-left_medium" onclick={nextPage} disabled={isLastPage}>Suivant ❯</button>
+                        </div>
+                    </template>
+
+                    <!-- VUE 2 : PRODUIT SPECIFIQUE (FULL PAGE) -->
+                    <template if:true={viewManual}>
+                        <div class="manual-full-page">
+                            <div class="slds-text-align_center slds-m-bottom_xx-large">
+                                <h2 style="font-size: 28px; font-weight: 800;">Produit non référencé</h2>
+                                <p style="color: var(--text-light); font-size: 16px;">Vous ne trouvez pas votre article ? Décrivez votre besoin ci-dessous.</p>
+                            </div>
+
+                            <div class="form-grid">
+                                <div class="form-field full-row">
+                                    <label>Nom complet d'article *</label>
+                                    <input type="text" class="ecommerce-input" data-field="ProductName__c" placeholder="Ex: Cahier à spirales grand format 200p">
+                                </div>
+                                <div class="form-field">
+                                    <label>Marque / Référence</label>
+                                    <input type="text" class="ecommerce-input" data-field="brand" placeholder="Ex: Oxford ou Clairefontaine">
+                                </div>
+                                <div class="form-field">
+                                    <label>Famille d'achat *</label>
+                                    <div class="combobox-wrapper">
+                                        <select class="ecommerce-input family-combo" data-field="PurchaseFamilyCode__c">
+                                            <option value="">Sélectionner la catégorie...</option>
+                                            <template for:each={familyOptions} for:item="opt">
+                                                <option key={opt.value} value={opt.value}>{opt.label}</option>
+                                            </template>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-field">
+                                    <label>Unité d'achat *</label>
+                                    <div class="combobox-wrapper">
+                                        <select class="ecommerce-input unit-combo" data-field="Unit__c">
+                                            <option value="">Sélectionner l'unité...</option>
+                                            <template for:each={unitOptions} for:item="opt">
+                                                <option key={opt.value} value={opt.value}>{opt.label}</option>
+                                            </template>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-field">
+                                    <label>Quantité</label>
+                                    <input type="number" class="ecommerce-input" data-field="Quantity__c" value="1" min="1" step="1">
+                                </div>
+                                
+                                <div class="form-field form-button-field">
+                                    <button class="btn-pill btn-primary-large" onclick={handleManualAddToCart}>Ajouter au panier</button>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+
+                    <!-- VUE 3 : PANIER -->
+                    <template if:true={viewCart}>
+                        <div class="ux-header slds-m-bottom_large" style="padding: 0 10px;">
+                            <h2 style="font-size: 26px; font-weight: 800;">Récapitulatif de votre demande</h2>
+                            <p style="color: var(--text-light);">Vérifiez vos quantités et assignez les centres de coûts nécessaires.</p>
+                        </div>
+
+                        <div class="cart-table-card">
+                            <table class="modern-table">
+                                <thead>
+                                    <tr>
+                                        <th>Produit</th>
+                                        <th style="width: 110px;">Qté</th>
+                                        <th style="width: 280px;">Centre de Coût</th>
+                                        <th style="width: 180px;">Date Livraison</th>
+                                        <th style="width: 60px;"></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <template for:each={enrichedRows} for:item="row">
+                                        <tr key={row.tempId}>
+                                            <td class="col-product">
+                                                <div class="cart-item-detail">
+                                                    <img if:true={row.img} src={row.img} class="cart-img-small">
+                                                    <div>
+                                                        <div class="p-name-cart">{row.ProductName__c}</div>
+                                                        <div class="p-brand-cart">{row.brand}</div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="col-qty">
+                                                <input type="number" class="ecommerce-input table-input" value={row.Quantity__c} data-index={row.index} data-field="Quantity__c" onchange={updateRow} min="1" step="1">
+                                            </td>
+                                            <td class="col-cc">
+                                                <div class="cc-wrapper">
+                                                    <select class="ecommerce-input table-input" data-index={row.index} onchange={handleCCChange}>
+                                                        <option value="">Sélectionner CC...</option>
+                                                        <template for:each={row.ccOptions} for:item="opt">
+                                                            <option key={opt.value} value={opt.value} selected={opt.selected}>{opt.label}</option>
+                                                        </template>
+                                                    </select>
+                                                    <div if:true={row.Budget__c} class="budget-badge-table">✓ Budget identifié</div>
+                                                </div>
+                                            </td>
+                                            <td class="col-date">
+                                                <input type="date" class="ecommerce-input table-input" value={row.DesiredDeliveryDate__c} data-index={row.index} data-field="DesiredDeliveryDate__c" onchange={updateRow} min={row.minDate}>
+                                            </td>
+                                            <td class="col-actions">
+                                                <button class="btn-delete" onclick={removeFromCart} data-index={row.index} title="Supprimer">
+                                                    <lightning-icon icon-name="utility:delete" size="small" variant="error"></lightning-icon>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+                    </template>
+                </div>
+
+                <!-- FOOTER -->
+                <footer class="modal-footer">
+                    <button class="btn-pill btn-secondary" onclick={closeModal} disabled={isLoading}>Fermer</button>
+                    <template if:true={viewCart}>
+                        <button class="btn-pill btn-primary-large" onclick={handleSave} disabled={isLoading}>Valider</button>
+                    </template>
+                </footer>
+            </div>
+        </div>
+    </template>
+</template>

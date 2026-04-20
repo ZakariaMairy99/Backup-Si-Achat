@@ -1,0 +1,258 @@
+.custom-container {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+}
+
+.toolbar {
+    border-bottom: 1px solid #f1f1f1;
+    background-color: #fcfcfc;
+    padding: 16px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.toolbar-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex: 1;
+    min-width: 0;
+}
+
+.toolbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+}
+
+.filter-label {
+    color: #4b4b7c;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* FIX DU DESIGN DES INPUTS */
+.input-wrapper {
+    display: flex;
+    
+    align-items: center;
+    position: relative;
+}
+
+.date-wrapper {
+    width: 180px;
+}
+
+.search-wrapper {
+    width: 240px;
+}
+
+.atlanta-input {
+    width: 100%;
+    /* On utilise les variables Salesforce pour éviter les doubles bordures */
+    --slds-c-input-color-border: #d1d5db;
+    --slds-c-input-radius-border: 4px;
+}
+
+/* ÉLIMINER LE TEXTE "FORMAT:..." QUI DÉCALE TOUT */
+.date-fix {
+    --slds-c-form-element-help-color-text: transparent !important;
+}
+
+.date-fix ::part(help-text) {
+    display: none !important;
+}
+
+:host .date-fix ~ div[role="tooltip"],
+:host .date-fix ~ .slds-form-element__help {
+    display: none !important;
+    visibility: hidden !important;
+}
+
+.input-wrapper lightning-input[type="date"] .slds-form-element__help {
+    display: none !important;
+    height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+/* Stabiliser le focus sans changer la taille */
+.atlanta-input:focus-within {
+    --slds-c-input-color-border: #016eb6;
+    --slds-c-input-shadow: none;
+}
+
+/* BOUTON NOUVEAU */
+.btn-atlanta {
+    --slds-c-button-brand-color-background: #01549b;
+}
+
+/* TABLEAU */
+.modern-table { 
+    width: 100%; 
+    border-collapse: collapse; 
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+/* Nouvelles classes pour les alertes */
+.row-rupture {
+    background-color: #fff5f5 !important;
+}
+
+.row-rupture:hover {
+    background-color: #fed7d7 !important;
+}
+
+.row-warning {
+    background-color: #fffaf0 !important;
+}
+
+.row-warning:hover {
+    background-color: #feebc8 !important;
+}
+
+.badge-rupture {
+    background-color: #e53e3e;
+    color: white;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: bold;
+    text-transform: uppercase;
+    box-shadow: 0 2px 4px rgba(229, 62, 62, 0.2);
+}
+
+.badge-warning {
+    background-color: #f6ad55;
+    color: white;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: bold;
+    text-transform: uppercase;
+    box-shadow: 0 2px 4px rgba(246, 173, 85, 0.2);
+}
+
+.badge-ok {
+    background-color: #48bb78;
+    color: white;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: bold;
+    text-transform: uppercase;
+    box-shadow: 0 2px 4px rgba(72, 187, 120, 0.2);
+}
+
+.status-cell {
+    text-align: center;
+}
+
+.modern-table thead {
+    background-color: #01549b;
+}
+
+.modern-table th { 
+    padding: 14px; 
+    font-size: 11px; 
+    color: white; 
+    text-transform: uppercase; 
+    border-bottom: 2px solid #01549b;
+    border-right: 1px solid #01549b;
+    text-align: center;
+    font-weight: 600;
+}
+
+.modern-table th:last-child {
+    border-right: none;
+}
+
+.modern-table td { 
+    padding: 16px 14px; 
+    border-bottom: 1px solid #e8e8e8;
+    border-right: 1px solid #f1f1f1;
+    text-align: center;
+}
+
+.modern-table td:last-child {
+    border-right: none;
+}
+
+.id-cell { 
+    color: #016eb6; 
+    font-weight: bold; 
+}
+
+.stock-link {
+    color: #016eb6;
+    text-decoration: none;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.stock-link:hover {
+    text-decoration: underline;
+    color: #014a8a;
+}
+
+.qty-pill { 
+    background: #eff6ff; 
+    color: #1e40af; 
+    padding: 4px 12px; 
+    border-radius: 20px; 
+    font-weight: bold; 
+}
+
+.row-hover:hover { 
+    background-color: #f8fbff; 
+    transition: 0.2s; 
+}
+
+/* PAGINATION */
+.pagination-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px;
+    border-top: 1px solid #f1f1f1;
+    background-color: #fcfcfc;
+}
+
+.pagination-info {
+    color: #4b4b7c;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.pagination-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.page-number {
+    color: #4b4b7c;
+    font-weight: 600;
+    margin: 0 12px;
+    min-width: 80px;
+    text-align: center;
+}
+
+/* FIX pour le date picker */
+:host ::part(datepicker) {
+    position: absolute !important;
+    z-index: 9999;
+    left: 0;
+    top: 100%;
+}
+
+.table-container {
+    overflow-x: auto;
+    border-radius: 8px;
+}

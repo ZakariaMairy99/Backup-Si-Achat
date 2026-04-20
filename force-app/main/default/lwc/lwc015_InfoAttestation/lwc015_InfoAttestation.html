@@ -1,0 +1,71 @@
+<!--
+  @description       : 
+  @author            : ChangeMeIn@UserSettingsUnder.SFDoc
+  @group             : 
+  @last modified on  : 09-11-2024
+  @last modified by  : ChangeMeIn@UserSettingsUnder.SFDoc
+-->
+<template>
+  <lightning-card icon-name="standard:drafts" variant="base">
+    <div slot="title">
+      Information attestation de régularité fiscale
+    </div>
+    <!-- <lightning-spinner
+      alternative-text="Loading"
+      size="small"
+      variant="base"
+      if:true={showSpinner}></lightning-spinner> -->
+    <!-- <div > -->
+    <div if:true={showSpinner} class="loading">
+      <div class="newtons-cradle">
+        <div class="newtons-cradle__dot"></div>
+        <div class="newtons-cradle__dot"></div>
+        <div class="newtons-cradle__dot"></div>
+        <div class="newtons-cradle__dot"></div>
+      </div>
+    </div>
+    <div style="height: 45px;" if:true={showInfoAttestation}>
+      <nav class="skew-menu slds-m-vertical_x-small">
+        <ul>
+          <li><div>Date début : <span>{attestationActif.DateDebut__c}</span></div></li>
+          <li><div>Date fin : <span>{attestationActif.dateFinFormula__c}</span></div></li>
+          <li><div>Est en régularité : <span>{attestationActif.isActif}</span></div></li>
+        </ul>
+      </nav>
+    </div>
+    <div
+        class="slds-grid slds-wrap slds-var-p-around_medium slds-align_absolute-center"
+        if:true={showNoAttestationFound}>
+        <div
+          class="slds-col slds-small-size_12-of-12 slds-medium-size_12-of-12 slds-large-size_12-of-12 slds-var-p-around_medium slds-align_absolute-center">
+          <span class="custom-box slds-badge slds-theme_error">Aucune
+            attestation de régularité fiscale trouvée qui couvre la période
+            actuelle</span>
+        </div>
+      </div>
+    
+      <div 
+        class="slds-grid slds-wrap slds-var-p-around_medium slds-align_absolute-center"
+        if:true={showScanRequired}>
+        <div class="slds-col slds-size_1-of-1 slds-align_absolute-center">
+            <span class="custom-box slds-badge slds-theme_warning">
+              Attestation créée. Veuillez procéder au scan du document.
+            </span>
+        </div>
+      </div>
+    <!-- <div class="slds-grid slds-wrap slds-var-p-around_medium" if:true={showInfoAttestation}>
+            <div class="slds-col slds-small-size_12-of-12 slds-medium-size_6-of-12 slds-large-size_3-of-12 slds-var-p-around_medium">
+                <span class="custom-box">Date début : {attestationActif.DateDebut__c}</span>
+            </div>
+            <div class="slds-col slds-small-size_12-of-12 slds-medium-size_6-of-12 slds-large-size_3-of-12 slds-var-p-around_medium">
+                <span class="custom-box">Date fin : {attestationActif.dateFinFormula__c}</span>
+            </div>
+            <div class="slds-col slds-small-size_12-of-12 slds-medium-size_6-of-12 slds-large-size_3-of-12 slds-var-p-around_medium">
+                <span class="custom-box">Est en régularité : {attestationActif.isActif}</span>
+            </div>
+            <div class="slds-col slds-small-size_12-of-12 slds-medium-size_6-of-12 slds-large-size_3-of-12 slds-var-p-around_medium" if:true={showAttestationWarning}>
+              <span class="custom-box slds-badge slds-theme_warning slds-truncate">Expire bientôt</span>
+          </div>
+        </div> -->
+  </lightning-card>
+</template>

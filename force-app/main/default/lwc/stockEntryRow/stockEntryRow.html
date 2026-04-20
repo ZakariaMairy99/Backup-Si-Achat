@@ -1,0 +1,60 @@
+<template>
+    <div class="slds-box slds-box_xx-small slds-theme_shade slds-m-vertical_xx-small">
+        <div class="slds-grid slds-gutters slds-v-center">
+            
+            <!-- Column 1: Article (Icon + Label + Input) -->
+            <div class="slds-col slds-size_8-of-12">
+                <!-- Custom Label with Icon -->
+                <div class="slds-grid slds-grid_vertical-align-center slds-m-bottom_xx-small">
+                    <lightning-icon 
+                        icon-name="utility:package_org" 
+                        size="xx-small" 
+                        class="slds-m-right_xx-small">
+                    </lightning-icon>
+                    <label class="slds-form-element__label slds-m-bottom_none">
+                        Article
+                    </label>
+                </div>
+                
+                <!-- Input -->
+                <lightning-combobox
+                    name="article"
+                    value={articleId}
+                    placeholder="Sélectionner un article..."
+                    options={articleOptions}
+                    onchange={handleArticleChange}
+                    variant="label-hidden"
+                    required> <!-- Visually required -->
+                </lightning-combobox>
+            </div>
+
+            <!-- Column 2: Quantity (Icon + Label + Input) -->
+            <div class="slds-col slds-size_4-of-12">
+                <!-- Custom Label with Icon -->
+                <div class="slds-grid slds-grid_vertical-align-center slds-m-bottom_xx-small">
+                    <lightning-icon 
+                        icon-name="utility:number_input" 
+                        size="xx-small" 
+                        class="slds-m-right_xx-small">
+                    </lightning-icon>
+                    <label class="slds-form-element__label slds-m-bottom_none">
+                        Quantité
+                    </label>
+                </div>
+
+                <!-- Input -->
+                <lightning-input
+                    type="number"
+                    name="quantity"
+                    value={quantity}
+                    onchange={handleQuantityChange}
+                    variant="label-hidden"
+                    min="1"
+                    message-when-range-underflow="La quantité doit être au moins 1"
+                    required> <!-- Visually required -->
+                </lightning-input>
+            </div>
+            
+        </div>
+    </div>
+</template>

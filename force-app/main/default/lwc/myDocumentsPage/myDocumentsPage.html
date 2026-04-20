@@ -1,0 +1,22 @@
+<template>
+    <div class="slds-card">
+        <div class="slds-card__header slds-grid">
+            <header class="slds-media slds-media_center slds-has-flexi-truncate">
+                <div class="slds-media__body">
+                    <h2 class="slds-card__header-title">
+                        <span class="slds-text-heading_small">Mes Documents</span>
+                    </h2>
+                     <p class="slds-card__header-subtitle slds-text-body_small">
+                        Consultez, ajoutez ou modifiez vos fichiers administratifs et documents de conformité.
+                    </p>
+                </div>
+                <div class="slds-no-flex">
+                    <lightning-button variant="brand" label="Envoyer un document" title="Envoyer un document" icon-name="utility:upload"></lightning-button>
+                </div>
+            </header>
+        </div>
+        <div class="slds-card__body">
+            <c-documents-table documents={documents}></c-documents-table>
+        </div>
+    </div>
+</template>
